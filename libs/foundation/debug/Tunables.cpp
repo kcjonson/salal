@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <sstream>
 
-namespace Foundation {
+namespace cedar {
 
 	Tunables& Tunables::instance() {
 		static Tunables registry;
@@ -113,4 +113,4 @@ namespace Foundation {
 		return out.str();
 	}
 
-} // namespace Foundation
+} // namespace cedar

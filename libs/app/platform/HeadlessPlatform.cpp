@@ -1,7 +1,7 @@
 #include "platform/HeadlessPlatform.h"
 
-#include <backend/NullBackend.h>
-#include <utils/Log.h>
+#include <cedar/backend/NullBackend.h>
+#include <cedar/utils/Log.h>
 
 #include <algorithm>
 #include <cmath>
@@ -13,8 +13,8 @@ namespace app {
 		: current{.logicalWidth = width, .logicalHeight = height, .framebufferWidth = width, .framebufferHeight = height},
 		  windowed{.width = width, .height = height} {}
 
-	void HeadlessPlatform::push(const foundation::InputEvent& event) {
-		foundation::InputEvent stamped = event;
+	void HeadlessPlatform::push(const sitka::InputEvent& event) {
+		sitka::InputEvent stamped = event;
 		stamped.time = manualClock.now();
 		queued.push_back({.kind = Queued::Kind::Input, .event = stamped});
 	}
@@ -47,7 +47,7 @@ namespace app {
 		}
 	}
 
-	Renderer::Viewport HeadlessPlatform::viewportAt(Size size) const {
+	cedar::Viewport HeadlessPlatform::viewportAt(Size size) const {
 		return {
 			.logicalWidth = size.width,
 			.logicalHeight = size.height,
@@ -68,7 +68,7 @@ namespace app {
 			return;
 		}
 		focusOnceQueuedArrives = focused;
-		const auto type = focused ? foundation::InputEvent::Type::FocusGained : foundation::InputEvent::Type::FocusLost;
+		const auto type = focused ? sitka::InputEvent::Type::FocusGained : sitka::InputEvent::Type::FocusLost;
 		queued.push_back({.kind = Queued::Kind::Focus, .event = {.type = type, .time = manualClock.now()}});
 	}
 
@@ -86,7 +86,7 @@ namespace app {
 		}
 	}
 
-	void HeadlessPlatform::setKeyLabel(foundation::Key key, std::string label) {
+	void HeadlessPlatform::setKeyLabel(sitka::Key key, std::string label) {
 		keyLabels[key] = std::move(label);
 	}
 
@@ -129,7 +129,7 @@ namespace app {
 		queued.push_back({.kind = Queued::Kind::Resize, .viewport = current});
 	}
 
-	std::optional<std::string> HeadlessPlatform::keyLabel(foundation::Key key) const {
+	std::optional<std::string> HeadlessPlatform::keyLabel(sitka::Key key) const {
 		const auto found = keyLabels.find(key);
 		if (found == keyLabels.end()) {
 			return std::nullopt;
@@ -137,8 +137,8 @@ namespace app {
 		return found->second;
 	}
 
-	std::unique_ptr<Renderer::backend::Backend> HeadlessPlatform::createBackend() {
-		return std::make_unique<Renderer::backend::NullBackend>();
+	std::unique_ptr<cedar::backend::Backend> HeadlessPlatform::createBackend() {
+		return std::make_unique<cedar::backend::NullBackend>();
 	}
 
 	void HeadlessPlatform::pollEvents(PlatformEvents& events) {
@@ -153,7 +153,7 @@ namespace app {
 					events.framebufferResized(current);
 					break;
 				case Queued::Kind::Focus:
-					hasFocus = item.event.type == foundation::InputEvent::Type::FocusGained;
+					hasFocus = item.event.type == sitka::InputEvent::Type::FocusGained;
 					events.inputEvent(item.event);
 					break;
 				case Queued::Kind::Connect:

@@ -8,6 +8,18 @@ Guidance for Claude Code working in this repository.
 frame, input and the scene graph, so the games on top of it only have to be
 games. See [README.md](README.md).
 
+**The renderer and the component library are their own repositories**, which
+salal fetches, pinned to a tag each: [cedar](https://github.com/kcjonson/cedar)
+(`cedar::core`, `cedar::renderer`, namespace `cedar`, headers under
+`<cedar/...>`) and [sitka](https://github.com/kcjonson/sitka) (`sitka::input`,
+`sitka::ui`, namespace `sitka`, headers under `<sitka/...>`). What is here is
+`foundation` (the game PRNG, deterministic math, hash noise, arenas, the task
+pool, tunables), `app` and the sandbox. A change to drawing is a change in
+cedar and a change to a component is a change in sitka, each its own branch and
+PR there, followed by a pin bump here. Where the text below says `renderer` or
+`ui`, it means `cedar::renderer` and `sitka::ui`.
+[docs/architecture.md](docs/architecture.md), "Three repositories", has the map.
+
 It is being **extracted from worldsim**, which has already implemented this
 architecture and is where the code comes from. `foundation`, `renderer`,
 `app` and `ui` are in, and worldsim runs on all four.
@@ -45,14 +57,14 @@ repo's `specboard.md`.
 - **[docs/consumer-requirements.md](docs/consumer-requirements.md)** is what
   the three games need from the engine, and where their own docs conflict with
   these.
-- **[docs/renderer-boundary.md](docs/renderer-boundary.md)** is the renderer
+- **[docs/renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md)** is the renderer
   backend-boundary design: the GL leaks the public surface had, the target
   handles and declarations, the backend seam, and the PR sequence that lands it.
-- **[docs/shader-hooks.md](docs/shader-hooks.md)** is the base shader's hook
+- **[docs/shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)** is the base shader's hook
   contract: how a game adds vertex code, and fill hooks that colour a rect per
-  pixel, to the one program at build time (`salal_base_shader()`), the hook
+  pixel, to the one program at build time (`cedar_base_shader()`), the hook
   points, uniform blocks, and what fails the build.
-- **[docs/masks.md](docs/masks.md)** is CSS `mask` and `mask-composite` on a
+- **[docs/masks.md](https://github.com/kcjonson/cedar/blob/main/docs/masks.md)** is CSS `mask` and `mask-composite` on a
   rect, with content layers (an SVG `<mask>` read by luminance) of shapes
   blended by `mix-blend-mode` for partial coverage: the mapping to
   css-masking-1, what isn't built, the lifetime and coordinate rules, and the
@@ -60,10 +72,10 @@ repo's `specboard.md`.
 - **[docs/app-api.md](docs/app-api.md)** is the phase 2 design of `app`: the
   frame, input and the per-tick snapshot, scenes, settings and saves, the dev
   server, and the seven PRs that land it.
-- **[docs/ui-design.md](docs/ui-design.md)** is the phase 3 design of `ui`,
+- **[docs/ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md)** is the phase 3 design of `ui`,
   decided rule by rule against dual-deck-builder's ui-rendering-spec: where
   salal departs from the spec and why, starting with the ordering model.
-- **[docs/ui-plan.md](docs/ui-plan.md)** is the phase 3 PR sequence: the
+- **[docs/ui-plan.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-plan.md)** is the phase 3 PR sequence: the
   renderer changes first, `ui` built in salal, then worldsim's conversion.
 - **[docs/testing/README.md](docs/testing/README.md)** is the testing strategy:
   happy-path scripts run by cheap subagent fleets, local scene diffs for
@@ -77,6 +89,8 @@ casing predate this repo; the consumer-requirements doc lists the conflicts.
 
 | Path | What it is |
 |---|---|
+| `../cedar` | The renderer, split out of this repo. `cmake --preset local` builds salal against this checkout instead of the pinned tag |
+| `../sitka` | The component library and the input types, split out of this repo. Same preset |
 | `../worldsim` | C++20, OpenGL. The source of the code. Active, large. Tracked in Specboard |
 | `../asteroids-roguelike` | First new consumer. Design docs complete, no code. No CLAUDE.md, no `.claude/`, no tracking set up |
 | `../dual-deck-builder` | Wasteland Wheels. TypeScript today, migrating to C++. Its `docs/ui-rendering-spec/` is a backend-agnostic UI spec abstracted from worldsim and the key reference for `ui` |
@@ -88,7 +102,7 @@ All three will consume this engine via CMake FetchContent pinned to a tag.
 The build skeleton is in, with CI on Windows, macOS and Linux. **`foundation`
 and `renderer` are imported** (plain copies of worldsim at `870dd755` and
 `2cc7e40a`, 2026-10-26); `app` is built from worldsim's `libs/engine` slice
-(phase 2, below); `ui` is built in salal to [docs/ui-design.md](docs/ui-design.md)
+(phase 2, below); `ui` is built in salal to [docs/ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md)
 (phase 3, below).
 **Phase 0, the audit, is done** (2026-10-25); findings in
 [docs/phase-0-audit.md](docs/phase-0-audit.md). Worldsim's `libs/ui` reached
@@ -105,9 +119,9 @@ off ui's link list (decision D, settled 2026-10-26).
 
 Phase 1 landed (2026-10-26): `foundation` and `renderer` are imported, `v0.1.0`
 is tagged, and worldsim consumes this repo. The renderer boundary PRs are under
-way, sequenced in [docs/renderer-boundary.md](docs/renderer-boundary.md): PRs 1
+way, sequenced in [docs/renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md): PRs 1
 to 4 are in (`v0.2.0` to `v0.5.0`), and after them the base shader takes hooks
-assembled at build time ([docs/shader-hooks.md](docs/shader-hooks.md)), which took
+assembled at build time ([docs/shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)), which took
 worldsim's grass deform out of the renderer and into a worldsim hook. Fill hooks,
 a game's surface computed per pixel of the rects that name one, followed
 (2026-10-31).
@@ -127,7 +141,7 @@ and then converted its three GUI apps onto `app` ([worldsim#314](https://github.
 which deleted its own application, scene, input, clipboard and debug code. The
 accepted behaviour differences are owned in app-api.md.
 
-**Phase 3, `ui`, is done** (2026-10-30), in the PRs [docs/ui-plan.md](docs/ui-plan.md)
+**Phase 3, `ui`, is done** (2026-10-30), in the PRs [docs/ui-plan.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-plan.md)
 sequences: four renderer PRs, then `ui` built in salal (core, layout, input,
 focus, theme and tokens, icons, animation, overlays, and the display, control
 and overlay components), then worldsim's conversion in three PRs, [worldsim#322](https://github.com/kcjonson/worldsim/pull/322)
@@ -149,14 +163,17 @@ extraction branch against an active repo is the standard way this fails.
 through CMake target dependencies. No cycles.
 
 ```
-app
+app                             salal
  |
-ui
+sitka::ui, sitka::input         sitka
  |
-renderer, foundation
+cedar::renderer, cedar::core    cedar
+
+foundation                      salal, beside the stack: it links none of the above
 ```
 
-A consuming game's simulation layer may depend on neither `renderer` nor `ui`.
+A consuming game's simulation layer may depend on neither `cedar::renderer` nor
+`sitka::ui`.
 That is what keeps determinism and headless testing possible in the games, and
 it is the first thing that quietly breaks if nobody is watching.
 
@@ -203,7 +220,7 @@ Tabs, width 4, column limit 140, braces attached, designated initializers where
 a call takes several parameters.
 
 **Names are whole readable words.** No one- or two-letter variables,
-parameters or namespace aliases (`namespace P = Renderer::Primitives` is out:
+parameters or namespace aliases (`namespace P = cedar::Primitives` is out:
 write `Primitives::drawRect`, or a `using` of whole-word names). Loop indices
 and `x`, `y`, `z` are the exceptions. Where CSS or SVG names a thing, its name
 is used even when it is a single letter (the `a` to `f` of a transform matrix),
@@ -301,6 +318,13 @@ cmake --build --preset windows
 ctest --test-dir build -C Debug
 ```
 
+Those fetch cedar and sitka at the tags the root `CMakeLists.txt` pins. To build
+against checkouts beside this one, `../cedar` and `../sitka`, use the `local`
+preset (`cmake --preset local -DCMAKE_BUILD_TYPE=Debug`, `cmake --build --preset
+local`), which sets `FETCHCONTENT_SOURCE_DIR_CEDAR` and
+`FETCHCONTENT_SOURCE_DIR_SITKA`. Their tests are built and run in their own
+repos, not here.
+
 Configure and build from a shell with the MSVC environment: `cl` on PATH plus
 `INCLUDE` and `LIB`. Worldsim's `scripts/setup-msvc-env.ps1` persists those to
 the User environment, so any new shell has them. A Visual Studio developer shell
@@ -319,9 +343,9 @@ or delete `build/`.
 
 `foundation` and `renderer` are worldsim's code, imported as plain copies.
 `app` is worldsim's `libs/engine` slice rebuilt to [docs/app-api.md](docs/app-api.md),
-in namespace `app`. `ui` is built in salal to [docs/ui-design.md](docs/ui-design.md),
+in namespace `app`. `ui` is built in salal to [docs/ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md),
 ported from worldsim's `libs/ui` where its code still applies, in namespace
-`ui` with its headers under `ui/` (`#include <ui/Component.h>`). `app` links it and
+`ui` with its headers under `ui/` (`#include <sitka/Component.h>`). `app` links it and
 gives every scene a context (`Scene::ui()`). The casing of the imported
 renderer's namespaces (it has both `Renderer` and `renderer`) is an open
 worldsim follow-up. Blame and history for imported code live in worldsim;
@@ -329,7 +353,7 @@ worldsim follow-up. Blame and history for imported code live in worldsim;
 `git blame worldsim/main -- libs/<lib>/<file>` work from here.
 
 The renderer's base shader is assembled and compiled into each consumer at build
-time by `salal_base_shader()` ([docs/shader-hooks.md](docs/shader-hooks.md)),
+time by `cedar_base_shader()` ([docs/shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)),
 with the consumer's vertex and fill hooks, so no shader files sit beside an executable; it ships
 no fonts: a game hands `FontRenderer::Initialize` its atlases, each a PNG and
 the JSON msdf-atlas-gen wrote with it (glyphs by code point, either `yOrigin`,
@@ -347,17 +371,18 @@ atlas's distance field reaches: half its `distanceRange` past the outline, so a
 game that wants a wide halo generates its atlas with a wide range.
 
 A theme is Design Tokens (2025.10, with the Resolver module) loaded at run time
-into `ui::Theme` ([docs/ui-design.md](docs/ui-design.md), "Theme"). ui's own
+into `sitka::Theme` ([docs/ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), "Theme"). ui's own
 tokens are `libs/ui/tokens/ui.tokens.json`, three tiers, always the bottom
-layer. `salal_tokens(<target> <dir>)` (`cmake/SalalTokens.cmake`) runs
-`salal_tokens_tool`, a host tool built in-tree on nlohmann-json, which checks
+layer. `sitka_tokens(<target> <dir>)` (`cmake/SitkaTokens.cmake`) runs
+`sitka_tokens_tool`, a host tool built in-tree on nlohmann-json, which checks
 the folder over ui's tokens in every mode, embeds it, and generates typed
 `<ns>::styles` and `<ns>::tokens` handles, so a misspelt style doesn't compile.
 A game registers its families with the theme by the names its tokens use, a
 role's faces under one name with their weights, and a style's `fontWeight`
 picks the face.
 
-Consumers inherit `-ffp-contract=off` from `salal::foundation` on GCC and Clang.
+Consumers inherit `-ffp-contract=off` from `salal::foundation` on GCC and Clang;
+cedar and sitka compile their own sources with it and don't pass it on.
 The deterministic math and hash noise are header-inline polynomials; Clang fuses
 `a*b+c` into an FMA on arm64 and the golden bit patterns, computed on x64,
 moved by one ULP the first time the tests ran on macOS. Do not drop the flag.
@@ -365,7 +390,8 @@ moved by one ULP the first time the tests ran on macOS. Do not drop the flag.
 Each lib's `*.test.cpp` files become `salal_<lib>_tests` through
 `salal_add_tests` in `cmake/SalalTesting.cmake`.
 Targets are `salal_<lib>` behind `salal::<lib>` aliases, so a FetchContent
-consumer's own `ui` or `engine` can't collide, and `SALAL_BUILD_UI`,
+consumer's own `ui` or `engine` can't collide, and `SALAL_BUILD_UI` (which
+decides whether sitka builds `sitka::ui` or the input types alone),
 `SALAL_BUILD_APP`, `SALAL_BUILD_SANDBOX` and `SALAL_BUILD_TESTS` (on standalone,
 off as a subproject) switch off what it doesn't link. `SALAL_WITH_DEV_SERVER`
 (on) and `SALAL_DEV_SERVER_IN_RELEASE` (off) hold for a subproject too, so a
@@ -380,25 +406,25 @@ Dependencies: `opengl`, `glfw3`, `glew`, `glm`, `nlohmann-json`, `stb`,
 `glslang` with its `tools` feature as a host dependency, whose
 `glslangValidator` checks the base shader at build time (a FetchContent
 consumer adds it to its own manifest), and `msdfgen` without its default
-features, also a host dependency, which `salal_icons(<target> <dir>)`
-(`cmake/SalalIcons.cmake`) builds its icon tool on: every SVG in the folder
+features, also a host dependency, which `sitka_icons(<target> <dir>)`
+(`cmake/SitkaIcons.cmake`) builds its icon tool on: every SVG in the folder
 checked against ui-design.md's icon rules, one MSDF atlas, its JSON and a name
 table embedded in the target (a game that builds no icons needn't have it).
 A game's vector art embeds the same way, with no dependency of its own:
-`salal_art(<target> <dir>)` (`cmake/SalalArt.cmake`) runs `salal_art_tool`,
+`cedar_art(<target> <dir>)` (`cmake/CedarArt.cmake`) runs `cedar_art_tool`,
 built with the renderer, which checks every SVG in the folder against what
-`renderer::loadSVG` reads through nanosvg (no filters, masks, clip paths, text,
+`cedar::loadSVG` reads through nanosvg (no filters, masks, clip paths, text,
 images, patterns, markers, `<use>` or `<style>`, failing the build naming the
 file, line and element) and embeds it, so `<ns>::art(name)` hands loadSVG's
 byte-span overload a file's bytes and nothing is staged beside the exe. A game
 that loads SVG from disk instead resolves the path itself
-(`Foundation::findResource`) and can check what it reads with the same
-`renderer::svg::checkArt` by linking `salal::svg_build`; `SVGLoader` takes no
+(`cedar::findResource`) and can check what it reads with the same
+`cedar::svg::checkArt` by linking `cedar::svg_build`; `SVGLoader` takes no
 asset root.
 The art check and ui's icon check share one scanner of SVG markup
-(`renderer/vector/SvgMarkup.h`). `renderer::appendShapeMesh` tessellates a
+(`renderer/vector/SvgMarkup.h`). `cedar::appendShapeMesh` tessellates a
 loaded shape, optionally under a CSS `transform: matrix()`
-(`Foundation::AffineTransform2D`) with SVG's `vector-effect:
+(`cedar::AffineTransform2D`) with SVG's `vector-effect:
 non-scaling-stroke` and a CSS `filter: brightness()` (`ShapeMeshArgs`), which is
 how a game maps flat art onto a skewed face with its lines kept at their width.
 `Primitives::drawInstanced` takes an optional `IndexRange` to draw part of an
@@ -436,7 +462,7 @@ Don't guess at these; ask. The record, each with its question, evidence and
 what it came to, is [docs/open-decisions.md](docs/open-decisions.md). One is
 still open: audio, which is deferred and sits on the board with the work it
 gates. Dual-deck-builder's UI spec is the reference, taken rule by rule in
-[docs/ui-design.md](docs/ui-design.md), not adopted wholesale.
+[docs/ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), not adopted wholesale.
 
 Resolved since the first version of this file: work is tracked in Specboard
 (see above). Input types in `foundation/input/`, poller in `app`, settled

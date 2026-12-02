@@ -5,11 +5,11 @@
 #include "DesignCanvas.h"
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/vector/SVGLoader.h>
+#include <cedar/vector/Types.h>
 #include <sandbox_art/Art.h>
-#include <vector/SVGLoader.h>
-#include <vector/Types.h>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -27,15 +27,15 @@ namespace {
 	constexpr float		  kCanvasWidth = 3000.0F;
 	constexpr float		  kCanvasHeight = 1580.0F;
 
-	const Foundation::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
-	const Foundation::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
-	const Foundation::Color kRock(0.42F, 0.42F, 0.46F, 1.0F);
-	const Foundation::Color kRim(0.85F, 0.9F, 1.0F, 1.0F);
+	const cedar::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
+	const cedar::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
+	const cedar::Color kRock(0.42F, 0.42F, 0.46F, 1.0F);
+	const cedar::Color kRim(0.85F, 0.9F, 1.0F, 1.0F);
 
 	// A regular polygon or star around the origin: `points` corners, alternating between `outer` and
 	// `inner` radius when they differ, starting at the top.
-	std::vector<Foundation::Vec2> ring(int points, float outer, float inner) {
-		std::vector<Foundation::Vec2> out;
+	std::vector<cedar::Vec2> ring(int points, float outer, float inner) {
+		std::vector<cedar::Vec2> out;
 		for (int i = 0; i < points; ++i) {
 			const float radius = (i % 2 == 0) ? outer : inner;
 			const float angle = (-kPi * 0.5F) + (2.0F * kPi * static_cast<float>(i) / static_cast<float>(points));
@@ -45,9 +45,9 @@ namespace {
 	}
 
 	// An asteroid-like silhouette: an irregular, concave outline with a deep notch.
-	std::vector<Foundation::Vec2> asteroid(float radius) {
+	std::vector<cedar::Vec2> asteroid(float radius) {
 		constexpr std::array<float, 11> kRadii = {1.0F, 0.86F, 0.95F, 0.78F, 0.5F, 0.83F, 1.0F, 0.9F, 0.72F, 0.97F, 0.88F};
-		std::vector<Foundation::Vec2>	out;
+		std::vector<cedar::Vec2>		out;
 		for (std::size_t i = 0; i < kRadii.size(); ++i) {
 			const float angle = 2.0F * kPi * static_cast<float>(i) / static_cast<float>(kRadii.size());
 			out.emplace_back(radius * kRadii[i] * std::cos(angle), radius * kRadii[i] * std::sin(angle));
@@ -56,8 +56,8 @@ namespace {
 	}
 
 	// A pentagram: five points joined every second one, so its edges cross.
-	std::vector<Foundation::Vec2> pentagram(float radius) {
-		std::vector<Foundation::Vec2> out;
+	std::vector<cedar::Vec2> pentagram(float radius) {
+		std::vector<cedar::Vec2> out;
 		for (int i = 0; i < 5; ++i) {
 			const float angle = (-kPi * 0.5F) + (2.0F * kPi * static_cast<float>((i * 2) % 5) / 5.0F);
 			out.emplace_back(radius * std::cos(angle), radius * std::sin(angle));
@@ -66,48 +66,48 @@ namespace {
 	}
 
 	// A block with a 30-degree notch cut into its top, for the border's notch corner.
-	std::vector<Foundation::Vec2> notched() {
+	std::vector<cedar::Vec2> notched() {
 		return {
 			{-130.0F, -110.0F}, {-35.0F, -110.0F}, {0.0F, 20.0F}, {35.0F, -110.0F}, {130.0F, -110.0F}, {130.0F, 110.0F}, {-130.0F, 110.0F}
 		};
 	}
 
-	Foundation::Mat4 placed(float x, float y, float radians = 0.0F, float scale = 1.0F) {
-		Foundation::Mat4 m = glm::translate(Foundation::Mat4(1.0F), Foundation::Vec3(x, y, 0.0F));
-		m = glm::rotate(m, radians, Foundation::Vec3(0.0F, 0.0F, 1.0F));
-		return glm::scale(m, Foundation::Vec3(scale, scale, 1.0F));
+	cedar::Mat4 placed(float x, float y, float radians = 0.0F, float scale = 1.0F) {
+		cedar::Mat4 m = glm::translate(cedar::Mat4(1.0F), cedar::Vec3(x, y, 0.0F));
+		m = glm::rotate(m, radians, cedar::Vec3(0.0F, 0.0F, 1.0F));
+		return glm::scale(m, cedar::Vec3(scale, scale, 1.0F));
 	}
 
 	// A label centred on `centreX`, its top at `top`.
 	void label(const std::string& text, float centreX, float top) {
-		Renderer::Primitives::drawText(
+		cedar::Primitives::drawText(
 			{.text = text,
 			 .position = {centreX - 300.0F, top},
 			 .scale = 2.0F,
 			 .color = kLabel,
-			 .hAlign = Foundation::HorizontalAlign::Center,
+			 .hAlign = cedar::HorizontalAlign::Center,
 			 .boxWidth = 600.0F}
 		);
 	}
 
 	void draw(
-		const std::vector<Foundation::Vec2>& outline,
-		const Foundation::PolygonStyle&		 style,
-		const Foundation::Mat4&				 transform,
-		Renderer::Primitives::BlendMode		 blend = Renderer::Primitives::BlendMode::Alpha
+		const std::vector<cedar::Vec2>& outline,
+		const cedar::PolygonStyle&		style,
+		const cedar::Mat4&				transform,
+		cedar::Primitives::BlendMode	blend = cedar::Primitives::BlendMode::Alpha
 	) {
-		Renderer::Primitives::PushTransform(transform);
-		Renderer::Primitives::drawPolygon({.vertices = outline, .style = style, .blend = blend});
-		Renderer::Primitives::PopTransform();
+		cedar::Primitives::PushTransform(transform);
+		cedar::Primitives::drawPolygon({.vertices = outline, .style = style, .blend = blend});
+		cedar::Primitives::PopTransform();
 	}
 
 	// sandbox_art's emblem, tessellated; empty, and drawing nothing, if it fails to load.
-	renderer::TessellatedMesh loadEmblem() {
-		std::vector<renderer::LoadedSVGShape> shapes;
-		renderer::TessellatedMesh			  mesh;
-		if (renderer::loadSVG(sandbox_art::art("emblem"), 0.5F, shapes, "emblem")) {
-			for (const renderer::LoadedSVGShape& shape : shapes) {
-				renderer::appendShapeMesh(shape, mesh);
+	cedar::TessellatedMesh loadEmblem() {
+		std::vector<cedar::LoadedSVGShape> shapes;
+		cedar::TessellatedMesh			   mesh;
+		if (cedar::loadSVG(sandbox_art::art("emblem"), 0.5F, shapes, "emblem")) {
+			for (const cedar::LoadedSVGShape& shape : shapes) {
+				cedar::appendShapeMesh(shape, mesh);
 			}
 		}
 		return mesh;
@@ -118,8 +118,8 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void render(float /*alpha*/) override {
-			using Renderer::Primitives::BlendMode;
-			namespace P = Renderer::Primitives;
+			using cedar::Primitives::BlendMode;
+			namespace P = cedar::Primitives;
 
 			P::clear(kBackground);
 			P::PushTransform(sandbox::designCanvas(kCanvasWidth, kCanvasHeight));
@@ -127,7 +127,7 @@ namespace {
 				{.text = "drawPolygon: one tessellation per outline, border outside the fill",
 				 .position = {80.0F, 40.0F},
 				 .scale = 2.75F,
-				 .color = Foundation::Color::white()}
+				 .color = cedar::Color::white()}
 			);
 
 			// Row 1: the fill rule and the border.
@@ -137,30 +137,29 @@ namespace {
 			label("concave star", 590.0F, 495.0F);
 			draw(crossing, {.fill = {0.85F, 0.35F, 0.35F, 1.0F}}, placed(960.0F, 330.0F));
 			label("self-crossing", 960.0F, 495.0F);
-			draw(rock, {.fill = kRock, .border = Foundation::LineStyle{.color = kRim, .width = 4.0F}}, placed(1330.0F, 330.0F));
+			draw(rock, {.fill = kRock, .border = cedar::LineStyle{.color = kRim, .width = 4.0F}}, placed(1330.0F, 330.0F));
 			label("rim border", 1330.0F, 495.0F);
 			draw(
 				notch,
-				{.fill = kRock, .border = Foundation::LineStyle{.color = {1.0F, 0.85F, 0.3F, 1.0F}, .width = 10.0F}},
+				{.fill = kRock, .border = cedar::LineStyle{.color = {1.0F, 0.85F, 0.3F, 1.0F}, .width = 10.0F}},
 				placed(1700.0F, 340.0F)
 			);
 			label("30-degree notch", 1700.0F, 495.0F);
 			draw(
 				square,
-				{.fill = Foundation::Color::transparent(),
-				 .border = Foundation::LineStyle{.color = {0.4F, 0.9F, 0.5F, 1.0F}, .width = 14.0F}},
+				{.fill = cedar::Color::transparent(), .border = cedar::LineStyle{.color = {0.4F, 0.9F, 0.5F, 1.0F}, .width = 14.0F}},
 				placed(2070.0F, 330.0F, kPi / 12.0F)
 			);
 			label("border only", 2070.0F, 495.0F);
 			draw(
 				star,
-				{.fill = {0.2F, 0.2F, 0.25F, 1.0F}, .border = Foundation::LineStyle{.color = {1.0F, 0.55F, 0.2F, 1.0F}, .width = 8.0F}},
+				{.fill = {0.2F, 0.2F, 0.25F, 1.0F}, .border = cedar::LineStyle{.color = {1.0F, 0.55F, 0.2F, 1.0F}, .width = 8.0F}},
 				placed(2430.0F, 330.0F)
 			);
 			label("tips rounded", 2430.0F, 495.0F);
 			draw(
 				hexagon,
-				{.fill = {0.55F, 0.35F, 0.75F, 0.5F}, .border = Foundation::LineStyle{.color = {0.9F, 0.8F, 1.0F, 0.6F}, .width = 6.0F}},
+				{.fill = {0.55F, 0.35F, 0.75F, 0.5F}, .border = cedar::LineStyle{.color = {0.9F, 0.8F, 1.0F, 0.6F}, .width = 6.0F}},
 				placed(2790.0F, 330.0F)
 			);
 			label("translucent", 2790.0F, 495.0F);
@@ -170,13 +169,13 @@ namespace {
 				const float t = static_cast<float>(i);
 				draw(
 					rock,
-					{.fill = kRock, .border = Foundation::LineStyle{.color = kRim, .width = 3.0F}},
+					{.fill = kRock, .border = cedar::LineStyle{.color = kRim, .width = 3.0F}},
 					placed(300.0F + (t * 400.0F), 820.0F, t * 0.6F, 0.6F + (t * 0.2F))
 				);
 			}
 			label("one silhouette, five PushTransforms", 1100.0F, 1040.0F);
 
-			// Art salal_art() embedded, loaded from memory once and tessellated with its gradient
+			// Art cedar_art() embedded, loaded from memory once and tessellated with its gradient
 			// and stroke baked into the vertices.
 			P::PushTransform(placed(2480.0F, 650.0F, 0.0F, 2.6F));
 			P::drawTriangles(
@@ -191,10 +190,8 @@ namespace {
 			label("embedded SVG", 2610.0F, 1040.0F);
 
 			// Row 3: alpha and additive fills overlapping.
-			const std::array<Foundation::Color, 3> primaries = {
-				Foundation::Color(1.0F, 0.2F, 0.2F, 0.8F),
-				Foundation::Color(0.2F, 1.0F, 0.2F, 0.8F),
-				Foundation::Color(0.2F, 0.3F, 1.0F, 0.8F)
+			const std::array<cedar::Color, 3> primaries = {
+				cedar::Color(1.0F, 0.2F, 0.2F, 0.8F), cedar::Color(0.2F, 1.0F, 0.2F, 0.8F), cedar::Color(0.2F, 0.3F, 1.0F, 0.8F)
 			};
 			for (int i = 0; i < 3; ++i) {
 				const float angle = (2.0F * kPi * static_cast<float>(i) / 3.0F) - (kPi * 0.5F);
@@ -207,7 +204,7 @@ namespace {
 			label("additive", 1100.0F, 1500.0F);
 			draw(
 				rock,
-				{.fill = {0.25F, 0.45F, 0.9F, 0.7F}, .border = Foundation::LineStyle{.color = {0.5F, 0.8F, 1.0F, 1.0F}, .width = 6.0F}},
+				{.fill = {0.25F, 0.45F, 0.9F, 0.7F}, .border = cedar::LineStyle{.color = {0.5F, 0.8F, 1.0F, 1.0F}, .width = 6.0F}},
 				placed(1700.0F, 1330.0F, 0.3F),
 				BlendMode::Additive
 			);
@@ -215,7 +212,7 @@ namespace {
 
 			// Soft shadows on a pale plate: a silhouette's (its fill again, feathered over the
 			// blur) and a disk's (a rect's shadow rounded whole).
-			const Foundation::BoxShadow cast{.color = {0.1F, 0.08F, 0.05F, 0.5F}, .blur = 18.0F, .offset = {16.0F, 20.0F}};
+			const cedar::BoxShadow cast{.color = {0.1F, 0.08F, 0.05F, 0.5F}, .blur = 18.0F, .offset = {16.0F, 20.0F}};
 			P::drawRect({.bounds = {2060.0F, 1170.0F, 880.0F, 310.0F}, .style = {.fill = {0.86F, 0.82F, 0.72F, 1.0F}}});
 			draw(rock, {.fill = {0.45F, 0.5F, 0.35F, 1.0F}, .shadow = cast}, placed(2300.0F, 1320.0F, 0.4F, 0.9F));
 			P::drawCircle({.center = {2700.0F, 1320.0F}, .radius = 95.0F, .style = {.fill = {0.7F, 0.35F, 0.25F, 1.0F}, .shadow = cast}});
@@ -224,14 +221,14 @@ namespace {
 		}
 
 	  private:
-		const std::vector<Foundation::Vec2> hexagon = ring(6, 130.0F, 130.0F);
-		const std::vector<Foundation::Vec2> star = ring(10, 140.0F, 60.0F);
-		const std::vector<Foundation::Vec2> crossing = pentagram(140.0F);
-		const std::vector<Foundation::Vec2> rock = asteroid(130.0F);
-		const std::vector<Foundation::Vec2> square = ring(4, 110.0F, 110.0F);
-		const std::vector<Foundation::Vec2> triangle = ring(3, 120.0F, 120.0F);
-		const std::vector<Foundation::Vec2> notch = notched();
-		const renderer::TessellatedMesh		emblem = loadEmblem();
+		const std::vector<cedar::Vec2> hexagon = ring(6, 130.0F, 130.0F);
+		const std::vector<cedar::Vec2> star = ring(10, 140.0F, 60.0F);
+		const std::vector<cedar::Vec2> crossing = pentagram(140.0F);
+		const std::vector<cedar::Vec2> rock = asteroid(130.0F);
+		const std::vector<cedar::Vec2> square = ring(4, 110.0F, 110.0F);
+		const std::vector<cedar::Vec2> triangle = ring(3, 120.0F, 120.0F);
+		const std::vector<cedar::Vec2> notch = notched();
+		const cedar::TessellatedMesh   emblem = loadEmblem();
 	};
 
 } // namespace

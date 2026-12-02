@@ -11,16 +11,16 @@ everything else grows up out of, which is the job this repo has.
 
 **`foundation` and `renderer` are imported** from worldsim as plain copies,
 and worldsim consumes salal through FetchContent, pinned to a tag. The
-renderer's backend boundary is under way ([docs/renderer-boundary.md](docs/renderer-boundary.md),
+renderer's backend boundary is under way ([docs/renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md),
 PRs 1 to 4 in), with a null backend for headless tests, and the base shader
 takes the hooks a game assembles into it at build time
-([docs/shader-hooks.md](docs/shader-hooks.md)). Phase 2, carving `app` out of
+([docs/shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)). Phase 2, carving `app` out of
 worldsim ([docs/app-api.md](docs/app-api.md)), is done: the input types, the
 frame, the platforms, the scene stack, the devices, the dev server, settings and
 saves, and the sandbox harness are in (salal PRs 1 to 6, `v0.10.0` to
 `v0.15.0`), and worldsim pinned `v0.15.0` ([worldsim#313](https://github.com/kcjonson/worldsim/pull/313))
 and converted its GUI apps onto `app` ([worldsim#314](https://github.com/kcjonson/worldsim/pull/314)).
-Phase 3, `ui` ([docs/ui-design.md](docs/ui-design.md)), is done: worldsim runs
+Phase 3, `ui` ([docs/ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md)), is done: worldsim runs
 entirely on salal's ui at `v0.29.0`. Audio is deferred, its decision with it.
 CI builds and tests on Windows, macOS and Linux.
 
@@ -42,13 +42,22 @@ renderer. Both get untangled in worldsim before anything is extracted; the fix
 list is in the audit doc and the order of work after it is in the extraction
 doc.
 
-## Planned shape
+## Shape
+
+The renderer and the component library are their own repositories, fetched here
+and pinned to a tag each, so a project that isn't a game can use either without
+the engine:
+
+- [cedar](https://github.com/kcjonson/cedar): `cedar::core` (math, colour,
+  styles, UTF-8, the log) and `cedar::renderer` (primitives, batching,
+  vector/SVG, fonts, SDF text, the backend seam)
+- [sitka](https://github.com/kcjonson/sitka): `sitka::input` (the input types
+  and `ActionMap`) and `sitka::ui` (components, layout, focus, theme, shapes,
+  animation)
 
 ```
 libs/
-  foundation/   math, platform, logging, arenas, resource handles, seeded PRNG, input types
-  renderer/     gl, shader, primitives, batching, vector/SVG, fonts, SDF text, coords
-  ui/           components, layout, focus, theme, shapes, animation
+  foundation/   seeded PRNG, deterministic math, hash noise, arenas, task pool, tunables
   app/          window, fixed-step loop, scenes, config, device input, dev server
   audio/        proposed, not decided: mixer, buses, stems, one-shots
 apps/

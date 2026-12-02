@@ -7,10 +7,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <string>
 
@@ -18,19 +18,19 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_order";
 
-	const Foundation::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
-	const Foundation::Color kPanel(0.14F, 0.14F, 0.19F, 1.0F);
-	const Foundation::Color kLine(0.35F, 0.35F, 0.45F, 1.0F);
-	const Foundation::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
+	const cedar::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
+	const cedar::Color kPanel(0.14F, 0.14F, 0.19F, 1.0F);
+	const cedar::Color kLine(0.35F, 0.35F, 0.45F, 1.0F);
+	const cedar::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
 
-	using Foundation::Color;
-	using ui::Component;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Style;
-	using ui::Text;
+	using cedar::Color;
+	using sitka::Component;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Style;
+	using sitka::Text;
 
-	Ref<Rectangle> panel(Ref<Component> parent, const char* id, Foundation::Vec2 position, const char* title) {
+	Ref<Rectangle> panel(Ref<Component> parent, const char* id, cedar::Vec2 position, const char* title) {
 		Ref<Rectangle> made = parent.addChild<Rectangle>({
 			.id = id,
 			.position = position,
@@ -43,15 +43,15 @@ namespace {
 
 	// A box with a label filling it, centred.
 	Ref<Rectangle> labelled(Ref<Component> parent, Component::Args args, const std::string& label, float fontSize = 14.0F) {
-		const ui::Size size = args.size;
-		Ref<Rectangle> box = parent.addChild<Rectangle>(args);
+		const sitka::Size size = args.size;
+		Ref<Rectangle>	  box = parent.addChild<Rectangle>(args);
 		box.addChild<Text>({
 			.size = size,
 			.style =
 				{.color = Color::white(),
 				 .fontSize = fontSize,
-				 .textAlign = Foundation::HorizontalAlign::Center,
-				 .verticalAlign = Foundation::VerticalAlign::Middle},
+				 .textAlign = cedar::HorizontalAlign::Center,
+				 .verticalAlign = cedar::VerticalAlign::Middle},
 			.text = label,
 		});
 		return box;
@@ -69,7 +69,7 @@ namespace {
 			roots(stage);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		// Children paint over their parents with no zIndex at all; within each isolated stack the
@@ -107,7 +107,7 @@ namespace {
 			stack(area, "descending", {154.0F, 165.0F}, true);
 		}
 
-		static void stack(Ref<Component> area, const char* id, Foundation::Vec2 position, bool descending) {
+		static void stack(Ref<Component> area, const char* id, cedar::Vec2 position, bool descending) {
 			Ref<Component> group = area.addChild<Component>({.id = id, .position = position, .size = {130.0F, 125.0F}, .isolation = true});
 			for (int i = 0; i < 4; ++i) {
 				const float offset = static_cast<float>(i) * 20.0F;
@@ -136,7 +136,7 @@ namespace {
 					{.id = "card_" + std::to_string(i + 1),
 					 .position = {10.0F + (static_cast<float>(i) * 78.0F), 10.0F},
 					 .size = {70.0F, 120.0F},
-					 .transform = hovered ? ui::Transform{.scale = {1.6F, 1.6F}, .translate = {24.0F, -24.0F}} : ui::Transform{},
+					 .transform = hovered ? sitka::Transform{.scale = {1.6F, 1.6F}, .translate = {24.0F, -24.0F}} : sitka::Transform{},
 					 .style =
 						 {.backgroundColor = hovered ? Color(0.85F, 0.6F, 0.2F) : Color(0.55F, 0.4F, 0.2F),
 						  .borderColor = Color(1.0F, 0.9F, 0.6F),

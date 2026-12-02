@@ -6,10 +6,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <functional>
 #include <string>
@@ -20,19 +20,19 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_overlays";
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color kButton(0.25F, 0.45F, 0.7F, 1.0F);
-	const Foundation::Color kPanel(0.18F, 0.2F, 0.25F, 1.0F);
-	const Foundation::Color kRow(0.24F, 0.26F, 0.32F, 1.0F);
-	const Foundation::Color kScrim(0.0F, 0.0F, 0.0F, 0.55F);
-	const Foundation::Color kTip(0.95F, 0.9F, 0.6F, 1.0F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color kButton(0.25F, 0.45F, 0.7F, 1.0F);
+	const cedar::Color kPanel(0.18F, 0.2F, 0.25F, 1.0F);
+	const cedar::Color kRow(0.24F, 0.26F, 0.32F, 1.0F);
+	const cedar::Color kScrim(0.0F, 0.0F, 0.0F, 0.55F);
+	const cedar::Color kTip(0.95F, 0.9F, 0.6F, 1.0F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
 
-	using ui::Component;
-	using ui::PointerEvent;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::Component;
+	using sitka::PointerEvent;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
 	class UiOverlaysScene final : public app::Scene {
 	  public:
@@ -40,9 +40,9 @@ namespace {
 
 		void onEnter(app::App& /*app*/) override {
 			root().get()->setLayout(
-				{.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 24.0F, .padding = 32.0F}
+				{.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 24.0F, .padding = 32.0F}
 			);
-			Ref<Component> row = root().addChild<Component>({.layout = {.display = ui::Display::Flex, .gap = 16.0F}});
+			Ref<Component> row = root().addChild<Component>({.layout = {.display = sitka::Display::Flex, .gap = 16.0F}});
 			Ref<Rectangle> menuButton = button(row, "menu_button", "Menu", kButton, {});
 			menuButton.get()->setOnClick([this, menuButton](PointerEvent& /*event*/) { openMenu(menuButton); });
 			Ref<Rectangle> hint = button(row, "tooltip_button", "Hover for a tooltip", kButton, {});
@@ -53,7 +53,7 @@ namespace {
 			status = root().addChild<Text>({.id = "status", .style = {.color = kLabel, .fontSize = 14.0F}, .text = "Nothing yet"});
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		void show(const std::string& what) {
@@ -62,29 +62,21 @@ namespace {
 			}
 		}
 
-		Ref<Rectangle> button(
-			Ref<Component>		  parent,
-			const std::string&	  id,
-			const std::string&	  label,
-			Foundation::Color	  color,
-			std::function<void()> onClick
-		) {
+		Ref<Rectangle>
+		button(Ref<Component> parent, const std::string& id, const std::string& label, cedar::Color color, std::function<void()> onClick) {
 			Ref<Rectangle> made = parent.addChild<Rectangle>({
 				.id = id,
 				.size = {180.0F, 40.0F},
 				.style = {.backgroundColor = color, .borderRadius = 6.0F},
-				.cursor = ui::Cursor::Pointer,
+				.cursor = sitka::Cursor::Pointer,
 			});
 			if (onClick) {
 				made.get()->setOnClick([onClick](PointerEvent& /*event*/) { onClick(); });
 			}
 			made.addChild<Text>({
-				.size = {ui::percent(100.0F), ui::percent(100.0F)},
-				.style =
-					{.fontSize = 14.0F,
-					 .textAlign = Foundation::HorizontalAlign::Center,
-					 .verticalAlign = Foundation::VerticalAlign::Middle},
-				.pointerEvents = ui::PointerEvents::None,
+				.size = {sitka::percent(100.0F), sitka::percent(100.0F)},
+				.style = {.fontSize = 14.0F, .textAlign = cedar::HorizontalAlign::Center, .verticalAlign = cedar::VerticalAlign::Middle},
+				.pointerEvents = sitka::PointerEvents::None,
 				.text = label,
 			});
 			return made;
@@ -95,9 +87,9 @@ namespace {
 		menu(Ref<Component> opener, const std::string& id, const std::vector<std::pair<std::string, std::function<void()>>>& rows) {
 			Ref<Rectangle> made = opener.get()->openOverlay<Rectangle>(
 				{.id = id,
-				 .layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 4.0F, .padding = 6.0F},
+				 .layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 4.0F, .padding = 6.0F},
 				 .style = {.backgroundColor = kPanel, .borderRadius = 6.0F}},
-				{.kind = ui::OverlayKind::Menu, .onDismiss = [this, id] { show(id + " dismissed by a press outside"); }}
+				{.kind = sitka::OverlayKind::Menu, .onDismiss = [this, id] { show(id + " dismissed by a press outside"); }}
 			);
 			for (const auto& [label, action] : rows) {
 				button(made, id + "_" + label, label, kRow, [this, made, action] {
@@ -126,17 +118,19 @@ namespace {
 			Ref<Rectangle> scrim = root().get()->openOverlay<Rectangle>(
 				{.id = "dialog",
 				 .layout =
-					 {.display = ui::Display::Flex, .alignItems = ui::AlignItems::Center, .justifyContent = ui::JustifyContent::Center},
+					 {.display = sitka::Display::Flex,
+					  .alignItems = sitka::AlignItems::Center,
+					  .justifyContent = sitka::JustifyContent::Center},
 				 .style = {.backgroundColor = kScrim}},
-				{.kind = ui::OverlayKind::Dialog, .placement = ui::Absolute{.cover = true}}
+				{.kind = sitka::OverlayKind::Dialog, .placement = sitka::Absolute{.cover = true}}
 			);
 			Ref<Rectangle> panel = scrim.addChild<Rectangle>({
 				.id = "dialog_panel",
-				.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 16.0F, .padding = 24.0F},
+				.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 16.0F, .padding = 24.0F},
 				.style = {.backgroundColor = kPanel, .borderRadius = 8.0F},
 			});
 			panel.addChild<Text>({.style = {.color = kLabel, .fontSize = 16.0F}, .text = "A dialog: the scene under it takes no pointer"});
-			Ref<Component> actions = panel.addChild<Component>({.layout = {.display = ui::Display::Flex, .gap = 12.0F}});
+			Ref<Component> actions = panel.addChild<Component>({.layout = {.display = sitka::Display::Flex, .gap = 12.0F}});
 			Ref<Rectangle> more = button(actions, "dialog_menu", "Its menu", kButton, {});
 			more.get()->setOnClick([this, more](PointerEvent& /*event*/) {
 				menu(more, "dialog_menu_open", {{"Above", [this] { show("The dialog's menu landed above it"); }}});
@@ -151,7 +145,7 @@ namespace {
 			ui().closeOverlay(tip);
 			tip = anchor.get()->openOverlay<Rectangle>(
 				{.id = "tooltip", .layout = {.padding = 6.0F}, .style = {.backgroundColor = kTip, .borderRadius = 4.0F}},
-				{.kind = ui::OverlayKind::Tooltip, .placement = ui::Anchored{.side = ui::Side::Above}}
+				{.kind = sitka::OverlayKind::Tooltip, .placement = sitka::Anchored{.side = sitka::Side::Above}}
 			);
 			tip.addChild<Text>({.style = {.color = kBackground, .fontSize = 13.0F}, .text = "Above everything, and never hit"});
 		}
@@ -163,14 +157,14 @@ namespace {
 				   {.id = id,
 					.size = {220.0F, 48.0F},
 					.style = {.backgroundColor = kRow, .borderRadius = 6.0F},
-					.cursor = ui::Cursor::Pointer},
-				   {.kind = ui::OverlayKind::Toast, .placement = ui::Absolute{.at = {10000.0F, 16.0F}, .margin = 16.0F}}
+					.cursor = sitka::Cursor::Pointer},
+				   {.kind = sitka::OverlayKind::Toast, .placement = sitka::Absolute{.at = {10000.0F, 16.0F}, .margin = 16.0F}}
 			   );
 			made.get()->setOnClick([this, made](PointerEvent& /*event*/) { ui().closeOverlay(made); });
 			made.addChild<Text>(
 				{.position = {12.0F, 14.0F},
 				 .style = {.fontSize = 14.0F},
-				 .pointerEvents = ui::PointerEvents::None,
+				 .pointerEvents = sitka::PointerEvents::None,
 				 .text = id + ": click to close"}
 			);
 			ui().bringToFront(made);
@@ -182,8 +176,8 @@ namespace {
 			Ref<Component> list = root().addChild<Component>({
 				.id = "clipped_list",
 				.size = {220.0F, 120.0F},
-				.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 4.0F},
-				.overflow = ui::Overflow::Scroll,
+				.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 4.0F},
+				.overflow = sitka::Overflow::Scroll,
 			});
 			for (int i = 0; i < 6; ++i) {
 				Ref<Rectangle> rowButton = button(list, "list_row_" + std::to_string(i + 1), "Row " + std::to_string(i + 1), kRow, {});

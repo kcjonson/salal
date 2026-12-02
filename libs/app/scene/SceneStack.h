@@ -192,17 +192,17 @@ namespace app {
 		void   apply(float liveAlpha);
 		Entry* topEntry() { return entries.empty() ? nullptr : &entries.back(); }
 		// Every stacked scene's ui at the window's size and the App's ui scale, then its onResize, top down.
-		void resized(const Renderer::Viewport& viewport);
+		void resized(const cedar::Viewport& viewport);
 		// The top scene's ui update, after its own.
 		void updateTopUi(double dt);
 		// Each player slot's device, from Input, to the top scene's ui, whose focus it drives.
 		void routeTopUi(const Input& input);
 		// An event for the top scene's ui; true when the ui took it.
-		bool dispatchTopUi(const foundation::InputEvent& event);
+		bool dispatchTopUi(const sitka::InputEvent& event);
 		// The cursor the top scene's ui asks for.
-		ui::Cursor topUiCursor() const;
+		sitka::Cursor topUiCursor() const;
 		// The App's frame for a scene that opts in; none for one that doesn't, and with no frame configured.
-		std::optional<Foundation::Vec2> frameOf(const Scene& scene) const;
+		std::optional<cedar::Vec2> frameOf(const Scene& scene) const;
 		// Every stacked scene's ui with its tweens completed on their first tick, or not.
 		void reduceMotionUi(bool reduced);
 		// The ui of every scene render() draws, laid out.
@@ -212,8 +212,8 @@ namespace app {
 		void render(float liveAlpha);
 		// /api/ui/tree and /api/ui/lint for the top scene's ui, against its viewport: the window's logical
 		// size over the ui's scale, and that size itself for a scene with no ui.
-		std::string uiTreeJson(const Renderer::Viewport& viewport) const;
-		std::string uiLintJson(const Renderer::Viewport& viewport) const;
+		std::string uiTreeJson(const cedar::Viewport& viewport) const;
+		std::string uiLintJson(const cedar::Viewport& viewport) const;
 		// App::shutdown: every scene exits, top down, and nothing queued applies.
 		void exitAll();
 

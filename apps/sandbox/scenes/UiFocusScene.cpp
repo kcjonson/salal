@@ -9,11 +9,11 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
 #include <input/Input.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <array>
 #include <string>
@@ -23,22 +23,22 @@ namespace {
 	constexpr const char* kSceneName = "ui_focus";
 	constexpr float		  kRing = 3.0F;
 
-	const Foundation::Color				   kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color				   kControl(0.25F, 0.3F, 0.38F, 1.0F);
-	const Foundation::Color				   kLabel(0.85F, 0.85F, 0.6F, 1.0F);
-	const std::array<Foundation::Color, 2> kPlayerRing{
-		Foundation::Color(0.35F, 0.75F, 1.0F, 1.0F),
-		Foundation::Color(1.0F, 0.55F, 0.3F, 1.0F),
+	const cedar::Color				  kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color				  kControl(0.25F, 0.3F, 0.38F, 1.0F);
+	const cedar::Color				  kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const std::array<cedar::Color, 2> kPlayerRing{
+		cedar::Color(0.35F, 0.75F, 1.0F, 1.0F),
+		cedar::Color(1.0F, 0.55F, 0.3F, 1.0F),
 	};
 
-	using ui::Component;
-	using ui::KeyEvent;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::Component;
+	using sitka::KeyEvent;
+	using sitka::Ref;
+	using sitka::Text;
 
 	// A box that rings itself, outside its edge, in each focusing player's colour; the second ring
 	// sits outside the first.
-	class Control final : public ui::Rectangle {
+	class Control final : public sitka::Rectangle {
 	  public:
 		[[nodiscard]] float inkExtent() const override { return kRing * 2.0F; }
 
@@ -50,30 +50,30 @@ namespace {
 					continue;
 				}
 				const float out = kRing * static_cast<float>(player + 1);
-				Renderer::Primitives::drawRect({
+				cedar::Primitives::drawRect({
 					.bounds = {-out, -out, getSize().x + (out * 2.0F), getSize().y + (out * 2.0F)},
 					.style =
 						{.fill = {0.0F, 0.0F, 0.0F, 0.0F},
-						 .border = Foundation::BorderStyle{.color = kPlayerRing[player], .width = kRing, .cornerRadius = 6.0F + out}},
+						 .border = cedar::BorderStyle{.color = kPlayerRing[player], .width = kRing, .cornerRadius = 6.0F + out}},
 					.key = drawKey(),
 				});
 			}
 		}
 	};
 
-	foundation::ActionMap wasd() {
-		using foundation::Key;
-		foundation::ActionMap map;
-		const auto			  bind = [&](std::string_view action, Key key) {
-			   map.bind(action, {.source = foundation::Binding::Source::Key, .control = static_cast<std::uint16_t>(key)});
+	sitka::ActionMap wasd() {
+		using sitka::Key;
+		sitka::ActionMap map;
+		const auto		 bind = [&](std::string_view action, Key key) {
+			  map.bind(action, {.source = sitka::Binding::Source::Key, .control = static_cast<std::uint16_t>(key)});
 		};
-		bind(ui::actions::kUp, Key::W);
-		bind(ui::actions::kDown, Key::S);
-		bind(ui::actions::kLeft, Key::A);
-		bind(ui::actions::kRight, Key::D);
-		bind(ui::actions::kActivate, Key::E);
-		bind(ui::actions::kCancel, Key::Q);
-		bind(ui::actions::kNext, Key::R);
+		bind(sitka::actions::kUp, Key::W);
+		bind(sitka::actions::kDown, Key::S);
+		bind(sitka::actions::kLeft, Key::A);
+		bind(sitka::actions::kRight, Key::D);
+		bind(sitka::actions::kActivate, Key::E);
+		bind(sitka::actions::kCancel, Key::Q);
+		bind(sitka::actions::kNext, Key::R);
 		return map;
 	}
 
@@ -83,19 +83,19 @@ namespace {
 
 		void onEnter(app::App& app) override {
 			host = &app;
-			const foundation::DeviceId keyboard{.kind = foundation::DeviceKind::Keyboard};
+			const sitka::DeviceId keyboard{.kind = sitka::DeviceKind::Keyboard};
 			app.input().claim(0, keyboard);
 			app.input().claim(1, keyboard);
 			ui().setNavigation(1, wasd());
 
 			root().get()->setLayout(
-				{.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 20.0F, .padding = 24.0F}
+				{.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 20.0F, .padding = 24.0F}
 			);
 			root().addChild<Text>({
 				.style = {.color = kLabel, .fontSize = 14.0F},
 				.text = "Player 1: arrows, Enter, Tab. Player 2: WASD, E, Q, R. A pad takes a keyboard half.",
 			});
-			Ref<Component> body = root().addChild<Component>({.layout = {.display = ui::Display::Flex, .gap = 32.0F}});
+			Ref<Component> body = root().addChild<Component>({.layout = {.display = sitka::Display::Flex, .gap = 32.0F}});
 			menu(body);
 			tiles(body);
 			list(body);
@@ -109,7 +109,7 @@ namespace {
 
 		void update(const app::FrameContext& /*frame*/) override { claimPads(); }
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		void show(const std::string& what) {
@@ -118,7 +118,7 @@ namespace {
 			}
 		}
 
-		Ref<Control> control(Ref<Component> parent, const std::string& id, const std::string& label, ui::Size size) {
+		Ref<Control> control(Ref<Component> parent, const std::string& id, const std::string& label, sitka::Size size) {
 			Ref<Control> made = parent.addChild<Control>({
 				.id = id,
 				.size = size,
@@ -133,12 +133,9 @@ namespace {
 				},
 			});
 			made.addChild<Text>({
-				.size = {ui::percent(100.0F), ui::percent(100.0F)},
-				.style =
-					{.fontSize = 13.0F,
-					 .textAlign = Foundation::HorizontalAlign::Center,
-					 .verticalAlign = Foundation::VerticalAlign::Middle},
-				.pointerEvents = ui::PointerEvents::None,
+				.size = {sitka::percent(100.0F), sitka::percent(100.0F)},
+				.style = {.fontSize = 13.0F, .textAlign = cedar::HorizontalAlign::Center, .verticalAlign = cedar::VerticalAlign::Middle},
+				.pointerEvents = sitka::PointerEvents::None,
 				.text = label,
 			});
 			return made;
@@ -147,8 +144,8 @@ namespace {
 		void menu(Ref<Component> body) {
 			Ref<Component> group = body.addChild<Component>({
 				.id = "menu",
-				.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 12.0F},
-				.focusGroup = ui::FocusGroup{.orientation = ui::FocusGroup::Orientation::Vertical},
+				.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 12.0F},
+				.focusGroup = sitka::FocusGroup{.orientation = sitka::FocusGroup::Orientation::Vertical},
 			});
 			for (const char* label : {"Play", "Options", "Credits"}) {
 				control(group, std::string("menu_") + label, label, {140.0F, 40.0F});
@@ -174,9 +171,9 @@ namespace {
 			Ref<Component> scroller = body.addChild<Component>({
 				.id = "list",
 				.size = {180.0F, 220.0F},
-				.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 8.0F, .padding = 8.0F},
-				.overflow = ui::Overflow::Scroll,
-				.focusGroup = ui::FocusGroup{.orientation = ui::FocusGroup::Orientation::Vertical, .wrap = true},
+				.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 8.0F, .padding = 8.0F},
+				.overflow = sitka::Overflow::Scroll,
+				.focusGroup = sitka::FocusGroup{.orientation = sitka::FocusGroup::Orientation::Vertical, .wrap = true},
 			});
 			for (int i = 0; i < 12; ++i) {
 				control(scroller, "row_" + std::to_string(i + 1), "Row " + std::to_string(i + 1), {150.0F, 36.0F});
@@ -188,18 +185,20 @@ namespace {
 			if (dialog.get() != nullptr) {
 				return;
 			}
-			dialog = ui().addRoot<ui::Rectangle>({
+			dialog = ui().addRoot<sitka::Rectangle>({
 				.id = "dialog",
 				.layout =
-					{.display = ui::Display::Flex, .alignItems = ui::AlignItems::Center, .justifyContent = ui::JustifyContent::Center},
-				.style = {.backgroundColor = Foundation::Color(0.0F, 0.0F, 0.0F, 0.5F)},
+					{.display = sitka::Display::Flex,
+					 .alignItems = sitka::AlignItems::Center,
+					 .justifyContent = sitka::JustifyContent::Center},
+				.style = {.backgroundColor = cedar::Color(0.0F, 0.0F, 0.0F, 0.5F)},
 				.zIndex = 10,
 			});
 			Ref<Control> panel = dialog.addChild<Control>({
 				.id = "dialog_panel",
 				.size = {320.0F, 140.0F},
-				.layout = {.display = ui::Display::Flex, .gap = 16.0F, .padding = 24.0F, .alignItems = ui::AlignItems::End},
-				.style = {.backgroundColor = Foundation::Color(0.18F, 0.2F, 0.25F, 1.0F), .borderRadius = 8.0F},
+				.layout = {.display = sitka::Display::Flex, .gap = 16.0F, .padding = 24.0F, .alignItems = sitka::AlignItems::End},
+				.style = {.backgroundColor = cedar::Color(0.18F, 0.2F, 0.25F, 1.0F), .borderRadius = 8.0F},
 				.onKeyDown = [this](KeyEvent& event) {
 					if (event.type == KeyEvent::Type::Cancel) {
 						show("Dialog cancelled");
@@ -234,7 +233,7 @@ namespace {
 		void claimPads() {
 			app::Input& input = host->input();
 			for (const app::DeviceInfo& device : input.devices()) {
-				if (device.id.kind != foundation::DeviceKind::Gamepad) {
+				if (device.id.kind != sitka::DeviceKind::Gamepad) {
 					continue;
 				}
 				bool held = false;
@@ -242,7 +241,7 @@ namespace {
 					held = held || input.deviceForSlot(slot) == device.id;
 				}
 				for (int slot = 0; slot < 2 && !held; ++slot) {
-					if (input.deviceForSlot(slot) == foundation::DeviceId{.kind = foundation::DeviceKind::Keyboard}) {
+					if (input.deviceForSlot(slot) == sitka::DeviceId{.kind = sitka::DeviceKind::Keyboard}) {
 						input.claim(slot, device.id);
 						show("Pad " + std::to_string(device.id.index) + " is player " + std::to_string(slot + 1));
 						held = true;

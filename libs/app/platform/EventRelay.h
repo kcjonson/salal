@@ -8,7 +8,7 @@
 #include "input/DeviceInfo.h"
 #include "platform/Platform.h"
 
-#include <input/InputTypes.h>
+#include <sitka/input/InputTypes.h>
 
 #include <variant>
 #include <vector>
@@ -21,10 +21,10 @@ namespace app {
 		void attach(PlatformEvents& events);
 		void detach();
 
-		void inputEvent(const foundation::InputEvent& event) override;
+		void inputEvent(const sitka::InputEvent& event) override;
 		void deviceConnected(const DeviceInfo& device, double time) override;
-		void deviceDisconnected(foundation::DeviceId device, double time) override;
-		void framebufferResized(const Renderer::Viewport& viewport) override;
+		void deviceDisconnected(sitka::DeviceId device, double time) override;
+		void framebufferResized(const cedar::Viewport& viewport) override;
 
 	  private:
 		struct Connected {
@@ -32,10 +32,10 @@ namespace app {
 			double	   time = 0.0;
 		};
 		struct Disconnected {
-			foundation::DeviceId device;
-			double				 time = 0.0;
+			sitka::DeviceId device;
+			double			time = 0.0;
 		};
-		using Held = std::variant<foundation::InputEvent, Connected, Disconnected, Renderer::Viewport>;
+		using Held = std::variant<sitka::InputEvent, Connected, Disconnected, cedar::Viewport>;
 
 		static void deliver(PlatformEvents& events, const Held& item);
 		void		relay(Held item);

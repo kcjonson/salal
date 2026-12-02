@@ -6,7 +6,7 @@
 #include "tests/AppHarness.h"
 #include "tests/TempDir.h"
 
-#include <utils/LogFile.h>
+#include <cedar/utils/LogFile.h>
 
 #include <gtest/gtest.h>
 
@@ -96,10 +96,10 @@ namespace app::testing {
 
 	TEST_F(DiagnosticsTest, ARunAProcessIsStillWritingIsLeftAlone) {
 		const std::filesystem::path live = logs / (run(1) + ".log");
-		ASSERT_TRUE(foundation::openLogFile(live, 1024, "live"));
+		ASSERT_TRUE(cedar::openLogFile(live, 1024, "live"));
 		touch(logs / (run(2) + ".log"));
 		pruneDiagnostics(temp.path(), {.runs = 0});
-		foundation::closeLogFile();
+		cedar::closeLogFile();
 		EXPECT_EQ(filesIn(logs), std::vector<std::string>{run(1) + ".log"});
 	}
 
@@ -131,13 +131,13 @@ namespace app::testing {
 		ASSERT_NE(diagnostics, nullptr);
 		EXPECT_EQ(diagnostics->logFile().parent_path(), logs);
 		EXPECT_EQ(diagnostics->crashReport().parent_path(), crashes);
-		EXPECT_EQ(foundation::logFilePath(), diagnostics->logFile());
+		EXPECT_EQ(cedar::logFilePath(), diagnostics->logFile());
 		EXPECT_TRUE(crashHandlerInstalled());
 		const std::filesystem::path log = diagnostics->logFile();
 		const std::filesystem::path report = diagnostics->crashReport();
 		diagnostics.reset();
 		EXPECT_FALSE(crashHandlerInstalled());
-		EXPECT_EQ(foundation::logFileHandle(), foundation::kNoFile);
+		EXPECT_EQ(cedar::logFileHandle(), cedar::kNoFile);
 		EXPECT_TRUE(readText(log).starts_with("sandbox, "));
 		EXPECT_FALSE(std::filesystem::exists(report)); // no crash, no report
 	}
@@ -164,7 +164,7 @@ namespace app::testing {
 	TEST_F(AppDiagnosticsTest, AnUnnamedAppHasNoLogFileAndNoCrashHandler) {
 		start();
 		EXPECT_FALSE(crashHandlerInstalled());
-		EXPECT_EQ(foundation::logFileHandle(), foundation::kNoFile);
+		EXPECT_EQ(cedar::logFileHandle(), cedar::kNoFile);
 	}
 
 } // namespace app::testing

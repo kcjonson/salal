@@ -20,10 +20,10 @@
 #include "scene/SceneStack.h"
 #include "settings/Settings.h"
 
-#include <CoordinateSystem/CoordinateSystem.h>
-#include <font/FontRenderer.h>
-#include <input/InputTypes.h>
-#include <metrics/MetricsCollector.h>
+#include <cedar/CoordinateSystem/CoordinateSystem.h>
+#include <cedar/font/FontRenderer.h>
+#include <cedar/metrics/MetricsCollector.h>
+#include <sitka/input/InputTypes.h>
 
 #include <cstdint>
 #include <functional>
@@ -105,7 +105,7 @@ namespace app {
 		// The same in the framebuffer's pixels per ui px: uiLayoutScale by the window's pixel ratio.
 		[[nodiscard]] float uiPixelScale() const;
 		// AppConfig::uiScale's frame, in ui px; 0 x 0 for none.
-		[[nodiscard]] Foundation::Vec2 uiFrame() const { return {config.uiScale.frameWidth, config.uiScale.frameHeight}; }
+		[[nodiscard]] cedar::Vec2 uiFrame() const { return {config.uiScale.frameWidth, config.uiScale.frameHeight}; }
 		// Reduced motion (R11.13), kept in settings() as ui.reducedMotion: every scene's ui completes its
 		// tweens on their first tick. A game sets it from its options or the system's preference.
 		void			   setReducedMotion(bool reduced);
@@ -138,16 +138,16 @@ namespace app {
 		// settings() are AppConfig::settingsFile's, read at create and never saved by the App; a windowed
 		// resize is kept in them as video.windowWidth and video.windowHeight, the size the next launch
 		// opens at. saves() are over AppConfig::savesDirectory, in AppConfig::saveFormat.
-		Input&						input();
-		Settings&					settings();
-		SaveStore&					saves();
-		DevServer&					devServer(); // always there; its calls do nothing where the server isn't compiled in
-		Clipboard&					clipboard();
-		const Clock&				clock() const;
-		const Renderer::Viewport&	viewport() const;
-		Renderer::CoordinateSystem& coordinateSystem();
+		Input&					 input();
+		Settings&				 settings();
+		SaveStore&				 saves();
+		DevServer&				 devServer(); // always there; its calls do nothing where the server isn't compiled in
+		Clipboard&				 clipboard();
+		const Clock&			 clock() const;
+		const cedar::Viewport&	 viewport() const;
+		cedar::CoordinateSystem& coordinateSystem();
 		// Null unless AppConfig::metrics.
-		Renderer::MetricsCollector* metrics();
+		cedar::MetricsCollector* metrics();
 
 		// A perf capture (FrameCapture.h) of every frame from the next one on, with the renderer's GPU
 		// timing on meanwhile; starting again starts over. The dev server's capture action runs these.
@@ -182,10 +182,10 @@ namespace app {
 		void openStorage();
 		void applyWindowSettings();
 
-		void inputEvent(const foundation::InputEvent& event) override;
+		void inputEvent(const sitka::InputEvent& event) override;
 		void deviceConnected(const DeviceInfo& device, double time) override;
-		void deviceDisconnected(foundation::DeviceId device, double time) override;
-		void framebufferResized(const Renderer::Viewport& newViewport) override;
+		void deviceDisconnected(sitka::DeviceId device, double time) override;
+		void framebufferResized(const cedar::Viewport& newViewport) override;
 
 		void  bindContext(void* value, const void* type);
 		void* contextFor(const void* type) const;
@@ -215,54 +215,54 @@ namespace app {
 		// scene's ui and onResize.
 		void resizeLayersAndScenes();
 
-		std::unique_ptr<Diagnostics>				diagnostics; // first, so it goes last and the teardown is logged and covered
-		AppConfig									config;
-		std::unique_ptr<Platform>					platform;
-		Renderer::CoordinateSystem					coordinates;
-		std::unique_ptr<Renderer::FontRenderer>		fontRenderer;
-		std::unique_ptr<Renderer::MetricsCollector> metricsCollector;
-		Input										inputState{*platform};
-		Clipboard									clipboardState{*platform};
-		SceneStack									sceneStack{*this};
-		std::vector<std::unique_ptr<DebugLayer>>	debugLayers;
-		std::vector<std::unique_ptr<DebugLayer>>	joiningDebugLayers;
-		std::function<void(App&)>					dispatch;
-		DevServer									devServerState;
-		DevServer::Registration						uiTreeProvider;
-		DevServer::Registration						uiLintProvider;
-		Settings									userSettings;
-		SaveStore									saveStore;
-		void*										contextValue = nullptr;
-		const void*									contextType = nullptr;
-		foundation::InputSnapshot					tickInput{};
+		std::unique_ptr<Diagnostics>			 diagnostics; // first, so it goes last and the teardown is logged and covered
+		AppConfig								 config;
+		std::unique_ptr<Platform>				 platform;
+		cedar::CoordinateSystem					 coordinates;
+		std::unique_ptr<cedar::FontRenderer>	 fontRenderer;
+		std::unique_ptr<cedar::MetricsCollector> metricsCollector;
+		Input									 inputState{*platform};
+		Clipboard								 clipboardState{*platform};
+		SceneStack								 sceneStack{*this};
+		std::vector<std::unique_ptr<DebugLayer>> debugLayers;
+		std::vector<std::unique_ptr<DebugLayer>> joiningDebugLayers;
+		std::function<void(App&)>				 dispatch;
+		DevServer								 devServerState;
+		DevServer::Registration					 uiTreeProvider;
+		DevServer::Registration					 uiLintProvider;
+		Settings								 userSettings;
+		SaveStore								 saveStore;
+		void*									 contextValue = nullptr;
+		const void*								 contextType = nullptr;
+		sitka::InputSnapshot					 tickInput{};
 
-		double	   frameStart = 0.0;	   // the clock at step 1
-		double	   frameDelta = 0.0;	   // this frame's real delta, clamped
-		double	   fixedAccumulator = 0.0; // seconds not yet ticked
-		int		   pendingSteps = 0;
-		bool	   clockStarted = false;
-		bool	   resized = false;
-		bool	   framebufferEmpty = false; // minimized
-		bool	   isPaused = false;
-		bool	   resumeAtFrameEnd = false;
-		bool	   exitRequested = false;
-		bool	   inFrame = false;
-		bool	   shuttingDown = false;
-		bool	   isShutDown = false;
-		bool	   metricsFrameOpen = false;
-		double	   sectionStart = 0.0;
-		Sections   sections;
-		float	   scaleOfUi = 1.0F;
-		bool	   motionReduced = false;
-		ui::Cursor shownCursor = ui::Cursor::Default;
+		double		  frameStart = 0.0;		  // the clock at step 1
+		double		  frameDelta = 0.0;		  // this frame's real delta, clamped
+		double		  fixedAccumulator = 0.0; // seconds not yet ticked
+		int			  pendingSteps = 0;
+		bool		  clockStarted = false;
+		bool		  resized = false;
+		bool		  framebufferEmpty = false; // minimized
+		bool		  isPaused = false;
+		bool		  resumeAtFrameEnd = false;
+		bool		  exitRequested = false;
+		bool		  inFrame = false;
+		bool		  shuttingDown = false;
+		bool		  isShutDown = false;
+		bool		  metricsFrameOpen = false;
+		double		  sectionStart = 0.0;
+		Sections	  sections;
+		float		  scaleOfUi = 1.0F;
+		bool		  motionReduced = false;
+		sitka::Cursor shownCursor = sitka::Cursor::Default;
 
-		FrameCapture	   frameCapture;
-		bool			   frameInCapture = false; // this frame began while capturing
-		double			   renderSeconds = 0.0;	   // step 9, timed while capturing
-		std::uint64_t	   gpuFramesSeen = 0;
-		std::uint64_t	   gpuDroppedAtCapture = 0;
-		bool			   gpuTimingBeforeCapture = false;
-		Renderer::Viewport captureViewport{};
+		FrameCapture	frameCapture;
+		bool			frameInCapture = false; // this frame began while capturing
+		double			renderSeconds = 0.0;	// step 9, timed while capturing
+		std::uint64_t	gpuFramesSeen = 0;
+		std::uint64_t	gpuDroppedAtCapture = 0;
+		bool			gpuTimingBeforeCapture = false;
+		cedar::Viewport captureViewport{};
 	};
 
 } // namespace app

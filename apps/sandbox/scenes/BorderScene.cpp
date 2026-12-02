@@ -6,9 +6,9 @@
 #include "DesignCanvas.h"
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <graphics/PrimitiveStyles.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/graphics/PrimitiveStyles.h>
+#include <cedar/primitives/Primitives.h>
 
 #include <string>
 
@@ -18,13 +18,13 @@ namespace {
 	constexpr float		  kCanvasWidth = 2400.0F;
 	constexpr float		  kCanvasHeight = 1800.0F;
 
-	const Foundation::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
-	const Foundation::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
-	const Foundation::Color kSheet(0.2F, 0.22F, 0.28F, 1.0F);
-	const Foundation::Color kRule(0.95F, 0.8F, 0.45F, 1.0F);
-	const Foundation::Color kGuide(1.0F, 0.3F, 0.3F, 0.6F);
+	const cedar::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
+	const cedar::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
+	const cedar::Color kSheet(0.2F, 0.22F, 0.28F, 1.0F);
+	const cedar::Color kRule(0.95F, 0.8F, 0.45F, 1.0F);
+	const cedar::Color kGuide(1.0F, 0.3F, 0.3F, 0.6F);
 
-	namespace P = Renderer::Primitives;
+	namespace P = cedar::Primitives;
 
 	// A label centred on `centreX`, its top at `top`.
 	void label(const std::string& text, float centreX, float top) {
@@ -33,26 +33,25 @@ namespace {
 			 .position = {centreX - 250.0F, top},
 			 .scale = 2.0F,
 			 .color = kLabel,
-			 .hAlign = Foundation::HorizontalAlign::Center,
+			 .hAlign = cedar::HorizontalAlign::Center,
 			 .boxWidth = 500.0F}
 		);
 	}
 
 	// A sheet with a border of `width` on `sides`, and a thin guide on its box.
-	void sheet(const Foundation::Rect& bounds, Foundation::BorderSides sides, Foundation::BorderPosition position, float radius = 0.0F) {
+	void sheet(const cedar::Rect& bounds, cedar::BorderSides sides, cedar::BorderPosition position, float radius = 0.0F) {
 		P::drawRect(
 			{.bounds = bounds,
 			 .style = {
 				 .fill = kSheet,
-				 .border =
-					 Foundation::BorderStyle{.color = kRule, .width = 10.0F, .cornerRadius = radius, .position = position, .sides = sides}
+				 .border = cedar::BorderStyle{.color = kRule, .width = 10.0F, .cornerRadius = radius, .position = position, .sides = sides}
 			 }}
 		);
 		P::drawRect(
 			{.bounds = bounds,
 			 .style = {
-				 .fill = Foundation::Color::transparent(),
-				 .border = Foundation::BorderStyle{.color = kGuide, .width = 1.0F, .position = Foundation::BorderPosition::Inside}
+				 .fill = cedar::Color::transparent(),
+				 .border = cedar::BorderStyle{.color = kGuide, .width = 1.0F, .position = cedar::BorderPosition::Inside}
 			 }}
 		);
 	}
@@ -68,7 +67,7 @@ namespace {
 				{.text = "drawRect: borders on some sides, square where a side is bare, and dashed",
 				 .position = {80.0F, 40.0F},
 				 .scale = 2.75F,
-				 .color = Foundation::Color::white()}
+				 .color = cedar::Color::white()}
 			);
 
 			// A tab on its panel: its top corners round, its bottom square and open, its fill over the
@@ -76,61 +75,57 @@ namespace {
 			P::drawRect(
 				{.bounds = {120.0F, 320.0F, 520.0F, 180.0F},
 				 .style = {
-					 .fill = kSheet,
-					 .border = Foundation::BorderStyle{.color = kRule, .width = 6.0F, .position = Foundation::BorderPosition::Inside}
+					 .fill = kSheet, .border = cedar::BorderStyle{.color = kRule, .width = 6.0F, .position = cedar::BorderPosition::Inside}
 				 }}
 			);
 			P::drawRect(
 				{.bounds = {160.0F, 230.0F, 200.0F, 96.0F},
 				 .style = {
 					 .fill = kSheet,
-					 .border = Foundation::BorderStyle{
+					 .border = cedar::BorderStyle{
 						 .color = kRule,
 						 .width = 6.0F,
 						 .cornerRadius = 18.0F,
-						 .position = Foundation::BorderPosition::Inside,
+						 .position = cedar::BorderPosition::Inside,
 						 .sides = {.bottom = false}
 					 }
 				 }}
 			);
 			label("tab on a panel", 380.0F, 540.0F);
 
-			sheet(
-				{820.0F, 230.0F, 260.0F, 260.0F}, {.top = false, .right = false, .bottom = false}, Foundation::BorderPosition::Inside, 24.0F
-			);
+			sheet({820.0F, 230.0F, 260.0F, 260.0F}, {.top = false, .right = false, .bottom = false}, cedar::BorderPosition::Inside, 24.0F);
 			label("left only, radius 24", 950.0F, 540.0F);
-			sheet({1300.0F, 230.0F, 260.0F, 260.0F}, {.right = false, .left = false}, Foundation::BorderPosition::Inside, 24.0F);
+			sheet({1300.0F, 230.0F, 260.0F, 260.0F}, {.right = false, .left = false}, cedar::BorderPosition::Inside, 24.0F);
 			label("top and bottom", 1430.0F, 540.0F);
-			sheet({1780.0F, 230.0F, 260.0F, 260.0F}, {.top = false, .right = false, .left = false}, Foundation::BorderPosition::Inside);
+			sheet({1780.0F, 230.0F, 260.0F, 260.0F}, {.top = false, .right = false, .left = false}, cedar::BorderPosition::Inside);
 			label("underline", 1910.0F, 540.0F);
 
 			// Three sides in each position, round between bordered sides.
-			sheet({300.0F, 760.0F, 300.0F, 260.0F}, {.bottom = false}, Foundation::BorderPosition::Inside, 30.0F);
+			sheet({300.0F, 760.0F, 300.0F, 260.0F}, {.bottom = false}, cedar::BorderPosition::Inside, 30.0F);
 			label("inside", 450.0F, 1060.0F);
-			sheet({1050.0F, 760.0F, 300.0F, 260.0F}, {.bottom = false}, Foundation::BorderPosition::Center, 30.0F);
+			sheet({1050.0F, 760.0F, 300.0F, 260.0F}, {.bottom = false}, cedar::BorderPosition::Center, 30.0F);
 			label("centred", 1200.0F, 1060.0F);
-			sheet({1800.0F, 760.0F, 300.0F, 260.0F}, {.bottom = false}, Foundation::BorderPosition::Outside, 30.0F);
+			sheet({1800.0F, 760.0F, 300.0F, 260.0F}, {.bottom = false}, cedar::BorderPosition::Outside, 30.0F);
 			label("outside", 1950.0F, 1060.0F);
 
 			// Dashes round a border's centre line, one centred on the top-left corner.
-			const auto dashed =
-				[](const Foundation::Rect& bounds, float radius, Foundation::DashPattern dash, Foundation::BorderSides sides = {}) {
-					P::drawRect(
-						{.bounds = bounds,
-						 .style = {
-							 .fill = kSheet,
-							 .border = Foundation::BorderStyle{
-								 .color = kRule,
-								 .width = 8.0F,
-								 .cornerRadius = radius,
-								 .position = Foundation::BorderPosition::Center,
-								 .sides = sides,
-								 .dash = dash
-							 }
-						 }}
-					);
-				};
-			using Foundation::DashCap;
+			const auto dashed = [](const cedar::Rect& bounds, float radius, cedar::DashPattern dash, cedar::BorderSides sides = {}) {
+				P::drawRect(
+					{.bounds = bounds,
+					 .style = {
+						 .fill = kSheet,
+						 .border = cedar::BorderStyle{
+							 .color = kRule,
+							 .width = 8.0F,
+							 .cornerRadius = radius,
+							 .position = cedar::BorderPosition::Center,
+							 .sides = sides,
+							 .dash = dash
+						 }
+					 }}
+				);
+			};
+			using cedar::DashCap;
 			dashed({200.0F, 1260.0F, 300.0F, 220.0F}, 0.0F, {.dash = 24.0F, .gap = 14.0F});
 			label("dashed", 350.0F, 1530.0F);
 			dashed({700.0F, 1260.0F, 300.0F, 220.0F}, 40.0F, {.dash = 0.0F, .gap = 18.0F, .cap = DashCap::Round});

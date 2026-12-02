@@ -2,8 +2,8 @@
 
 #include "platform/Platform.h"
 
-#include <utils/Log.h>
-#include <utils/Utf8.h>
+#include <cedar/utils/Log.h>
+#include <cedar/utils/Utf8.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -13,12 +13,12 @@ namespace app {
 
 	namespace {
 
-		using foundation::DeviceId;
-		using foundation::DeviceKind;
-		using foundation::InputEvent;
-		using foundation::Key;
+		using sitka::DeviceId;
+		using sitka::DeviceKind;
+		using sitka::InputEvent;
+		using sitka::Key;
 
-		constexpr std::size_t kPads = foundation::kMaxRealGamepads + foundation::kMaxVirtualGamepads;
+		constexpr std::size_t kPads = sitka::kMaxRealGamepads + sitka::kMaxVirtualGamepads;
 
 		// The English name of each Key, in Key's order.
 		constexpr std::array<std::string_view, static_cast<std::size_t>(Key::Count)> kKeyNames = {
@@ -265,53 +265,53 @@ namespace app {
 		}
 		if (layoutLabels(key)) {
 			if (std::optional<std::string> label = platform.keyLabel(key); label && !label->empty()) {
-				return foundation::UTF8::uppercase(*label);
+				return cedar::UTF8::uppercase(*label);
 			}
 		}
 		return std::string(kKeyNames[index]);
 	}
 
-	std::optional<foundation::Binding> Input::captureNext() {
-		using Source = foundation::Binding::Source;
-		constexpr float kHalfTravel = foundation::Binding{}.threshold;
+	std::optional<sitka::Binding> Input::captureNext() {
+		using Source = sitka::Binding::Source;
+		constexpr float kHalfTravel = sitka::Binding{}.threshold;
 
 		// Each pad's axes as of each event, from where the frame reader last read them.
-		std::array<decltype(foundation::GamepadState::axes), kPads> axes{};
+		std::array<decltype(sitka::GamepadState::axes), kPads> axes{};
 		for (std::size_t pad = 0; pad < axes.size(); ++pad) {
 			axes[pad] = frameState.pads[pad].startAxes;
 		}
 
 		const std::span<const InputEvent> all = events();
 		for (std::size_t i = 0; i < all.size(); ++i) {
-			const InputEvent&				   event = all[i];
-			std::optional<foundation::Binding> binding;
+			const InputEvent&			  event = all[i];
+			std::optional<sitka::Binding> binding;
 			switch (event.type) {
 				case InputEvent::Type::KeyDown:
 					if (!event.repeat) {
-						binding = foundation::Binding{.source = Source::Key, .control = static_cast<std::uint16_t>(event.key)};
+						binding = sitka::Binding{.source = Source::Key, .control = static_cast<std::uint16_t>(event.key)};
 					}
 					break;
 				case InputEvent::Type::PointerDown:
-					binding = foundation::Binding{.source = Source::MouseButton, .control = static_cast<std::uint16_t>(event.mouseButton)};
+					binding = sitka::Binding{.source = Source::MouseButton, .control = static_cast<std::uint16_t>(event.mouseButton)};
 					break;
 				case InputEvent::Type::ButtonDown:
-					binding = foundation::Binding{.source = Source::GamepadButton, .control = static_cast<std::uint16_t>(event.button)};
+					binding = sitka::Binding{.source = Source::GamepadButton, .control = static_cast<std::uint16_t>(event.button)};
 					break;
 				case InputEvent::Type::Axis: {
 					float&		previous = axes[event.device.index][static_cast<std::size_t>(event.axis)];
 					const float value = event.value;
 					const auto	control = static_cast<std::uint16_t>(event.axis);
 					if (previous <= kHalfTravel && value > kHalfTravel) {
-						binding = foundation::Binding{.source = Source::GamepadAxis, .control = control};
+						binding = sitka::Binding{.source = Source::GamepadAxis, .control = control};
 					} else if (previous >= -kHalfTravel && value < -kHalfTravel) {
-						binding = foundation::Binding{.source = Source::GamepadAxis, .control = control, .scale = -1.0F};
+						binding = sitka::Binding{.source = Source::GamepadAxis, .control = control, .scale = -1.0F};
 					}
 					previous = value;
 					break;
 				}
 				case InputEvent::Type::DeviceConnected:
 				case InputEvent::Type::DeviceDisconnected:
-					if (foundation::isPadSlot(event.device)) {
+					if (sitka::isPadSlot(event.device)) {
 						axes[event.device.index] = {};
 					}
 					break;
@@ -333,7 +333,7 @@ namespace app {
 
 	// Gamepads only: the keyboard and the mouse are always there.
 	void Input::connect(const DeviceInfo& device, double time) {
-		if (!foundation::isPadSlot(device.id)) {
+		if (!sitka::isPadSlot(device.id)) {
 			LOG_WARNING(
 				Engine, "A %s %d connected, which isn't a gamepad in pads[]; dropped", kindName(device.id.kind), int{device.id.index}
 			);

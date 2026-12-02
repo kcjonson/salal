@@ -19,7 +19,7 @@
 // or leave. The position holds until the real cursor's next move, button or scroll; a real leave
 // meanwhile takes the pointer out of the window and leaves the position where it was injected.
 
-#include <input/InputTypes.h>
+#include <sitka/input/InputTypes.h>
 
 #include <array>
 #include <span>
@@ -29,12 +29,12 @@
 namespace app::detail {
 
 	// Which virtual pads are connected, by vpad number.
-	using VirtualPads = std::array<bool, foundation::kMaxVirtualGamepads>;
+	using VirtualPads = std::array<bool, sitka::kMaxVirtualGamepads>;
 
 	struct ParsedInput {
-		std::vector<foundation::InputEvent> events; // unstamped; the app's clock stamps them as they join
-		std::string							error;	// empty when every event parsed
-		std::string							failed; // the event that didn't
+		std::vector<sitka::InputEvent> events; // unstamped; the app's clock stamps them as they join
+		std::string					   error;  // empty when every event parsed
+		std::string					   failed; // the event that didn't
 	};
 
 	// All or nothing: on an error there are no events and `pads` is as it was; otherwise `pads` is as

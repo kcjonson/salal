@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-using namespace Foundation;
+using namespace cedar;
 
 // Tunables::instance() is process-wide, so each test uses its own name prefix.
 

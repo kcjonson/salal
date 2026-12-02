@@ -32,13 +32,13 @@ Written into the docs as decided, with the reason.
 | Input types live in `foundation/input/`, the device poller in `app`, and there is no separate `input` library (decision D, 2026-10-26) | every surveyed engine keeps input types in a leaf module below UI and gameplay with the platform layer depending on it (design and evidence under D below) |
 | WebAssembly is not an engine target (2026-10-26) | a temporary playtest idea for dual-deck-builder's migration that had started shaping the engine (the GL ES 3.0 subset rule pushed decision G to LDR-only render targets, the Emscripten CI job cost two vcpkg commits); dual-deck-builder's TypeScript build stays the playtest URL |
 | Imports are plain copies at a named worldsim commit, one commit per library, with the formatting pass in its own commit (2026-10-26) | history stays in worldsim, where blame for an imported file is `git log 870dd755 -- libs/foundation`; a byte-identical copy can be checked against its source, and formatting stays out of that diff (24 of foundation's 38 files were out of line with the shared `.clang-format`). No filter-repo. Foundation arrived this way in [salal#8](https://github.com/kcjonson/salal/pull/8) |
-| Fonts, the font files and the atlas tool stay game-side (2026-10-26); this narrows decision H | worldsim keeps `fonts/`, `tools/generate_sdf_atlas` and the font-atlas target, salal ships no fonts, and `msdfgen` leaves salal's `vcpkg.json` (it returns in phase 3 as a build-time host dependency for icons, decided 2026-10-30, [ui-design.md](ui-design.md)). `FontRenderer` itself is in `renderer` (above) and moves as it is. What remains of H is an API that takes atlas sources and stops calling `std::exit`, not whether salal ships fonts |
+| Fonts, the font files and the atlas tool stay game-side (2026-10-26); this narrows decision H | worldsim keeps `fonts/`, `tools/generate_sdf_atlas` and the font-atlas target, salal ships no fonts, and `msdfgen` leaves salal's `vcpkg.json` (it returns in phase 3 as a build-time host dependency for icons, decided 2026-10-30, [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md)). `FontRenderer` itself is in `renderer` (above) and moves as it is. What remains of H is an API that takes atlas sources and stops calling `std::exit`, not whether salal ships fonts |
 | `FontRenderer::Initialize` takes the game's atlases (2026-10-27); the font half of decision H | a span of `{FontFamily, pngPath, jsonPath}` and the default family. `FontFamily` is a small id the game defines (0 to 254; `FontFamily::Default` stands for the game's default), so salal names no families and fixes no count, and a game's constants stay `constexpr` with no lookup per draw. Any other family that fails to load is logged and skipped and draws with the default, as does an id never given. `false` with nothing loaded, never `std::exit`, for no sources, a family twice, `FontFamily::Default` given as a family, a default that isn't among the sources, or a default that fails to load |
 | `-ffp-contract=off` is an engine-wide rule (2026-10-26) | set PUBLIC on `salal_foundation` for GCC, Clang and AppleClang (not clang-cl), so every consumer inherits it. The first macOS arm64 run failed three golden-bit tests by one ULP (`DeterministicMath` cos, `HashNoise` value and gradient noise) because Clang fuses `a*b+c` into an FMA there; worldsim's headers claim bit-identical results across x64, ARM and WASM; that had never been tested on ARM |
-| The renderer sits behind a backend boundary; OpenGL 3.3 core is the first backend, Vulkan possible later (direction settled 2026-10-26; the design is merged as [renderer-boundary.md](renderer-boundary.md)) | worldsim's renderer is OpenGL throughout: 19 GL or GLFW leaks in 16 public headers and 182 direct GL calls in twelve renderer files (measured at worldsim `2cc7e40a`), and `BatchRenderer.h` and `FontRenderer.h` hand `<GL/glew.h>` and `GLuint` to every includer. Four PRs tagged `v0.2.0` through `v0.5.0`, with a worldsim pin after each, are sequenced in [renderer-boundary.md](renderer-boundary.md); PRs 1 to 4 are in (`v0.2.0` to `v0.5.0`), and worldsim's grass deform has since moved out of the base shader into a worldsim hook ([shader-hooks.md](shader-hooks.md)) |
-| The renderer owns offscreen render targets, and additive blend is a per-group key in the batch sort key that splits a run rather than sorting; particles stay game-side; float colour attachments are allowed (decision G, 2026-10-26; the questions the design left open are decided in [renderer-boundary.md](renderer-boundary.md)) | blend state and the render-target API have to settle before a second consumer depends on the renderer API, so none is retrofitted onto an API three games call; GL 3.3 core has float colour attachments without an extension; particles start as a pool over `Primitives` and are promoted to an engine pool when a second game wants one |
+| The renderer sits behind a backend boundary; OpenGL 3.3 core is the first backend, Vulkan possible later (direction settled 2026-10-26; the design is merged as [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md)) | worldsim's renderer is OpenGL throughout: 19 GL or GLFW leaks in 16 public headers and 182 direct GL calls in twelve renderer files (measured at worldsim `2cc7e40a`), and `BatchRenderer.h` and `FontRenderer.h` hand `<GL/glew.h>` and `GLuint` to every includer. Four PRs tagged `v0.2.0` through `v0.5.0`, with a worldsim pin after each, are sequenced in [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md); PRs 1 to 4 are in (`v0.2.0` to `v0.5.0`), and worldsim's grass deform has since moved out of the base shader into a worldsim hook ([shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)) |
+| The renderer owns offscreen render targets, and additive blend is a per-group key in the batch sort key that splits a run rather than sorting; particles stay game-side; float colour attachments are allowed (decision G, 2026-10-26; the questions the design left open are decided in [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md)) | blend state and the render-target API have to settle before a second consumer depends on the renderer API, so none is retrofitted onto an API three games call; GL 3.3 core has float colour attachments without an extension; particles start as a pool over `Primitives` and are promoted to an engine pool when a second game wants one |
 | The engine's game PRNG is dual-deck-builder's `Rng`, sfc32 with a MurmurHash3-based `fork(name, attempt)`, in `foundation/random/Rng.h`; Pcg32 and SplitMix64 stay as they are for worldsim's worldgen (decision A, 2026-10-26) | bit-identical differential testing of dual-deck-builder's C++ port is only possible with its generator and its fork, and worldgen is built on Pcg32 and `deriveSeed`. The port is bit-identical to `Rng.ts` at `RNG_VERSION` 1, and every golden vector in `Rng.test.ts` runs as a gtest on all three CI platforms (design and evidence under A below) |
-| A game's UI art is not raster: surface texture is a fill hook in the base shader, the rest is vector through `renderer/vector`, and icons go through `salal_icons` (the art half of decision H, 2026-10-31) | salal draws no raster images or nine-slice (ui-design.md, "Remaining rules"), and the one raster UI atlas a consumer had was baked from SVG whose texture came from filters. A fill hook computes that noise where it is drawn, in the one batch with no texture; supporting SVG filters instead would mean an offscreen pass and a filter-graph interpreter per filtered element. Designed in [shader-hooks.md](shader-hooks.md), "Fill hooks" |
+| A game's UI art is not raster: surface texture is a fill hook in the base shader, the rest is vector through `renderer/vector`, and icons go through `salal_icons` (the art half of decision H, 2026-10-31) | salal draws no raster images or nine-slice (ui-design.md, "Remaining rules"), and the one raster UI atlas a consumer had was baked from SVG whose texture came from filters. A fill hook computes that noise where it is drawn, in the one batch with no texture; supporting SVG filters instead would mean an offscreen pass and a filter-graph interpreter per filtered element. Designed in [shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md), "Fill hooks" |
 | The ECS core stays in worldsim (decision E, 2026-10-26) | no other consumer wants it: asteroids' sim is data-oriented and "not an ECS framework", dual-deck-builder has none, and worldsim's own coding standards say "no ECS for UI components" |
 
 ## A. Engine PRNG
@@ -148,7 +148,7 @@ Changed 2026-10-30: not wholesale. Kevin wants each rule revisited on native
 merits, with no WebGL, browser or shared-TypeScript reasoning slipping into
 salal. A rule-by-rule triage (366 rules) found most of them improvements that
 came from worldsim's own incidents and the reviews; the rest are being decided
-one at a time in phase 3, and [ui-design.md](ui-design.md) records each
+one at a time in phase 3, and [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md) records each
 departure with its reason. The spec stays the reference and the gap list the
 worklist. Decided so far: the ordering model, the node model, texture
 residency, per-draw data, the theme (design tokens), icons, testing and
@@ -323,7 +323,7 @@ objects, into its own fixed 64 KB bump arena with position-based 16+16-bit
 handles, after a first `std::variant` LayerManager was dropped over its closed
 type set; there is no `shared_ptr` graph, no per-child removal and no parent
 pointer. Salal's `ui` stores each scene's tree in a slot map with generational
-ids instead, for the reasons in [ui-design.md](ui-design.md), "Component API".
+ids instead, for the reasons in [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), "Component API".
 
 ## G. Render targets, additive blending, particles
 
@@ -331,7 +331,7 @@ Settled 2026-10-26: the renderer owns offscreen render targets, and additive
 blend is a per-group key in the batch sort key that splits a run rather than
 sorting; particles stay game-side; float colour attachments are allowed. The
 recommendation below was ratified as written, and the four questions it left
-open are decided in [renderer-boundary.md](renderer-boundary.md).
+open are decided in [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md).
 
 Question. Who owns offscreen render targets, blend state, the polygon, arc and
 wide-line primitives, and particles, and when, given that the batch sort key,
@@ -351,7 +351,7 @@ batcher sorts by layer ordinal only. The polygon, arc and wide-line primitives
 are the required shape additions listed in [architecture.md](architecture.md).
 
 GL isolation, measured at worldsim `2cc7e40a` for
-[renderer-boundary.md](renderer-boundary.md): 19 GL and GLFW leaks in 16
+[renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md): 19 GL and GLFW leaks in 16
 renderer headers, 182 GL calls in 12 renderer files behind them, 346 calls in
 the game's own renderers and about 480 outside the renderer in all.
 
@@ -364,13 +364,13 @@ through a tag bump. Float colour attachments are allowed; GL 3.3 core has them
 without an extension. Particles start game-side over Primitives; an engine pool
 is promoted when a second game wants one. The design, with the public-surface
 audit, the target declarations, the backend seam and the PR sequence, is
-[renderer-boundary.md](renderer-boundary.md).
+[renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md).
 
 The boundary lands as four salal PRs tagged `v0.2.0` through `v0.5.0`, each
 followed by a worldsim pin: GL off the public surface, textures and the render
 target as backend objects, blend state in the sort key with the new primitives,
 then the backend interface. File lists, target declarations and the settled
-questions are in [renderer-boundary.md](renderer-boundary.md).
+questions are in [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md).
 
 Needed by. Settled, so no longer a gate. It was needed before a second
 consumer depends on the renderer API, which is after worldsim pins `v0.1.0`:
@@ -416,7 +416,7 @@ assets. It is the API `FontRenderer` takes for atlas sources, and getting
 (Settled, above), which leaves H the vector and SVG question alone.
 
 Narrowed 2026-10-31: the art atlas question is answered (Settled, above). There
-is no atlas: surface texture is a fill hook ([shader-hooks.md](shader-hooks.md),
+is no atlas: surface texture is a fill hook ([shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md),
 "Fill hooks"), and the rest of a game's UI art is flat-fill SVG through
 `renderer/vector`, authored without filters or masks, which nanosvg doesn't
 read. What is left of H is worldsim's path conventions and whether `SVGLoader`
@@ -464,7 +464,7 @@ Decided 2026-10-30. `ui` has one focus per player inside each scene's context.
 A device belongs to a player through `app`'s slot claiming, each player's
 devices drive that player's focus, a modal blocks only its own player, and
 activate, cancel and navigation come from foundation's `ActionMap`. Recorded
-in [ui-design.md](ui-design.md), "Services and input routing" and "Remaining
+in [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), "Services and input routing" and "Remaining
 rules".
 
 ## J. Differential harness for dual-deck-builder

@@ -17,7 +17,7 @@
 #include <string_view>
 #include <vector>
 
-namespace Foundation { // NOLINT(readability-identifier-naming)
+namespace cedar { // NOLINT(readability-identifier-naming)
 
 	class Tunables {
 	  public:
@@ -69,4 +69,4 @@ namespace Foundation { // NOLINT(readability-identifier-naming)
 		std::deque<Entry> entryList;
 	};
 
-} // namespace Foundation
+} // namespace cedar

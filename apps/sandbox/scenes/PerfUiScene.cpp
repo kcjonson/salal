@@ -8,13 +8,13 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
 #include <random/Rng.h>
-#include <ui/shapes/Circle.h>
-#include <ui/shapes/Line.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <sitka/shapes/Circle.h>
+#include <sitka/shapes/Line.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <cmath>
 #include <cstdint>
@@ -35,20 +35,20 @@ namespace {
 	constexpr float		  kCardWidth = 64.0F;
 	constexpr float		  kCardHeight = 44.0F;
 
-	const Foundation::Color kBackground(0.07F, 0.07F, 0.09F, 1.0F);
-	const Foundation::Color kCard(0.16F, 0.16F, 0.2F);
-	const Foundation::Color kTrack(0.1F, 0.1F, 0.12F);
-	const Foundation::Color kPanel(0.18F, 0.2F, 0.25F, 1.0F);
-	const Foundation::Color kRow(0.24F, 0.26F, 0.32F, 1.0F);
-	const Foundation::Color kScrim(0.0F, 0.0F, 0.0F, 0.55F);
-	const Foundation::Color kTip(0.95F, 0.9F, 0.6F, 1.0F);
-	const Foundation::Color kInk(0.85F, 0.85F, 0.9F, 1.0F);
+	const cedar::Color kBackground(0.07F, 0.07F, 0.09F, 1.0F);
+	const cedar::Color kCard(0.16F, 0.16F, 0.2F);
+	const cedar::Color kTrack(0.1F, 0.1F, 0.12F);
+	const cedar::Color kPanel(0.18F, 0.2F, 0.25F, 1.0F);
+	const cedar::Color kRow(0.24F, 0.26F, 0.32F, 1.0F);
+	const cedar::Color kScrim(0.0F, 0.0F, 0.0F, 0.55F);
+	const cedar::Color kTip(0.95F, 0.9F, 0.6F, 1.0F);
+	const cedar::Color kInk(0.85F, 0.85F, 0.9F, 1.0F);
 
-	using Foundation::Color;
-	using ui::Component;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using cedar::Color;
+	using sitka::Component;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
 	Color shade(Color color, float amount) {
 		return {color.r * amount, color.g * amount, color.b * amount, color.a};
@@ -83,7 +83,7 @@ namespace {
 			}
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 		std::string exportState() const override {
 			return R"({"cards":)" + std::to_string(cards.size()) + R"(,"nodes":)" + std::to_string(nodes) + R"(,"overlays":)" +
@@ -108,7 +108,7 @@ namespace {
 			const Ref<Rectangle> header = made.addChild<Rectangle>(
 				{.position = {2.0F, 2.0F}, .size = {60.0F, 16.0F}, .style = {.backgroundColor = shade(tint, 0.6F)}}
 			);
-			header.addChild<ui::Circle>({.position = {2.0F, 3.0F}, .size = {10.0F, 10.0F}, .style = {.backgroundColor = tint}});
+			header.addChild<sitka::Circle>({.position = {2.0F, 3.0F}, .size = {10.0F, 10.0F}, .style = {.backgroundColor = tint}});
 			header.addChild<Text>(
 				{.position = {15.0F, 1.0F}, .style = {.color = Color::white(), .fontSize = 11.0F}, .text = "#" + std::to_string(index)}
 			);
@@ -119,7 +119,7 @@ namespace {
 			track.addChild<Rectangle>(
 				{.size = {56.0F * (0.05F + (0.95F * filled)), 6.0F}, .style = {.backgroundColor = tint, .borderRadius = 3.0F}}
 			);
-			made.addChild<ui::Line>({.style = {.color = shade(tint, 0.8F)}, .start = {34.0F, 27.0F}, .end = {60.0F, 27.0F}});
+			made.addChild<sitka::Line>({.style = {.color = shade(tint, 0.8F)}, .start = {34.0F, 27.0F}, .end = {60.0F, 27.0F}});
 			nodes += kNodesPerCard;
 			return made;
 		}
@@ -134,10 +134,12 @@ namespace {
 
 		// Each kind the stack holds, open at once: a menu, a dialog over its scrim, two toasts, a tooltip.
 		void openOverlays() {
-			const ui::Layout column{.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 4.0F, .padding = 6.0F};
+			const sitka::Layout column{
+				.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 4.0F, .padding = 6.0F
+			};
 			const Ref<Rectangle> menu = cards[kCards / 3].get()->openOverlay<Rectangle>(
 				{.id = "menu", .layout = column, .style = {.backgroundColor = kPanel, .borderRadius = 6.0F}},
-				{.kind = ui::OverlayKind::Menu}
+				{.kind = sitka::OverlayKind::Menu}
 			);
 			for (int i = 0; i < kMenuRows; ++i) {
 				row(menu, "menu row " + std::to_string(i + 1));
@@ -146,9 +148,11 @@ namespace {
 			const Ref<Rectangle> scrim = root().get()->openOverlay<Rectangle>(
 				{.id = "dialog",
 				 .layout =
-					 {.display = ui::Display::Flex, .alignItems = ui::AlignItems::Center, .justifyContent = ui::JustifyContent::Center},
+					 {.display = sitka::Display::Flex,
+					  .alignItems = sitka::AlignItems::Center,
+					  .justifyContent = sitka::JustifyContent::Center},
 				 .style = {.backgroundColor = kScrim}},
-				{.kind = ui::OverlayKind::Dialog, .placement = ui::Absolute{.cover = true}}
+				{.kind = sitka::OverlayKind::Dialog, .placement = sitka::Absolute{.cover = true}}
 			);
 			const Ref<Rectangle> panel = scrim.addChild<Rectangle>(
 				{.id = "dialog_panel", .layout = column, .style = {.backgroundColor = kPanel, .borderRadius = 8.0F}}
@@ -162,8 +166,8 @@ namespace {
 					{.id = "toast_" + std::to_string(i + 1),
 					 .size = {220.0F, 48.0F},
 					 .style = {.backgroundColor = kRow, .borderRadius = 6.0F}},
-					{.kind = ui::OverlayKind::Toast,
-					 .placement = ui::Absolute{.at = {10000.0F, 16.0F + (64.0F * static_cast<float>(i))}, .margin = 16.0F}}
+					{.kind = sitka::OverlayKind::Toast,
+					 .placement = sitka::Absolute{.at = {10000.0F, 16.0F + (64.0F * static_cast<float>(i))}, .margin = 16.0F}}
 				);
 				toast.addChild<Text>(
 					{.position = {12.0F, 14.0F}, .style = {.color = kInk, .fontSize = 14.0F}, .text = "toast " + std::to_string(i + 1)}
@@ -172,7 +176,7 @@ namespace {
 
 			const Ref<Rectangle> tip = cards[(2 * kCards) / 3].get()->openOverlay<Rectangle>(
 				{.id = "tooltip", .layout = {.padding = 6.0F}, .style = {.backgroundColor = kTip, .borderRadius = 4.0F}},
-				{.kind = ui::OverlayKind::Tooltip, .placement = ui::Anchored{.side = ui::Side::Above}}
+				{.kind = sitka::OverlayKind::Tooltip, .placement = sitka::Anchored{.side = sitka::Side::Above}}
 			);
 			tip.addChild<Text>({.style = {.color = kBackground, .fontSize = 13.0F}, .text = "a tooltip, above everything"});
 			nodes += 3 + 4 + 2;

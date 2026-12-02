@@ -15,7 +15,7 @@ namespace app {
 		listener = nullptr;
 	}
 
-	void EventRelay::inputEvent(const foundation::InputEvent& event) {
+	void EventRelay::inputEvent(const sitka::InputEvent& event) {
 		relay(event);
 	}
 
@@ -23,25 +23,25 @@ namespace app {
 		relay(Connected{.device = device, .time = time});
 	}
 
-	void EventRelay::deviceDisconnected(foundation::DeviceId device, double time) {
+	void EventRelay::deviceDisconnected(sitka::DeviceId device, double time) {
 		relay(Disconnected{.device = device, .time = time});
 	}
 
-	void EventRelay::framebufferResized(const Renderer::Viewport& viewport) {
+	void EventRelay::framebufferResized(const cedar::Viewport& viewport) {
 		if (listener == nullptr) {
-			std::erase_if(held, [](const Held& item) { return std::holds_alternative<Renderer::Viewport>(item); });
+			std::erase_if(held, [](const Held& item) { return std::holds_alternative<cedar::Viewport>(item); });
 		}
 		relay(viewport);
 	}
 
 	void EventRelay::deliver(PlatformEvents& events, const Held& item) {
-		if (const auto* event = std::get_if<foundation::InputEvent>(&item)) {
+		if (const auto* event = std::get_if<sitka::InputEvent>(&item)) {
 			events.inputEvent(*event);
 		} else if (const auto* connected = std::get_if<Connected>(&item)) {
 			events.deviceConnected(connected->device, connected->time);
 		} else if (const auto* disconnected = std::get_if<Disconnected>(&item)) {
 			events.deviceDisconnected(disconnected->device, disconnected->time);
-		} else if (const auto* viewport = std::get_if<Renderer::Viewport>(&item)) {
+		} else if (const auto* viewport = std::get_if<cedar::Viewport>(&item)) {
 			events.framebufferResized(*viewport);
 		}
 	}

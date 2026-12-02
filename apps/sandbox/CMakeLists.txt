@@ -46,16 +46,16 @@ target_link_libraries(salal_sandbox
 
 # The base shader with one fill hook, the renderer tests' stripes, which fill_hook draws with; every
 # other scene's rects name none, as a game's plain rects do.
-salal_base_shader(salal_sandbox HOOKS ${PROJECT_SOURCE_DIR}/libs/renderer/tests/fill_hooks)
+cedar_base_shader(salal_sandbox HOOKS ${cedar_SOURCE_DIR}/libs/renderer/tests/fill_hooks)
 
 # The sandbox's theme, ui's tokens with a light mode over them, which ui_theme switches between.
-salal_tokens(salal_sandbox tokens NAMESPACE sandbox_theme HEADER sandbox_theme/Tokens.h)
+sitka_tokens(salal_sandbox tokens NAMESPACE sandbox_theme HEADER sandbox_theme/Tokens.h)
 
 # The sandbox's icons, which ui_icons draws.
-salal_icons(salal_sandbox icons NAMESPACE sandbox_icons HEADER sandbox_icons/Icons.h)
+sitka_icons(salal_sandbox icons NAMESPACE sandbox_icons HEADER sandbox_icons/Icons.h)
 
 # The sandbox's vector art, embedded, which polygon loads from memory and draws.
-salal_art(salal_sandbox art NAMESPACE sandbox_art HEADER sandbox_art/Art.h)
+cedar_art(salal_sandbox art NAMESPACE sandbox_art HEADER sandbox_art/Art.h)
 
 # Per-monitor DPI aware on Windows, as a game's executable is.
 salal_windows_manifest(salal_sandbox)

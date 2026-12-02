@@ -10,7 +10,7 @@
 // by controlName. Scale, threshold and deadzone are always written, so a later change to Binding's
 // defaults doesn't change what a saved binding means.
 
-#include <input/ActionMap.h>
+#include <sitka/input/ActionMap.h>
 
 #include <nlohmann/json.hpp>
 
@@ -21,7 +21,7 @@ namespace app {
 	// Entries the map doesn't have (a newer build's actions) and the section's other keys are kept. A
 	// "actions" or "sticks" of the wrong type is replaced, logged; a section that isn't an object
 	// becomes one.
-	void writeBindings(const foundation::ActionMap& map, nlohmann::json& section);
+	void writeBindings(const sitka::ActionMap& map, nlohmann::json& section);
 
 	// Each action in "actions" replaces the map's bindings for it ([] clears it), and each stick in
 	// "sticks" sets its deadzone. Actions the section doesn't name keep the map's bindings, so a build
@@ -30,6 +30,6 @@ namespace app {
 	// still binds), an action whose entry isn't a list or holds nothing readable (it keeps the map's
 	// bindings), a malformed stick. A skipped binding in an action that's read isn't kept: the next
 	// writeBindings writes the action as the map has it.
-	void readBindings(const nlohmann::json& section, foundation::ActionMap& map);
+	void readBindings(const nlohmann::json& section, sitka::ActionMap& map);
 
 } // namespace app

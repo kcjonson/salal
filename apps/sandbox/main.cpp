@@ -12,9 +12,9 @@
 
 #include <application/App.h>
 #include <application/CommandLine.h>
+#include <cedar/primitives/FontFamily.h>
 #include <diagnostics/CrashHandler.h>
 #include <platform/Platform.h>
-#include <primitives/FontFamily.h>
 
 #include <algorithm>
 #include <array>
@@ -30,7 +30,7 @@ namespace {
 
 	// The sandbox's one font (docs/app-api.md, decision 8), staged beside the exe by CMakeLists.txt,
 	// loaded twice (Scenes.h).
-	const std::array<Renderer::FontAtlasSource, 2> kFontAtlases{{
+	const std::array<cedar::FontAtlasSource, 2> kFontAtlases{{
 		{.family = sandbox::kMonoFont, .pngPath = "fonts/JetBrainsMono-SDF.png", .jsonPath = "fonts/JetBrainsMono-SDF.json"},
 		{.family = sandbox::kSecondFont, .pngPath = "fonts/JetBrainsMono-SDF.png", .jsonPath = "fonts/JetBrainsMono-SDF.json"},
 	}};

@@ -7,7 +7,7 @@
 #include "input/DeviceInfo.h"
 #include "platform/Platform.h"
 
-#include <input/InputTypes.h>
+#include <sitka/input/InputTypes.h>
 
 #include <array>
 #include <cstddef>
@@ -18,8 +18,8 @@ namespace app {
 	// A pad's state at one sample, in salal's ranges: sticks -1 to 1, triggers 0 (released) to 1. The
 	// default is a pad at rest.
 	struct GamepadSample {
-		std::array<bool, static_cast<std::size_t>(foundation::GamepadButton::Count)> buttons{};
-		std::array<float, static_cast<std::size_t>(foundation::GamepadAxis::Count)>	 axes{};
+		std::array<bool, static_cast<std::size_t>(sitka::GamepadButton::Count)> buttons{};
+		std::array<float, static_cast<std::size_t>(sitka::GamepadAxis::Count)>	axes{};
 	};
 
 	class GamepadTracker {
@@ -42,7 +42,7 @@ namespace app {
 			GamepadSample last{};
 		};
 
-		std::array<Pad, foundation::kMaxRealGamepads> pads{};
+		std::array<Pad, sitka::kMaxRealGamepads> pads{};
 	};
 
 } // namespace app

@@ -1,4 +1,4 @@
-// ui_text: ui::Text, after worldsim's ui-sandbox text-shapes and text-wrap scenes
+// ui_text: sitka::Text, after worldsim's ui-sandbox text-shapes and text-wrap scenes
 // (apps/ui-sandbox/scenes/TextShapesScene.cpp and TextWrapScene.cpp, a4226e17). Sizes and colours
 // hugging their text; a 3 x 3 grid of the box alignments, each label the size of its box; word
 // wrapping at a given width with the height hugging, explicit newlines, per-line centring; letter
@@ -10,11 +10,11 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
-#include <ui/theme/Theme.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
+#include <sitka/theme/Theme.h>
 
 #include <array>
 #include <string>
@@ -24,28 +24,28 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_text";
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color kLabel(0.7F, 0.7F, 0.7F, 1.0F);
-	const Foundation::Color kBox(0.2F, 0.2F, 0.25F, 1.0F);
-	const Foundation::Color kEdge(0.5F, 0.5F, 0.5F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color kLabel(0.7F, 0.7F, 0.7F, 1.0F);
+	const cedar::Color kBox(0.2F, 0.2F, 0.25F, 1.0F);
+	const cedar::Color kEdge(0.5F, 0.5F, 0.5F, 1.0F);
 
-	using Foundation::Color;
-	using Foundation::HorizontalAlign;
-	using Foundation::VerticalAlign;
-	using ui::Component;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using cedar::Color;
+	using cedar::HorizontalAlign;
+	using cedar::VerticalAlign;
+	using sitka::Component;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
 	// Body's two faces, then the other roles on the regular one, so nothing falls back with a warning.
-	constexpr std::array<ui::FontFamilyName, 4> kFaces{{
+	constexpr std::array<sitka::FontFamilyName, 4> kFaces{{
 		{.name = "body", .family = sandbox::kMonoFont, .weight = 400.0F},
 		{.name = "body", .family = sandbox::kSecondFont, .weight = 700.0F},
 		{.name = "display", .family = sandbox::kMonoFont},
 		{.name = "mono", .family = sandbox::kMonoFont},
 	}};
 
-	void heading(Ref<Component> parent, const char* id, Foundation::Vec2 position, const char* text) {
+	void heading(Ref<Component> parent, const char* id, cedar::Vec2 position, const char* text) {
 		parent.addChild<Text>({.id = id, .position = position, .style = {.color = kLabel, .fontSize = 18.0F}, .text = text});
 	}
 
@@ -54,7 +54,7 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void onEnter(app::App& /*app*/) override {
-			ui().setTheme(ui::Theme::load({.fontFamilies = kFaces}).theme);
+			ui().setTheme(sitka::Theme::load({.fontFamilies = kFaces}).theme);
 			Ref<Component> stage = root().addChild<Component>({.id = "stage", .position = {20.0F, 20.0F}, .size = {1000.0F, 660.0F}});
 			stage.addChild<Text>({.id = "title", .style = {.color = Color::white(), .fontSize = 28.0F}, .text = "Text"});
 			sizesAndColours(stage);
@@ -65,7 +65,7 @@ namespace {
 			halo(stage);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		static void sizesAndColours(Ref<Component> stage) {
@@ -100,7 +100,7 @@ namespace {
 			heading(stage, "align_label", {440.0F, 50.0F}, "Alignment in the box");
 			constexpr std::array<HorizontalAlign, 3> kAcross{HorizontalAlign::Left, HorizontalAlign::Center, HorizontalAlign::Right};
 			constexpr std::array<VerticalAlign, 3>	 kDown{VerticalAlign::Top, VerticalAlign::Middle, VerticalAlign::Bottom};
-			constexpr Foundation::Vec2				 kCell{170.0F, 90.0F};
+			constexpr cedar::Vec2					 kCell{170.0F, 90.0F};
 			for (std::size_t row = 0; row < 3; ++row) {
 				for (std::size_t column = 0; column < 3; ++column) {
 					Ref<Rectangle> box = stage.addChild<Rectangle>({
@@ -127,7 +127,7 @@ namespace {
 			wrapBox.addChild<Text>({
 				.id = "wrapped",
 				.position = {10.0F, 10.0F},
-				.size = {280.0F, ui::kAuto},
+				.size = {280.0F, sitka::kAuto},
 				.style = {.color = Color::white(), .fontSize = 14.0F},
 				.text = "This is a longer paragraph of text that wraps to fit the width it is given. Word-based wrapping keeps "
 						"words whole and breaks only at spaces.",
@@ -158,7 +158,7 @@ namespace {
 			centredBox.addChild<Text>({
 				.id = "centred",
 				.position = {0.0F, 10.0F},
-				.size = {360.0F, ui::kAuto},
+				.size = {360.0F, sitka::kAuto},
 				.style = {.color = Color::white(), .fontSize = 14.0F, .textAlign = HorizontalAlign::Center},
 				.text = "This wrapped text is centred. Each line is centred on its own within the width.",
 				.wrap = true,
@@ -193,7 +193,7 @@ namespace {
 			stage.addChild<Text>({
 				.id = "upper",
 				.position = {320.0F, 600.0F},
-				.style = {.color = Color(1.0F, 0.75F, 0.5F), .fontSize = 16.0F, .textTransform = Foundation::TextTransform::Uppercase},
+				.style = {.color = Color(1.0F, 0.75F, 0.5F), .fontSize = 16.0F, .textTransform = cedar::TextTransform::Uppercase},
 				.text = "upper case at draw time",
 			});
 		}
@@ -214,23 +214,20 @@ namespace {
 					.position = {static_cast<float>(i) * 30.0F, 0.0F},
 					.size = {12.0F, 90.0F},
 					.style = {.backgroundColor = ink},
-					.pointerEvents = ui::PointerEvents::None,
+					.pointerEvents = sitka::PointerEvents::None,
 				});
 			}
 			art.addChild<Text>({
 				.id = "halo",
 				.position = {20.0F, 6.0F},
-				.style =
-					{.color = ink, .textShadow = Foundation::BoxShadow{.color = paper, .blur = 0.5F, .spread = 1.5F}, .fontSize = 32.0F},
+				.style = {.color = ink, .textShadow = cedar::BoxShadow{.color = paper, .blur = 0.5F, .spread = 1.5F}, .fontSize = 32.0F},
 				.text = "Halo label",
 			});
 			art.addChild<Text>({
 				.id = "drop_shadow",
 				.position = {20.0F, 50.0F},
 				.style =
-					{.color = paper,
-					 .textShadow = Foundation::BoxShadow{.color = ink, .blur = 1.0F, .offset = {2.0F, 2.0F}},
-					 .fontSize = 24.0F},
+					{.color = paper, .textShadow = cedar::BoxShadow{.color = ink, .blur = 1.0F, .offset = {2.0F, 2.0F}}, .fontSize = 24.0F},
 				.text = "Drop shadow",
 			});
 		}

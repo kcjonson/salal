@@ -8,7 +8,7 @@
 #include "tests/TempDir.h"
 
 #include <gtest/gtest.h>
-#include <ui/components/Button.h>
+#include <sitka/components/Button.h>
 
 #include <filesystem>
 #include <fstream>
@@ -30,9 +30,9 @@ namespace app::testing {
 			const char* name() const override { return "Canvas"; }
 			void		onEnter(App& /*app*/) override { ui(); }
 			void		render(float /*alpha*/) override {}
-			void		onResize(const Renderer::Viewport& /*viewport*/) override { heard.push_back(ui().getViewport()); }
+			void		onResize(const cedar::Viewport& /*viewport*/) override { heard.push_back(ui().getViewport()); }
 
-			std::vector<Foundation::Vec2> heard;
+			std::vector<cedar::Vec2> heard;
 		};
 
 		// The same, opted into the frame.
@@ -80,10 +80,10 @@ namespace app::testing {
 				};
 			}
 
-			Foundation::Vec2 canvas() {
+			cedar::Vec2 canvas() {
 				Scene* scene = app->scenes().top();
 				EXPECT_NE(scene, nullptr);
-				return scene != nullptr ? scene->ui().getViewport() : Foundation::Vec2{};
+				return scene != nullptr ? scene->ui().getViewport() : cedar::Vec2{};
 			}
 
 			TempDir temp;
@@ -97,21 +97,21 @@ namespace app::testing {
 		frame(0.0);
 		EXPECT_FLOAT_EQ(app->uiLayoutScale(), 1.0F);
 		EXPECT_FLOAT_EQ(app->uiPixelScale(), 2.0F);
-		EXPECT_EQ(canvas(), Foundation::Vec2(800.0F, 600.0F));
+		EXPECT_EQ(canvas(), cedar::Vec2(800.0F, 600.0F));
 
 		app->setUiScale(2.0F);
 		EXPECT_FLOAT_EQ(app->uiScale(), 2.0F);
 		EXPECT_FLOAT_EQ(app->uiLayoutScale(), 2.0F);
-		EXPECT_EQ(canvas(), Foundation::Vec2(400.0F, 300.0F));
+		EXPECT_EQ(canvas(), cedar::Vec2(400.0F, 300.0F));
 		const auto& scene = top<CanvasScene>();
 		ASSERT_EQ(scene.heard.size(), 1U);
-		EXPECT_EQ(scene.heard[0], Foundation::Vec2(400.0F, 300.0F));
+		EXPECT_EQ(scene.heard[0], cedar::Vec2(400.0F, 300.0F));
 
 		// The window's size doesn't enter into it.
 		platform->resize(1600, 1200);
 		frame(0.0);
 		EXPECT_FLOAT_EQ(app->uiLayoutScale(), 2.0F);
-		EXPECT_EQ(canvas(), Foundation::Vec2(800.0F, 600.0F));
+		EXPECT_EQ(canvas(), cedar::Vec2(800.0F, 600.0F));
 
 		app->setUiScale(100.0F);
 		EXPECT_FLOAT_EQ(app->uiScale(), 4.0F);
@@ -141,7 +141,7 @@ namespace app::testing {
 		EXPECT_EQ(app->uiLayoutScale(), 8.0F);
 		EXPECT_EQ(app->uiPixelScale(), 8.0F);
 		EXPECT_EQ(app->scenes().top()->ui().getScale(), 8.0F);
-		EXPECT_EQ(canvas(), Foundation::Vec2(480.0F, 270.0F));
+		EXPECT_EQ(canvas(), cedar::Vec2(480.0F, 270.0F));
 	}
 
 	TEST_F(AppUiScaleTest, WithAReferenceTheScaleFollowsTheFramebufferAndTheCanvasIsTheReferenceOrMore) {
@@ -257,7 +257,7 @@ namespace app::testing {
 		app->scenes().push<CanvasScene>();
 		frame(0.0);
 		auto& scene = top<CanvasScene>();
-		EXPECT_EQ(canvas(), Foundation::Vec2(1920.0F, 1080.0F));
+		EXPECT_EQ(canvas(), cedar::Vec2(1920.0F, 1080.0F));
 
 		platform->resize(3440, 1440);
 		frame(0.0);
@@ -316,7 +316,7 @@ namespace app::testing {
 			explicit Spawning(App& owningApp)
 				: owner(owningApp) {}
 			void render() override {}
-			void onResize(const Renderer::Viewport& /*viewport*/) override {
+			void onResize(const cedar::Viewport& /*viewport*/) override {
 				++heard;
 				if (!spawns) {
 					return;
@@ -356,7 +356,7 @@ namespace app::testing {
 				   build();
 			}
 			void render(float /*alpha*/) override {}
-			void onResize(const Renderer::Viewport& /*viewport*/) override {
+			void onResize(const cedar::Viewport& /*viewport*/) override {
 				heard.push_back(ui().getViewport());
 				if (button.get() != nullptr) {
 					ui().root().get()->removeChild(button);
@@ -364,13 +364,13 @@ namespace app::testing {
 				build();
 			}
 
-			ui::Ref<ui::Button>			  button;
-			std::vector<Foundation::Vec2> heard;
-			int							  presses = 0;
+			sitka::Ref<sitka::Button> button;
+			std::vector<cedar::Vec2>  heard;
+			int						  presses = 0;
 
 		  private:
 			void build() {
-				button = ui().root().addChild<ui::Button>({
+				button = ui().root().addChild<sitka::Button>({
 					.size = {100.0F, 40.0F},
 					.label = "Bigger",
 					.onPress = [this] {
@@ -384,13 +384,11 @@ namespace app::testing {
 		};
 		const auto click = [this] {
 			platform->push(
-				{.type = foundation::InputEvent::Type::PointerDown,
-				 .mouseButton = foundation::MouseButton::Left,
-				 .position = {20.0F, 20.0F}}
+				{.type = sitka::InputEvent::Type::PointerDown, .mouseButton = sitka::MouseButton::Left, .position = {20.0F, 20.0F}}
 			);
 			frame(0.0);
 			platform->push(
-				{.type = foundation::InputEvent::Type::PointerUp, .mouseButton = foundation::MouseButton::Left, .position = {20.0F, 20.0F}}
+				{.type = sitka::InputEvent::Type::PointerUp, .mouseButton = sitka::MouseButton::Left, .position = {20.0F, 20.0F}}
 			);
 			frame(0.0);
 		};
@@ -398,24 +396,24 @@ namespace app::testing {
 		start(config(), window(800, 600));
 		app->scenes().push<RebuildingScene>();
 		frame(0.0);
-		auto&				  scene = top<RebuildingScene>();
-		const ui::ComponentId oldButton = scene.button.componentId();
-		const std::vector	  oldChildren = scene.button.get()->getChildren();
+		auto&					 scene = top<RebuildingScene>();
+		const sitka::ComponentId oldButton = scene.button.componentId();
+		const std::vector		 oldChildren = scene.button.get()->getChildren();
 		ASSERT_FALSE(oldChildren.empty());
 
 		click();
 		EXPECT_EQ(scene.presses, 1);
 		ASSERT_EQ(scene.heard.size(), 1U);
-		EXPECT_EQ(scene.heard[0], Foundation::Vec2(400.0F, 300.0F));
+		EXPECT_EQ(scene.heard[0], cedar::Vec2(400.0F, 300.0F));
 		EXPECT_EQ(scene.ui().find(oldButton), nullptr);
-		for (const ui::ComponentId child : oldChildren) {
+		for (const sitka::ComponentId child : oldChildren) {
 			EXPECT_EQ(scene.ui().find(child), nullptr);
 		}
-		ui::Button* rebuilt = scene.button.get();
+		sitka::Button* rebuilt = scene.button.get();
 		ASSERT_NE(rebuilt, nullptr);
 		EXPECT_NE(scene.button.componentId(), oldButton);
-		EXPECT_EQ(scene.root().get()->getSize(), Foundation::Vec2(400.0F, 300.0F));
-		EXPECT_EQ(rebuilt->screenBounds().size(), Foundation::Vec2(100.0F, 40.0F));
+		EXPECT_EQ(scene.root().get()->getSize(), cedar::Vec2(400.0F, 300.0F));
+		EXPECT_EQ(rebuilt->screenBounds().size(), cedar::Vec2(100.0F, 40.0F));
 
 		// At 2 the click lands at (10, 10) in ui px, on the rebuilt control; the same scale resizes nothing.
 		click();
@@ -434,7 +432,7 @@ namespace app::testing {
 		EXPECT_FLOAT_EQ(app->uiPixelScale(), 2.0F);
 		frame(0.0);
 		EXPECT_FLOAT_EQ(top<CanvasScene>().ui().getScale(), 2.0F);
-		EXPECT_EQ(canvas(), Foundation::Vec2(1920.0F, 1080.0F));
+		EXPECT_EQ(canvas(), cedar::Vec2(1920.0F, 1080.0F));
 	}
 
 	TEST_F(AppUiScaleTest, ASceneEnteringLaterAndAUiMadeLaterHaveTheScale) {
@@ -481,7 +479,7 @@ namespace app::testing {
 		start(framedConfig(), window(5120, 1440));
 		app->scenes().push<FramedScene>();
 		frame(0.0);
-		ui::Context& framed = top<FramedScene>().ui();
+		sitka::Context& framed = top<FramedScene>().ui();
 		EXPECT_NEAR(framed.getCanvas().x, 3840.0F, 1e-2F);
 		EXPECT_FLOAT_EQ(framed.getViewport().x, 2600.0F);
 		EXPECT_NEAR(framed.getViewport().y, 1080.0F, 1e-2F);

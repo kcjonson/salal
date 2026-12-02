@@ -1,6 +1,6 @@
 #include "diagnostics/CrashHandler.h"
 
-#include <utils/LogFile.h>
+#include <cedar/utils/LogFile.h>
 
 #include <algorithm>
 #include <array>
@@ -46,7 +46,7 @@ namespace app::detail {
 			if (g_state->reportFile < 0) {
 				g_state->reportFile = ::open(g_state->report.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
 			}
-			files = {STDERR_FILENO, static_cast<int>(foundation::logFileHandle()), g_state->reportFile};
+			files = {STDERR_FILENO, static_cast<int>(cedar::logFileHandle()), g_state->reportFile};
 		}
 
 		void out(const char* text) {
@@ -54,7 +54,7 @@ namespace app::detail {
 			outputs(files);
 			for (int file : files) {
 				if (file >= 0) {
-					foundation::writeNative(file, std::string_view(text, std::strlen(text)));
+					cedar::writeNative(file, std::string_view(text, std::strlen(text)));
 				}
 			}
 		}

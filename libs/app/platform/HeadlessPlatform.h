@@ -32,7 +32,7 @@ namespace app {
 		const ManualClock& clock() const override { return manualClock; }
 
 		// An input event, stamped with the clock's time now.
-		void push(const foundation::InputEvent& event);
+		void push(const sitka::InputEvent& event);
 		// A resize to width x height logical pixels, as a drag of the window's edge: held to the minimum
 		// size, except 0 x 0, which is the window minimized.
 		void resize(int width, int height);
@@ -54,37 +54,37 @@ namespace app {
 		void setGamepad(std::uint8_t index, const GamepadSample& state);
 
 		// The label the layout prints on `key`, which keyLabel gives back; keys with none give nullopt.
-		void setKeyLabel(foundation::Key key, std::string label);
+		void setKeyLabel(sitka::Key key, std::string label);
 
 		// A monitor of width x height, at the next index setFullscreen takes; there are none until one is added.
 		void addMonitor(int width, int height);
 		// What setVsync last set; true until it's called.
 		bool vsync() const override { return swapInterval; }
 		// What setCursor last set.
-		ui::Cursor cursor() const { return shownCursor; }
+		sitka::Cursor cursor() const { return shownCursor; }
 
-		Renderer::Viewport							viewport() const override { return current; }
-		std::unique_ptr<Renderer::backend::Backend> createBackend() override;
-		void										pollEvents(PlatformEvents& events) override;
-		bool										focused() const override { return hasFocus; }
-		bool										closeRequested() const override { return false; }
-		void										present() override {}
-		void										setVsync(bool enabled) override { swapInterval = enabled; }
-		void										setFullscreen(std::optional<int> monitor) override;
-		std::optional<int>							fullscreenMonitor() const override { return fullscreen; }
-		void										setWindowSize(int width, int height) override;
-		std::optional<std::string>					keyLabel(foundation::Key key) const override;
-		std::string									clipboardText() const override { return clipboard; }
-		void										setClipboardText(const std::string& text) override { clipboard = text; }
-		void										setCursor(ui::Cursor cursor) override { shownCursor = cursor; }
+		cedar::Viewport							 viewport() const override { return current; }
+		std::unique_ptr<cedar::backend::Backend> createBackend() override;
+		void									 pollEvents(PlatformEvents& events) override;
+		bool									 focused() const override { return hasFocus; }
+		bool									 closeRequested() const override { return false; }
+		void									 present() override {}
+		void									 setVsync(bool enabled) override { swapInterval = enabled; }
+		void									 setFullscreen(std::optional<int> monitor) override;
+		std::optional<int>						 fullscreenMonitor() const override { return fullscreen; }
+		void									 setWindowSize(int width, int height) override;
+		std::optional<std::string>				 keyLabel(sitka::Key key) const override;
+		std::string								 clipboardText() const override { return clipboard; }
+		void									 setClipboardText(const std::string& text) override { clipboard = text; }
+		void									 setCursor(sitka::Cursor cursor) override { shownCursor = cursor; }
 
 	  private:
 		struct Queued {
 			enum class Kind : std::uint8_t { Input, Resize, Focus, Connect, Disconnect };
-			Kind				   kind = Kind::Input;
-			foundation::InputEvent event{}; // carries the time for every kind
-			Renderer::Viewport	   viewport{};
-			DeviceInfo			   device{};
+			Kind			  kind = Kind::Input;
+			sitka::InputEvent event{}; // carries the time for every kind
+			cedar::Viewport	  viewport{};
+			DeviceInfo		  device{};
 		};
 
 		struct Size {
@@ -95,26 +95,26 @@ namespace app {
 		// The window resized by a call on it: at once, with its event queued for the next poll.
 		void resizeNow(Size size);
 		// The viewport of a window of `size` logical pixels at the pixel ratio.
-		Renderer::Viewport viewportAt(Size size) const;
+		cedar::Viewport viewportAt(Size size) const;
 		// `size` or the minimum, whichever is larger on each axis.
 		Size atLeastMinimum(Size size) const;
 
-		ManualClock												manualClock;
-		Renderer::Viewport										current;
-		bool													hasFocus = true;
-		bool													focusOnceQueuedArrives = true;
-		std::vector<Queued>										queued;
-		GamepadTracker											gamepads;
-		std::array<GamepadSample, foundation::kMaxRealGamepads> padStates{};
-		std::map<foundation::Key, std::string>					keyLabels;
-		std::string												clipboard;
-		bool													swapInterval = true;
-		ui::Cursor												shownCursor = ui::Cursor::Default;
-		std::vector<Size>										monitors;
-		std::optional<int>										fullscreen;
-		Size													windowed;
-		float													pixelRatio = 1.0F;
-		Size													minimum; // framebuffer pixels
+		ManualClock										   manualClock;
+		cedar::Viewport									   current;
+		bool											   hasFocus = true;
+		bool											   focusOnceQueuedArrives = true;
+		std::vector<Queued>								   queued;
+		GamepadTracker									   gamepads;
+		std::array<GamepadSample, sitka::kMaxRealGamepads> padStates{};
+		std::map<sitka::Key, std::string>				   keyLabels;
+		std::string										   clipboard;
+		bool											   swapInterval = true;
+		sitka::Cursor									   shownCursor = sitka::Cursor::Default;
+		std::vector<Size>								   monitors;
+		std::optional<int>								   fullscreen;
+		Size											   windowed;
+		float											   pixelRatio = 1.0F;
+		Size											   minimum; // framebuffer pixels
 	};
 
 } // namespace app

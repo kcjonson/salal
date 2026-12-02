@@ -3,9 +3,9 @@
 #include "detail/Guard.h"
 #include "storage/UserDirectories.h"
 
-#include <primitives/Primitives.h>
-#include <utils/Log.h>
-#include <utils/ResourcePath.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/utils/Log.h>
+#include <cedar/utils/ResourcePath.h>
 
 #include <algorithm>
 #include <chrono>
@@ -162,20 +162,20 @@ namespace app {
 			return true;
 		}
 
-		bool sameSize(const Renderer::Viewport& a, const Renderer::Viewport& b) {
+		bool sameSize(const cedar::Viewport& a, const cedar::Viewport& b) {
 			return a.logicalWidth == b.logicalWidth && a.logicalHeight == b.logicalHeight && a.framebufferWidth == b.framebufferWidth &&
 				   a.framebufferHeight == b.framebufferHeight;
 		}
 
 		// A resource path wherever findResource finds it; as given otherwise, so the error names it.
 		std::string resourcePath(const std::string& path) {
-			std::string found = Foundation::findResourceString(path);
+			std::string found = cedar::findResourceString(path);
 			return found.empty() ? path : found;
 		}
 	} // namespace
 
 	std::unique_ptr<App> App::create(AppConfig config, std::unique_ptr<Platform> platform) {
-		foundation::Logger::initialize();
+		cedar::Logger::initialize();
 		if (g_appAlive) {
 			LOG_ERROR(Engine, "App::create: another App is alive; the renderer is module-static, so there is one at a time");
 			return nullptr;
@@ -209,27 +209,27 @@ namespace app {
 
 	bool App::start() {
 		openDiagnostics();
-		Foundation::setResourceRoots(config.resourceRoots);
+		cedar::setResourceRoots(config.resourceRoots);
 		openStorage();
 		applyWindowSettings();
 
-		const Renderer::Viewport window = platform->viewport();
+		const cedar::Viewport window = platform->viewport();
 		coordinates.setViewport(window);
 
-		std::unique_ptr<Renderer::backend::Backend> backend = platform->createBackend();
+		std::unique_ptr<cedar::backend::Backend> backend = platform->createBackend();
 		if (backend == nullptr) {
 			LOG_ERROR(Engine, "App::create: the platform has no renderer backend");
 			return false;
 		}
-		Renderer::Primitives::init(std::move(backend), config.baseShader);
-		Renderer::Primitives::setCoordinateSystem(&coordinates);
-		Renderer::Primitives::setViewport(window.framebufferWidth, window.framebufferHeight);
+		cedar::Primitives::init(std::move(backend), config.baseShader);
+		cedar::Primitives::setCoordinateSystem(&coordinates);
+		cedar::Primitives::setViewport(window.framebufferWidth, window.framebufferHeight);
 
 		if (!startFonts()) {
 			return false;
 		}
 		if (config.metrics) {
-			metricsCollector = std::make_unique<Renderer::MetricsCollector>();
+			metricsCollector = std::make_unique<cedar::MetricsCollector>();
 		}
 		if (!devServerState.start(config.devServer)) {
 			return false;
@@ -305,33 +305,33 @@ namespace app {
 			LOG_INFO(UI, "No font atlases given: no text");
 			return true;
 		}
-		std::vector<Renderer::FontAtlasSource> atlases;
+		std::vector<cedar::FontAtlasSource> atlases;
 		atlases.reserve(config.fontAtlases.size());
-		for (const Renderer::FontAtlasSource& atlas : config.fontAtlases) {
+		for (const cedar::FontAtlasSource& atlas : config.fontAtlases) {
 			atlases.push_back({.family = atlas.family, .pngPath = resourcePath(atlas.pngPath), .jsonPath = resourcePath(atlas.jsonPath)});
 		}
-		fontRenderer = std::make_unique<Renderer::FontRenderer>();
+		fontRenderer = std::make_unique<cedar::FontRenderer>();
 		if (!fontRenderer->Initialize(atlases, config.defaultFont)) {
 			LOG_ERROR(UI, "App::create: the font atlases don't give the default family, so no text; stopping");
 			fontRenderer.reset();
 			return false;
 		}
-		Renderer::Primitives::setFontRenderer(fontRenderer.get());
-		Renderer::Primitives::setFontAtlas(fontRenderer->getAtlasTexture(), 4.0F);
+		cedar::Primitives::setFontRenderer(fontRenderer.get());
+		cedar::Primitives::setFontAtlas(fontRenderer->getAtlasTexture(), 4.0F);
 		LOG_INFO(UI, "Font renderer initialized with %zu atlases", atlases.size());
 		return true;
 	}
 
 	App::~App() {
 		shutdown();
-		Renderer::Primitives::setFontRenderer(nullptr);
+		cedar::Primitives::setFontRenderer(nullptr);
 		fontRenderer.reset();
-		Renderer::Primitives::shutdown();
+		cedar::Primitives::shutdown();
 		metricsCollector.reset();
 		platform.reset();
 		// An exit request through the server is answered here, once the scenes have exited and GL is gone.
 		devServerState.stop();
-		Foundation::setResourceRoots({});
+		cedar::setResourceRoots({});
 		g_appAlive = false;
 		LOG_INFO(Engine, "App destroyed");
 	}
@@ -399,7 +399,7 @@ namespace app {
 		// The previous frame closes here, so its time includes its pacing, which no section does.
 		if (metricsCollector != nullptr) {
 			if (metricsFrameOpen) {
-				const Renderer::Primitives::RenderStats stats = Renderer::Primitives::getStats();
+				const cedar::Primitives::RenderStats stats = cedar::Primitives::getStats();
 				metricsCollector->setRenderStats(stats.drawCalls, stats.vertexCount, stats.triangleCount);
 				metricsCollector->setBatchStats(stats.instanceCount, stats.uploadBytes, stats.flushCount, stats.flushMs);
 				metricsCollector->setMainLoopTimings(
@@ -420,7 +420,7 @@ namespace app {
 	}
 
 	void App::recordCapturedFrame(double frameSeconds) {
-		const Renderer::Primitives::RenderStats stats = Renderer::Primitives::getStats();
+		const cedar::Primitives::RenderStats stats = cedar::Primitives::getStats();
 		frameCapture.add({
 			.frameMs = static_cast<float>(frameSeconds * 1000.0),
 			.cpuMs = sections.poll + sections.input + sections.update + sections.layout + sections.render,
@@ -435,7 +435,7 @@ namespace app {
 			.uploadBytes = stats.uploadBytes,
 			.minimized = framebufferEmpty,
 		});
-		const Renderer::Primitives::GpuFrameTime gpu = Renderer::Primitives::getGpuFrameTime();
+		const cedar::Primitives::GpuFrameTime gpu = cedar::Primitives::getGpuFrameTime();
 		if (gpu.frames != gpuFramesSeen) {
 			gpuFramesSeen = gpu.frames;
 			frameCapture.addGpu(gpu.ms);
@@ -452,7 +452,7 @@ namespace app {
 	}
 
 	void App::resizeLayersAndScenes() {
-		const Renderer::Viewport& window = coordinates.viewport();
+		const cedar::Viewport& window = coordinates.viewport();
 		for (std::size_t index = debugLayers.size(); index-- > 0;) {
 			DebugLayer* layer = debugLayers[index].get();
 			detail::guard("DebugLayer", "onResize", [&] { layer->onResize(window); });
@@ -460,8 +460,8 @@ namespace app {
 		sceneStack.resized(window);
 	}
 
-	void App::inputEvent(const foundation::InputEvent& event) {
-		if (event.type == foundation::InputEvent::Type::DeviceConnected || event.type == foundation::InputEvent::Type::DeviceDisconnected) {
+	void App::inputEvent(const sitka::InputEvent& event) {
+		if (event.type == sitka::InputEvent::Type::DeviceConnected || event.type == sitka::InputEvent::Type::DeviceDisconnected) {
 			LOG_WARNING(Engine, "A connection came through inputEvent, which has no name or model for it; dropped");
 			return;
 		}
@@ -472,21 +472,21 @@ namespace app {
 		inputState.connect(device, time);
 	}
 
-	void App::deviceDisconnected(foundation::DeviceId device, double time) {
+	void App::deviceDisconnected(sitka::DeviceId device, double time) {
 		inputState.disconnect(device, time);
 	}
 
 	// Inside the platform's callback, as worldsim's does; the scenes hear of it once the poll is over.
 	// A minimized window reports an empty framebuffer, which resizes nothing: the scenes keep the size
 	// they had, and run() sleeps rather than spins until a real size comes back.
-	void App::framebufferResized(const Renderer::Viewport& newViewport) {
+	void App::framebufferResized(const cedar::Viewport& newViewport) {
 		framebufferEmpty = newViewport.framebufferWidth <= 0 || newViewport.framebufferHeight <= 0 || newViewport.logicalWidth <= 0 ||
 						   newViewport.logicalHeight <= 0;
 		if (framebufferEmpty) {
 			return;
 		}
 		coordinates.setViewport(newViewport);
-		Renderer::Primitives::setViewport(newViewport.framebufferWidth, newViewport.framebufferHeight);
+		cedar::Primitives::setViewport(newViewport.framebufferWidth, newViewport.framebufferHeight);
 		resized = true;
 		if (!platform->fullscreenMonitor()) {
 			userSettings.set(kWindowWidth, newViewport.logicalWidth);
@@ -510,7 +510,7 @@ namespace app {
 			return;
 		}
 		sceneStack.routeTopUi(inputState);
-		for (const foundation::InputEvent& event : inputState.events()) {
+		for (const sitka::InputEvent& event : inputState.events()) {
 			bool consumed = false;
 			for (auto it = debugLayers.rbegin(); it != debugLayers.rend() && !consumed; ++it) {
 				detail::guard("DebugLayer", "handleEvent", [&] { consumed = (*it)->handleEvent(event); });
@@ -602,19 +602,19 @@ namespace app {
 	// its own inside the frame (an offscreen render) adds to them.
 	void App::render() {
 		const double start = frameInCapture ? platform->clock().now() : 0.0;
-		Renderer::Primitives::beginFrameStats();
-		Renderer::Primitives::beginFrame();
+		cedar::Primitives::beginFrameStats();
+		cedar::Primitives::beginFrame();
 		if (fontRenderer != nullptr) {
 			fontRenderer->updateFrame();
 		}
-		Renderer::Primitives::clear(config.clearColor);
+		cedar::Primitives::clear(config.clearColor);
 		sceneStack.render(liveAlpha());
 		for (const std::unique_ptr<DebugLayer>& layer : debugLayers) {
-			Renderer::Primitives::sortBarrier();
+			cedar::Primitives::sortBarrier();
 			detail::guard("DebugLayer", "render", [&] { layer->render(); });
 		}
 
-		Renderer::Primitives::endFrame();
+		cedar::Primitives::endFrame();
 		if (frameInCapture) {
 			renderSeconds = platform->clock().now() - start;
 		}
@@ -639,7 +639,7 @@ namespace app {
 	}
 
 	void App::showCursor() {
-		const ui::Cursor wanted = sceneStack.topUiCursor();
+		const sitka::Cursor wanted = sceneStack.topUiCursor();
 		if (wanted != shownCursor) {
 			platform->setCursor(wanted);
 			shownCursor = wanted;
@@ -797,10 +797,10 @@ namespace app {
 	}
 
 	float App::uiPixelScale() const {
-		const UiScaleConfig&	  scale = config.uiScale;
-		const Renderer::Viewport& window = coordinates.viewport();
+		const UiScaleConfig&   scale = config.uiScale;
+		const cedar::Viewport& window = coordinates.viewport();
 		if (scale.referenceWidth <= 0 || window.framebufferWidth <= 0 || window.framebufferHeight <= 0) {
-			return std::clamp(scaleOfUi, ui::Context::kMinScale, ui::Context::kMaxScale) * window.pixelRatio();
+			return std::clamp(scaleOfUi, sitka::Context::kMinScale, sitka::Context::kMaxScale) * window.pixelRatio();
 		}
 		const float fit = std::min(
 			static_cast<float>(window.framebufferWidth) / static_cast<float>(scale.referenceWidth),
@@ -808,16 +808,16 @@ namespace app {
 		);
 		// Held to what a ui context takes, so the scale the App reports is the one the ui is drawn at.
 		const float ratio = window.pixelRatio();
-		return std::clamp(std::max(scale.floor, scaleOfUi * fit), ui::Context::kMinScale * ratio, ui::Context::kMaxScale * ratio);
+		return std::clamp(std::max(scale.floor, scaleOfUi * fit), sitka::Context::kMinScale * ratio, sitka::Context::kMaxScale * ratio);
 	}
 
 	float App::uiLayoutScale() const {
 		// With no reference it's the setting itself: over the pixel ratio and back isn't exact in floats.
 		if (config.uiScale.referenceWidth <= 0) {
-			return std::clamp(scaleOfUi, ui::Context::kMinScale, ui::Context::kMaxScale);
+			return std::clamp(scaleOfUi, sitka::Context::kMinScale, sitka::Context::kMaxScale);
 		}
 		const float ratio = coordinates.viewport().pixelRatio();
-		return std::clamp(uiPixelScale() / ratio, ui::Context::kMinScale, ui::Context::kMaxScale);
+		return std::clamp(uiPixelScale() / ratio, sitka::Context::kMinScale, sitka::Context::kMaxScale);
 	}
 
 	void App::setReducedMotion(bool reduced) {
@@ -836,7 +836,7 @@ namespace app {
 	void App::setFullscreen(std::optional<int> monitor) {
 		platform->setFullscreen(monitor);
 		userSettings.set(kFullscreenMonitor, monitor);
-		const Renderer::Viewport window = platform->viewport();
+		const cedar::Viewport window = platform->viewport();
 		if (!sameSize(window, coordinates.viewport())) {
 			framebufferResized(window);
 		}
@@ -894,15 +894,15 @@ namespace app {
 		return platform->clock();
 	}
 
-	const Renderer::Viewport& App::viewport() const {
+	const cedar::Viewport& App::viewport() const {
 		return coordinates.viewport();
 	}
 
-	Renderer::CoordinateSystem& App::coordinateSystem() {
+	cedar::CoordinateSystem& App::coordinateSystem() {
 		return coordinates;
 	}
 
-	Renderer::MetricsCollector* App::metrics() {
+	cedar::MetricsCollector* App::metrics() {
 		return metricsCollector.get();
 	}
 
@@ -910,11 +910,11 @@ namespace app {
 	// frame begun before it, under a capture started again, isn't recorded.
 	void App::startCapture() {
 		if (!frameCapture.active()) {
-			gpuTimingBeforeCapture = Renderer::Primitives::getGpuTiming();
+			gpuTimingBeforeCapture = cedar::Primitives::getGpuTiming();
 		}
-		Renderer::Primitives::setGpuTiming(false);
-		Renderer::Primitives::setGpuTiming(true);
-		const Renderer::Primitives::GpuFrameTime gpu = Renderer::Primitives::getGpuFrameTime();
+		cedar::Primitives::setGpuTiming(false);
+		cedar::Primitives::setGpuTiming(true);
+		const cedar::Primitives::GpuFrameTime gpu = cedar::Primitives::getGpuFrameTime();
 		gpuFramesSeen = gpu.frames;
 		gpuDroppedAtCapture = gpu.dropped;
 		captureViewport = coordinates.viewport();
@@ -928,13 +928,13 @@ namespace app {
 		if (!frameCapture.active()) {
 			return std::nullopt;
 		}
-		const Renderer::Primitives::GpuFrameTime gpu = Renderer::Primitives::getGpuFrameTime();
-		Renderer::Primitives::setGpuTiming(gpuTimingBeforeCapture);
+		const cedar::Primitives::GpuFrameTime gpu = cedar::Primitives::getGpuFrameTime();
+		cedar::Primitives::setGpuTiming(gpuTimingBeforeCapture);
 		frameInCapture = false;
 		CaptureSummary summary = frameCapture.stop();
 		summary.gpuDropped = gpu.dropped - gpuDroppedAtCapture;
 		summary.gpuSupported = gpu.supported;
-		const Renderer::Viewport& window = coordinates.viewport();
+		const cedar::Viewport& window = coordinates.viewport();
 		summary.framebufferWidth = window.framebufferWidth;
 		summary.framebufferHeight = window.framebufferHeight;
 		summary.resized = !sameSize(window, captureViewport);

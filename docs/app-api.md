@@ -54,14 +54,14 @@ Not in phase 2:
 | worldsim `libs/engine/clipboard` | `ClipboardManager`, implementing `UI::IClipboard` over GLFW | 62 |
 | worldsim `libs/engine/debug`, `graphics/PngEncoder` | `DebugServer`, twelve routes, `LockFreeRingBuffer`, PNG encoding | 1,505 |
 | salal `libs/app`, `apps/sandbox` | phase 2 PRs 2 and 3: the clock, the GLFW and headless platforms, the frame, the scene stack, debug layers and the context object; the device layer, slots, key names, capture and the clipboard; a sandbox that runs one scene on GLFW; tests not counted | 3,502 (the sandbox 117 of them) |
-| salal `libs/app/DevServer`, `libs/renderer/PngEncoder` | phase 2 PR 4: the dev server behind its flags, its registrations, the input grammar, and the PNG encoder; tests not counted | 1,914 |
+| salal `libs/app/DevServer`, `libs/renderer/cedar/PngEncoder` | phase 2 PR 4: the dev server behind its flags, its registrations, the input grammar, and the PNG encoder; tests not counted | 1,914 |
 | salal `libs/app/settings`, `saves`, `storage` | phase 2 PR 5: the settings file and `ActionMap` bindings through it, saves, the per-user directories, control names, and the safe write the settings and saves share; tests not counted | 2,460 |
 | salal `apps/sandbox` | phase 2 PR 6: the picker, the six scenes and the atlas staging, in place of the one-scene sandbox above | 1,759 |
-| salal `libs/foundation/input/` | the `namespace foundation` block under "Input": the types, `InputAccumulator` and `ActionMap` (phase 2 PR 1, axis edges PR 3) | 768 |
+| salal `libs/input/sitka/input/` | the `namespace foundation` block under "Input": the types, `InputAccumulator` and `ActionMap` (phase 2 PR 1, axis edges PR 3) | 768 |
 
 What changed since app-carve-out.md's survey, and matters here:
 
-- `glewInit` is in `GLBackend::create()` (`salal/libs/renderer/backend/gl/GLBackend.cpp:124-132`),
+- `glewInit` is in `GLBackend::create()` (`salal/libs/renderer/cedar/backend/gl/GLBackend.cpp:124-132`),
   which `AppLauncher.cpp:184` calls. AppLauncher still includes GLEW for
   `glViewport` (:111) and two `glGetString` calls (:160-161) that run before
   GLEW is initialised.
@@ -121,16 +121,16 @@ class ManualClock final : public Clock { public: double now() const override; vo
 
 class PlatformEvents { // what a platform reports while it polls; the App is the one listener, and the dev server injects through it too
 public:
-	virtual void inputEvent(const foundation::InputEvent&) = 0;           // arrival order, stamped with the platform's clock; not connections
+	virtual void inputEvent(const sitka::InputEvent&) = 0;           // arrival order, stamped with the platform's clock; not connections
 	virtual void deviceConnected(const DeviceInfo&, double time) = 0;     // a pad with its name and model GUID; its DeviceConnected joins the events in order
-	virtual void deviceDisconnected(foundation::DeviceId, double time) = 0;
-	virtual void framebufferResized(const Renderer::Viewport&) = 0;
+	virtual void deviceDisconnected(sitka::DeviceId, double time) = 0;
+	virtual void framebufferResized(const cedar::Viewport&) = 0;
 };
 class Platform { // window, context, callbacks into Input, gamepad polling, clipboard, present, vsync, focus; no GLFW type in the header
 public:
 	virtual const Clock& clock() const = 0;
-	virtual Renderer::Viewport viewport() const = 0;
-	virtual std::unique_ptr<Renderer::backend::Backend> createBackend() = 0; // handed to Primitives; null, logged, on failure
+	virtual cedar::Viewport viewport() const = 0;
+	virtual std::unique_ptr<cedar::backend::Backend> createBackend() = 0; // handed to Primitives; null, logged, on failure
 	virtual void pollEvents(PlatformEvents&) = 0;
 	virtual bool focused() const = 0;
 	virtual bool closeRequested() const = 0;
@@ -140,7 +140,7 @@ public:
 	virtual void setFullscreen(std::optional<int> monitor) = 0; // the window system's monitor order; windowed, logged, for one that isn't there
 	virtual std::optional<int> fullscreenMonitor() const = 0;
 	virtual void setWindowSize(int width, int height) = 0;      // the windowed size: now while windowed, where fullscreen returns to otherwise
-	virtual std::optional<std::string> keyLabel(foundation::Key) const = 0; // the layout's label on a key that prints; glfwGetKeyName
+	virtual std::optional<std::string> keyLabel(sitka::Key) const = 0; // the layout's label on a key that prints; glfwGetKeyName
 	virtual std::string clipboardText() const = 0;
 	virtual void setClipboardText(const std::string&) = 0;
 };
@@ -149,7 +149,7 @@ class HeadlessPlatform final : public Platform { // NullBackend, no window
 public:
 	explicit HeadlessPlatform(int width, int height);
 	ManualClock& clock();
-	void push(const foundation::InputEvent&); // arrives in the next tick's poll, as a callback would
+	void push(const sitka::InputEvent&); // arrives in the next tick's poll, as a callback would
 	void resize(int width, int height);                // logical pixels, held to the minimum size; 0 x 0 is minimized
 	void setPixelRatio(float);                         // framebuffer pixels per logical pixel, 1 until set
 	void setMinimumSize(int width, int height);        // framebuffer pixels, as WindowConfig's
@@ -157,7 +157,7 @@ public:
 	void connectGamepad(const DeviceInfo&);            // pads are sampled once per poll and diffed, as GLFW's are, through the same GamepadTracker
 	void disconnectGamepad(std::uint8_t index);
 	void setGamepad(std::uint8_t index, const GamepadSample&);
-	void setKeyLabel(foundation::Key, std::string);
+	void setKeyLabel(sitka::Key, std::string);
 	void addMonitor(int width, int height);            // what setFullscreen takes; the window resizes at once, its event in the next poll
 	bool vsync() const;
 };
@@ -193,10 +193,10 @@ struct AppConfig {
 	std::string organization, applicationName; // name the per-user directories
 	FrameConfig frame;
 	UiScaleConfig uiScale;
-	Renderer::backend::ShaderSource baseShader;  // the game's base shader with its hooks (salal_base_shader)
-	std::span<const Renderer::FontAtlasSource> fontAtlases; // empty: no text, logged once, not a failure
-	Renderer::FontFamily defaultFont = Renderer::FontFamily::Default;
-	Foundation::Color clearColor{0.1F, 0.1F, 0.15F, 1.0F}; // through Primitives::clear; the glClear in worldsim's loop goes
+	cedar::backend::ShaderSource baseShader;  // the game's base shader with its hooks (cedar_base_shader)
+	std::span<const cedar::FontAtlasSource> fontAtlases; // empty: no text, logged once, not a failure
+	cedar::FontFamily defaultFont = cedar::FontFamily::Default;
+	cedar::Color clearColor{0.1F, 0.1F, 0.15F, 1.0F}; // through Primitives::clear; the glClear in worldsim's loop goes
 	std::vector<std::filesystem::path> resourceRoots;      // searched before the exe directory and cwd
 	std::filesystem::path settingsFile;                     // relative: under userConfigDir(organization, applicationName); empty for none
 	int settingsVersion = 1;                                // the game's settings format, saved as the file's "version"
@@ -237,9 +237,9 @@ public:
 	Clipboard& clipboard();
 	DevServer& devServer();   // always there; its calls do nothing when the server is compiled out or off
 	const Clock& clock() const;
-	const Renderer::Viewport& viewport() const;
-	Renderer::CoordinateSystem& coordinateSystem();
-	Renderer::MetricsCollector* metrics();
+	const cedar::Viewport& viewport() const;
+	cedar::CoordinateSystem& coordinateSystem();
+	cedar::MetricsCollector* metrics();
 	void startCapture();                  // a perf capture of whole frames, GPU timing on (FrameCapture.h); render() starts each frame's statistics with Primitives::beginFrameStats()
 	std::optional<CaptureSummary> stopCapture();
 	bool capturing() const;
@@ -430,19 +430,19 @@ public:
 }
 
 namespace app {
-struct DeviceInfo { foundation::DeviceId id; std::string name; std::string modelGuid; }; // GLFW's GUID names a model, not a unit
+struct DeviceInfo { sitka::DeviceId id; std::string name; std::string modelGuid; }; // GLFW's GUID names a model, not a unit
 inline constexpr int kMaxPlayerSlots = 8;
 class Input {
 public:
-	const foundation::InputSnapshot& frame() const;           // this frame's state; replaces InputManager's polled API
-	std::span<const foundation::InputEvent> events() const;   // this frame's events, in order
+	const sitka::InputSnapshot& frame() const;           // this frame's state; replaces InputManager's polled API
+	std::span<const sitka::InputEvent> events() const;   // this frame's events, in order
 	std::span<const DeviceInfo> devices() const;              // connected now: keyboard, mouse, then pads by id
-	std::optional<foundation::DeviceId> pressedDevice() const; // the first press this frame, in event order, from a device not backing its share of slots: "press a button to join"
-	void claim(int slot, foundation::DeviceId);               // a keyboard can back two slots, a mouse or pad one; refused, logged, past that
+	std::optional<sitka::DeviceId> pressedDevice() const; // the first press this frame, in event order, from a device not backing its share of slots: "press a button to join"
+	void claim(int slot, sitka::DeviceId);               // a keyboard can back two slots, a mouse or pad one; refused, logged, past that
 	void release(int slot);
-	std::optional<foundation::DeviceId> deviceForSlot(int slot) const; // a departed pad's id until another device takes it
+	std::optional<sitka::DeviceId> deviceForSlot(int slot) const; // a departed pad's id until another device takes it
 	bool slotConnected(int slot) const;
-	std::string keyName(foundation::Key) const;               // the layout's label for the main block's printable keys, capitalised; a fixed English table for the rest
+	std::string keyName(sitka::Key) const;               // the layout's label for the main block's printable keys, capitalised; a fixed English table for the rest
 	std::optional<Binding> captureNext();                     // the next press this frame not yet returned, for a rebinding screen; an axis past half travel binds its half
 };
 }
@@ -515,8 +515,8 @@ The rules this carries:
 
 ```cpp
 namespace app {
-struct TickContext { std::uint64_t tick; double step; const foundation::InputSnapshot& input; };
-struct FrameContext { double dt; const foundation::InputSnapshot& input; };
+struct TickContext { std::uint64_t tick; double step; const sitka::InputSnapshot& input; };
+struct FrameContext { double dt; const sitka::InputSnapshot& input; };
 
 class Scene {
 public:
@@ -526,11 +526,11 @@ public:
 	virtual void onExit() {}
 	virtual void onCovered() {}        // another scene was pushed over this one
 	virtual void onUncovered() {}      // on top again; a result, if any, has already been delivered
-	virtual bool handleEvent(const foundation::InputEvent&) { return false; }
+	virtual bool handleEvent(const sitka::InputEvent&) { return false; }
 	virtual void fixedUpdate(const TickContext&) {}
 	virtual void update(const FrameContext&) {}
 	virtual void render(float alpha) = 0;
-	virtual void onResize(const Renderer::Viewport&) {}
+	virtual void onResize(const cedar::Viewport&) {}
 	virtual bool opaque() const { return true; } // false: the scenes below keep rendering (a pause menu over the arena)
 	virtual std::string exportState() const { return {}; } // JSON for /api/state?what=scene; only the dev server calls it
 };
@@ -649,8 +649,8 @@ public:
 bool validFileName(std::string_view);                                                // the names userConfigDir and userDataDir take
 bool validSlotName(std::string_view);                                                // a valid file name in lower case
 std::filesystem::path userConfigDir(std::string_view organization, std::string_view application);
-void writeBindings(const foundation::ActionMap&, nlohmann::json& section);
-void readBindings(const nlohmann::json& section, foundation::ActionMap&);
+void writeBindings(const sitka::ActionMap&, nlohmann::json& section);
+void readBindings(const nlohmann::json& section, sitka::ActionMap&);
 }
 ```
 
@@ -764,7 +764,7 @@ Steam Deck.
 
 - The scale is computed on the framebuffer, so the operating system's display
   scale doesn't enter into it: a 4K monitor gives the same interface at 100%,
-  150% or 200%. `ui::Context`'s scale is over the window's logical pixels, so
+  150% or 200%. `sitka::Context`'s scale is over the window's logical pixels, so
   the App hands each one `s` over the pixel ratio (`uiLayoutScale()`;
   `uiPixelScale()` is `s`). On Windows that needs the framebuffer to be the
   monitor's own pixels, which a per-monitor DPI aware process gets: GLFW 3.4
@@ -812,11 +812,11 @@ centred. dual-deck-builder passes `2600 x 1440`, so every screen up to a
 3440 x 1440 ultrawide and 4:3 fills, and a 32:9 monitor shows 2600 px of
 content with the scene's background either side.
 
-- It's layout, not a render target. The frame is `ui::Context::setFrame`:
+- It's layout, not a render target. The frame is `sitka::Context::setFrame`:
   every root and every overlay lays out against it, `getViewport()` is its
   size, and `ui().background()`, a root under the others, covers the whole
   window for what a scene draws past its content. A scene's own `render`
-  draws to the window as ever. [ui-design.md](ui-design.md), "The frame", has
+  draws to the window as ever. [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), "The frame", has
   the rules.
 - A scene that doesn't opt in has the window, as does every scene of a game
   that passes no frame; worldsim's play area takes whatever room there is.
@@ -847,7 +847,7 @@ every canvas. Motion isn't run on, so a size transition is linted where it
 starts. A canvas smaller than the reference is
 reached the way a player reaches it, by `setUiScale` above 1 first.
 `scrollbarsShown` gives each scroller's path that draws a bar
-(`ui::Component::showsScrollbar`); the tree snapshot's `scroll.maxX` and
+(`sitka::Component::showsScrollbar`); the tree snapshot's `scroll.maxX` and
 `maxY` have the amounts.
 
 ## Game state and saves
@@ -1074,7 +1074,7 @@ assets. What phase 2 fixes instead, in `foundation/utils/ResourcePath`:
 - The executable's directory is found on Linux too, from `/proc/self/exe`, and
   on macOS it resolves links as Linux's does.
 - `cwd/build/apps/ui-sandbox`, a worldsim path, left the search order.
-  `Foundation::setResourceRoots` (process-global, set from
+  `cedar::setResourceRoots` (process-global, set from
   `AppConfig::resourceRoots`, which replace any set before `create` and are
   cleared by `~App`) come first, then the exe directory, then cwd.
 - `TileAtlasBuilder` takes each surface's pattern from its caller, a resource
@@ -1208,7 +1208,7 @@ What the first version of this design left open, as landed:
   pair. `drag,x0,y0,x1,y1` is a whole left-button drag: a move to the start,
   the press, four moves along the line and the release at the end, so ui's
   drag starts on the way when the line is longer than its threshold
-  ([ui-design.md](ui-design.md), "Drag and drop").
+  ([ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), "Drag and drop").
 - An injected pointer is over the window wherever the real cursor is. Each
   pointer event (`move`, `down`, `up`, `click`, `drag`, `scroll`) is led by a
   `PointerEnter`, so `pointerInWindow` is true from it on, and hover-driven
@@ -1222,7 +1222,7 @@ What the first version of this design left open, as landed:
   flag.
 
 The log stream needs no singleton of its own: the logger's one sink slot
-(`foundation::Logger::setSink`, module-static as the logger is) holds the
+(`cedar::Logger::setSink`, module-static as the logger is) holds the
 running server, set once it listens and cleared before it stops. Clearing it
 waits for calls already inside the sink, so a thread still logging as the App
 goes never writes into a server that's gone.

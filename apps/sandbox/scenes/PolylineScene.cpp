@@ -6,8 +6,8 @@
 #include "DesignCanvas.h"
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
 
 #include <array>
 #include <cmath>
@@ -24,33 +24,33 @@ namespace {
 	constexpr float		  kCanvasWidth = 3000.0F;
 	constexpr float		  kCanvasHeight = 1900.0F;
 
-	const Foundation::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
-	const Foundation::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
-	const Foundation::Color kGuide(1.0F, 0.3F, 0.3F, 1.0F);
+	const cedar::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
+	const cedar::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
+	const cedar::Color kGuide(1.0F, 0.3F, 0.3F, 1.0F);
 
 	// A label centred on `centreX`, its top at `top`.
 	void label(const std::string& text, float centreX, float top) {
-		Renderer::Primitives::drawText(
+		cedar::Primitives::drawText(
 			{.text = text,
 			 .position = {centreX - 300.0F, top},
 			 .scale = 2.0F,
 			 .color = kLabel,
-			 .hAlign = Foundation::HorizontalAlign::Center,
+			 .hAlign = cedar::HorizontalAlign::Center,
 			 .boxWidth = 600.0F}
 		);
 	}
 
 	// A zigzag of `count` points from (x, y), `step` apart, alternating `rise` up.
-	std::vector<Foundation::Vec2> zigzag(float x, float y, int count, float step, float rise) {
-		std::vector<Foundation::Vec2> out;
+	std::vector<cedar::Vec2> zigzag(float x, float y, int count, float step, float rise) {
+		std::vector<cedar::Vec2> out;
 		for (int i = 0; i < count; ++i) {
 			out.emplace_back(x + (static_cast<float>(i) * step), (i % 2 == 0) ? y : y - rise);
 		}
 		return out;
 	}
 
-	std::vector<Foundation::Vec2> regular(float x, float y, int points, float outer, float inner) {
-		std::vector<Foundation::Vec2> out;
+	std::vector<cedar::Vec2> regular(float x, float y, int points, float outer, float inner) {
+		std::vector<cedar::Vec2> out;
 		for (int i = 0; i < points; ++i) {
 			const float radius = (i % 2 == 0) ? outer : inner;
 			const float angle = (-kPi * 0.5F) + (2.0F * kPi * static_cast<float>(i) / static_cast<float>(points));
@@ -74,7 +74,7 @@ namespace {
 				wave.emplace_back(1350.0F + (t * 1500.0F), 800.0F + (110.0F * std::sin(t * 6.0F * kPi) * (1.0F - (0.6F * t))));
 			}
 			for (std::size_t w = 0; w < hairlines.size(); ++w) {
-				std::vector<Foundation::Vec2> line;
+				std::vector<cedar::Vec2> line;
 				for (int i = 0; i <= 60; ++i) {
 					const float t = static_cast<float>(i) / 60.0F;
 					line.emplace_back(
@@ -88,7 +88,7 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void render(float /*alpha*/) override {
-			namespace P = Renderer::Primitives;
+			namespace P = cedar::Primitives;
 			using P::LineCap;
 			using P::LineJoin;
 
@@ -98,7 +98,7 @@ namespace {
 				{.text = "drawPolyline: an SDF piece per segment, cut at each joint's bisector",
 				 .position = {80.0F, 40.0F},
 				 .scale = 2.75F,
-				 .color = Foundation::Color::white()}
+				 .color = cedar::Color::white()}
 			);
 
 			// Row 1: caps (round joins), then joins (butt caps). A thin guide shows the points.
@@ -136,7 +136,7 @@ namespace {
 			// Row 3: hairlines, translucent and additive strokes.
 			constexpr std::array<float, 3> kHairlines = {1.0F, 2.0F, 3.0F};
 			for (std::size_t i = 0; i < kHairlines.size(); ++i) {
-				P::drawPolyline({.points = hairlines[i], .width = kHairlines[i], .color = Foundation::Color::white()});
+				P::drawPolyline({.points = hairlines[i], .width = kHairlines[i], .color = cedar::Color::white()});
 			}
 			label("widths 1, 2 and 3", 500.0F, 1380.0F);
 			P::drawPolyline({.points = translucent, .width = 40.0F, .color = {0.3F, 0.6F, 0.95F, 0.5F}, .cap = LineCap::Round});
@@ -152,12 +152,12 @@ namespace {
 			label("additive, miter", 2150.0F, 1380.0F);
 
 			// Row 4: dashes, measured along each line and cut per pixel.
-			using Foundation::DashCap;
+			using cedar::DashCap;
 			P::drawPolyline(
 				{.points = dashedZigzag,
 				 .width = 14.0F,
 				 .color = {0.95F, 0.85F, 0.4F, 1.0F},
-				 .dash = Foundation::DashPattern{.dash = 30.0F, .gap = 20.0F, .cap = DashCap::Round}}
+				 .dash = cedar::DashPattern{.dash = 30.0F, .gap = 20.0F, .cap = DashCap::Round}}
 			);
 			P::drawPolyline({.points = dashedZigzag, .width = 2.0F, .color = kGuide});
 			label("round-capped dashes", 450.0F, 1820.0F);
@@ -166,7 +166,7 @@ namespace {
 				 .width = 12.0F,
 				 .color = {0.4F, 0.9F, 0.5F, 1.0F},
 				 .closed = true,
-				 .dash = Foundation::DashPattern{.dash = 0.0F, .gap = 26.0F, .cap = DashCap::Round}}
+				 .dash = cedar::DashPattern{.dash = 0.0F, .gap = 26.0F, .cap = DashCap::Round}}
 			);
 			label("dots, closed", 1150.0F, 1820.0F);
 			P::drawLine(
@@ -175,7 +175,7 @@ namespace {
 				 .style = {
 					 .color = {0.3F, 0.85F, 0.95F, 1.0F},
 					 .width = 10.0F,
-					 .dash = Foundation::DashPattern{.dash = 20.0F, .gap = 24.0F, .cap = DashCap::Square}
+					 .dash = cedar::DashPattern{.dash = 20.0F, .gap = 24.0F, .cap = DashCap::Square}
 				 }}
 			);
 			label("drawLine, square caps", 1650.0F, 1820.0F);
@@ -183,8 +183,8 @@ namespace {
 				{.vertices = dashedStar,
 				 .style = {
 					 .fill = {0.2F, 0.2F, 0.25F, 1.0F},
-					 .border = Foundation::LineStyle{
-						 .color = {1.0F, 0.55F, 0.2F, 1.0F}, .width = 8.0F, .dash = Foundation::DashPattern{.dash = 18.0F, .gap = 12.0F}
+					 .border = cedar::LineStyle{
+						 .color = {1.0F, 0.55F, 0.2F, 1.0F}, .width = 8.0F, .dash = cedar::DashPattern{.dash = 18.0F, .gap = 12.0F}
 					 }
 				 }}
 			);
@@ -193,18 +193,18 @@ namespace {
 		}
 
 	  private:
-		std::array<std::vector<Foundation::Vec2>, 3> capLines;
-		std::array<std::vector<Foundation::Vec2>, 2> joinLines;
-		std::vector<Foundation::Vec2>				 hexagon = regular(250.0F, 800.0F, 6, 130.0F, 130.0F);
-		std::vector<Foundation::Vec2>				 star = regular(650.0F, 800.0F, 10, 140.0F, 60.0F);
-		std::vector<Foundation::Vec2>				 triangle = regular(1050.0F, 820.0F, 3, 140.0F, 140.0F);
-		std::vector<Foundation::Vec2>				 wave;
-		std::array<std::vector<Foundation::Vec2>, 3> hairlines;
-		std::vector<Foundation::Vec2>				 translucent = zigzag(1050.0F, 1330.0F, 6, 110.0F, 180.0F);
-		std::vector<Foundation::Vec2>				 additive = zigzag(1850.0F, 1330.0F, 5, 150.0F, 100.0F);
-		std::vector<Foundation::Vec2>				 dashedZigzag = zigzag(150.0F, 1760.0F, 6, 120.0F, 180.0F);
-		std::vector<Foundation::Vec2>				 dottedHexagon = regular(1150.0F, 1660.0F, 6, 120.0F, 120.0F);
-		std::vector<Foundation::Vec2>				 dashedStar = regular(2350.0F, 1660.0F, 10, 130.0F, 60.0F);
+		std::array<std::vector<cedar::Vec2>, 3> capLines;
+		std::array<std::vector<cedar::Vec2>, 2> joinLines;
+		std::vector<cedar::Vec2>				hexagon = regular(250.0F, 800.0F, 6, 130.0F, 130.0F);
+		std::vector<cedar::Vec2>				star = regular(650.0F, 800.0F, 10, 140.0F, 60.0F);
+		std::vector<cedar::Vec2>				triangle = regular(1050.0F, 820.0F, 3, 140.0F, 140.0F);
+		std::vector<cedar::Vec2>				wave;
+		std::array<std::vector<cedar::Vec2>, 3> hairlines;
+		std::vector<cedar::Vec2>				translucent = zigzag(1050.0F, 1330.0F, 6, 110.0F, 180.0F);
+		std::vector<cedar::Vec2>				additive = zigzag(1850.0F, 1330.0F, 5, 150.0F, 100.0F);
+		std::vector<cedar::Vec2>				dashedZigzag = zigzag(150.0F, 1760.0F, 6, 120.0F, 180.0F);
+		std::vector<cedar::Vec2>				dottedHexagon = regular(1150.0F, 1660.0F, 6, 120.0F, 120.0F);
+		std::vector<cedar::Vec2>				dashedStar = regular(2350.0F, 1660.0F, 10, 130.0F, 60.0F);
 	};
 
 } // namespace

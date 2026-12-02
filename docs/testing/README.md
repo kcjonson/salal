@@ -78,10 +78,10 @@ frame rate fell because of its own change or the engine's.
 Five sandbox scenes, each fixed content from a fixed seed, with any motion a
 function of the tick, so every frame of a tick draws the same. The first three
 were built to measure what the instanced-quad and texture-slot rework
-([ui-design.md](../ui-design.md), Per-draw data and Texture residency)
+([ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), Per-draw data and Texture residency)
 changed: the batcher's CPU time per quad, the bytes it uploads, and the draw
 calls texture changes cost. The fourth is ui's walk, the fifth masked draws
-([masks.md](../masks.md)), whose cost is nearly all GPU fill.
+([masks.md](https://github.com/kcjonson/cedar/blob/main/docs/masks.md)), whose cost is nearly all GPU fill.
 
 | scene | what it draws | what it guards |
 |---|---|---|

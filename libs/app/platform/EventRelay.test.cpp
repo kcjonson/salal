@@ -13,8 +13,8 @@ namespace app {
 
 	namespace {
 
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
 		using testing::PlatformLog;
 
 		const DeviceInfo kPad{.id = padId(2), .name = "Pad", .modelGuid = "0302"};
@@ -70,8 +70,8 @@ namespace app {
 				lines.push_back(event.type == InputEvent::Type::FocusLost ? "lost" : "gained");
 			}
 			void deviceConnected(const DeviceInfo& /*device*/, double /*time*/) override {}
-			void deviceDisconnected(foundation::DeviceId /*device*/, double /*time*/) override {}
-			void framebufferResized(const Renderer::Viewport& viewport) override {
+			void deviceDisconnected(sitka::DeviceId /*device*/, double /*time*/) override {}
+			void framebufferResized(const cedar::Viewport& viewport) override {
 				lines.push_back("resize " + std::to_string(viewport.logicalWidth));
 			}
 			std::vector<std::string> lines;

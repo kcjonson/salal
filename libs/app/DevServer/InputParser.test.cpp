@@ -15,13 +15,13 @@ namespace app::detail {
 
 	namespace {
 
-		using foundation::DeviceId;
-		using foundation::DeviceKind;
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
-		using foundation::Key;
-		using foundation::MouseButton;
+		using sitka::DeviceId;
+		using sitka::DeviceKind;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
+		using sitka::Key;
+		using sitka::MouseButton;
 		using Type = InputEvent::Type;
 
 		constexpr DeviceId kMouse{.kind = DeviceKind::Mouse};

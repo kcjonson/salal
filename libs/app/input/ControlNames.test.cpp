@@ -13,10 +13,10 @@ namespace app {
 
 	namespace {
 
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::Key;
-		using foundation::MouseButton;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::Key;
+		using sitka::MouseButton;
 
 	} // namespace
 

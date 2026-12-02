@@ -14,10 +14,10 @@ namespace app::detail {
 
 	namespace {
 
-		using foundation::DeviceId;
-		using foundation::DeviceKind;
-		using foundation::InputEvent;
-		using foundation::Key;
+		using sitka::DeviceId;
+		using sitka::DeviceKind;
+		using sitka::InputEvent;
+		using sitka::Key;
 		using Type = InputEvent::Type;
 
 		static_assert(static_cast<int>(Key::Z) - static_cast<int>(Key::A) == 25, "A to Z are contiguous");
@@ -28,7 +28,7 @@ namespace app::detail {
 		constexpr DeviceId kMouse{.kind = DeviceKind::Mouse};
 		constexpr int	   kDragSteps = 4; // a drag's moves between its press and its release
 
-		constexpr std::array<std::string_view, static_cast<std::size_t>(foundation::GamepadButton::Count)> kButtonNames{
+		constexpr std::array<std::string_view, static_cast<std::size_t>(sitka::GamepadButton::Count)> kButtonNames{
 			"a",
 			"b",
 			"x",
@@ -45,7 +45,7 @@ namespace app::detail {
 			"dpaddown",
 			"dpadleft",
 		};
-		constexpr std::array<std::string_view, static_cast<std::size_t>(foundation::GamepadAxis::Count)> kAxisNames{
+		constexpr std::array<std::string_view, static_cast<std::size_t>(sitka::GamepadAxis::Count)> kAxisNames{
 			"leftx",
 			"lefty",
 			"rightx",
@@ -254,12 +254,12 @@ namespace app::detail {
 					out.push_back(wheel);
 					return true;
 				}
-				foundation::MouseButton button = foundation::MouseButton::Left;
+				sitka::MouseButton button = sitka::MouseButton::Left;
 				if (fields.size() == 4) {
 					if (fields[3] == "right") {
-						button = foundation::MouseButton::Right;
+						button = sitka::MouseButton::Right;
 					} else if (fields[3] == "middle") {
-						button = foundation::MouseButton::Middle;
+						button = sitka::MouseButton::Middle;
 					} else if (fields[3] != "left") {
 						return fail("unknown button (expected left|right|middle)");
 					}
@@ -302,7 +302,7 @@ namespace app::detail {
 				const auto		push = [&](Type eventType, glm::vec2 position) {
 					 InputEvent event{.device = kMouse, .position = position};
 					 event.type = eventType;
-					 event.mouseButton = foundation::MouseButton::Left;
+					 event.mouseButton = sitka::MouseButton::Left;
 					 out.push_back(event);
 				};
 				enterWindow(out);
@@ -352,7 +352,7 @@ namespace app::detail {
 						vpad = -1;
 					}
 				}
-				if (vpad < 0 || vpad >= foundation::kMaxVirtualGamepads) {
+				if (vpad < 0 || vpad >= sitka::kMaxVirtualGamepads) {
 					fail("unknown device '" + std::string(name) + "' (expected vpad0 to vpad3)");
 					return std::nullopt;
 				}
@@ -360,7 +360,7 @@ namespace app::detail {
 			}
 
 			static DeviceId padDevice(int vpad) {
-				return {.kind = DeviceKind::Gamepad, .index = static_cast<std::uint8_t>(foundation::kMaxRealGamepads + vpad)};
+				return {.kind = DeviceKind::Gamepad, .index = static_cast<std::uint8_t>(sitka::kMaxRealGamepads + vpad)};
 			}
 
 			bool connectedPad(std::string_view name, int& vpad) {
@@ -390,7 +390,7 @@ namespace app::detail {
 				out.push_back(
 					{.type = fields[3] == "down" ? Type::ButtonDown : Type::ButtonUp,
 					 .device = padDevice(vpad),
-					 .button = static_cast<foundation::GamepadButton>(*button)}
+					 .button = static_cast<sitka::GamepadButton>(*button)}
 				);
 				return true;
 			}
@@ -409,7 +409,7 @@ namespace app::detail {
 					return fail("an axis value is a number from -1 to 1");
 				}
 				out.push_back(
-					{.type = Type::Axis, .device = padDevice(vpad), .axis = static_cast<foundation::GamepadAxis>(*axis), .value = *value}
+					{.type = Type::Axis, .device = padDevice(vpad), .axis = static_cast<sitka::GamepadAxis>(*axis), .value = *value}
 				);
 				return true;
 			}

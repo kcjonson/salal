@@ -1,7 +1,7 @@
 #include "Picker.h"
 
-#include <ui/shapes/Text.h>
-#include <ui/theme/Tokens.h>
+#include <sitka/shapes/Text.h>
+#include <sitka/theme/Tokens.h>
 
 #include <nlohmann/json.hpp>
 
@@ -17,11 +17,11 @@ namespace sandbox {
 		constexpr float kPanelWidth = 200.0F;
 		constexpr float kInset = 4.0F;
 
-		Foundation::Vec2 logicalSize(const Renderer::Viewport& viewport) {
+		cedar::Vec2 logicalSize(const cedar::Viewport& viewport) {
 			return {static_cast<float>(viewport.logicalWidth), static_cast<float>(viewport.logicalHeight)};
 		}
 
-		nlohmann::ordered_json bounds(const Foundation::Rect& rect) {
+		nlohmann::ordered_json bounds(const cedar::Rect& rect) {
 			return {{"x", rect.x}, {"y", rect.y}, {"width", rect.width}, {"height", rect.height}};
 		}
 	} // namespace
@@ -32,45 +32,45 @@ namespace sandbox {
 		  context(logicalSize(owningApp.viewport())),
 		  state(owningApp.devServer().stateProvider("picker", [this] { return stateJson(); })) {
 		context.setScale(owningApp.uiLayoutScale());
-		ui::Ref<ui::Component> root = context.root();
+		sitka::Ref<sitka::Component> root = context.root();
 		root.get()->setLayout({
-			.display = ui::Display::Flex,
-			.flexDirection = ui::FlexDirection::Column,
+			.display = sitka::Display::Flex,
+			.flexDirection = sitka::FlexDirection::Column,
 			.gap = kGap,
 			.padding = kMargin,
-			.alignItems = ui::AlignItems::End,
-			.justifyContent = ui::JustifyContent::End,
+			.alignItems = sitka::AlignItems::End,
+			.justifyContent = sitka::JustifyContent::End,
 		});
-		panel = root.addChild<ui::Rectangle>({
+		panel = root.addChild<sitka::Rectangle>({
 			.id = "picker_panel",
 			.visible = false,
-			.size = {kPanelWidth, ui::kAuto},
-			.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .padding = kInset},
-			.style = ui::styles::overlay,
-			.focusGroup = ui::FocusGroup{.orientation = ui::FocusGroup::Orientation::Vertical, .wrap = true},
+			.size = {kPanelWidth, sitka::kAuto},
+			.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .padding = kInset},
+			.style = sitka::styles::overlay,
+			.focusGroup = sitka::FocusGroup{.orientation = sitka::FocusGroup::Orientation::Vertical, .wrap = true},
 		});
-		panel.addChild<ui::Text>({.margin = {6.0F, 8.0F}, .style = ui::styles::label, .text = "SCENES"});
+		panel.addChild<sitka::Text>({.margin = {6.0F, 8.0F}, .style = sitka::styles::label, .text = "SCENES"});
 		for (std::size_t i = 0; i < scenes.size(); ++i) {
-			rows.push_back(panel.addChild<ui::ListRow>({
+			rows.push_back(panel.addChild<sitka::ListRow>({
 				.id = "picker_" + scenes[i],
 				.label = scenes[i],
 				.onPress = [this, i] { choose(i); },
 			}));
 		}
-		tab = root.addChild<ui::Button>({
+		tab = root.addChild<sitka::Button>({
 			.id = "picker_tab",
-			.size = {kTabWidth, ui::kAuto},
+			.size = {kTabWidth, sitka::kAuto},
 			.label = "F1 scenes",
-			.controlSize = ui::ControlSize::Sm,
+			.controlSize = sitka::ControlSize::Sm,
 			.onPress = [this] { setOpen(!open); },
 		});
 		setOpen(args.open);
 	}
 
-	bool Picker::handleEvent(const foundation::InputEvent& event) {
-		using Type = foundation::InputEvent::Type;
+	bool Picker::handleEvent(const sitka::InputEvent& event) {
+		using Type = sitka::InputEvent::Type;
 		const bool keyboard = event.type == Type::KeyDown || event.type == Type::KeyUp || event.type == Type::Char;
-		if (keyboard && event.key == foundation::Key::F1) {
+		if (keyboard && event.key == sitka::Key::F1) {
 			if (event.type == Type::KeyDown && !event.repeat) {
 				setOpen(!open);
 			}
@@ -80,7 +80,7 @@ namespace sandbox {
 			if (!open) {
 				return false;
 			}
-			if (event.type == Type::KeyDown && event.key == foundation::Key::Escape) {
+			if (event.type == Type::KeyDown && event.key == sitka::Key::Escape) {
 				setOpen(false);
 			} else {
 				context.dispatch(event);
@@ -94,7 +94,7 @@ namespace sandbox {
 	void Picker::update(const app::FrameContext& frame) {
 		const std::size_t running = current();
 		for (std::size_t i = 0; i < rows.size(); ++i) {
-			if (ui::ListRow* row = rows[i].get()) {
+			if (sitka::ListRow* row = rows[i].get()) {
 				row->setSelected(i == running);
 			}
 		}
@@ -106,7 +106,7 @@ namespace sandbox {
 		context.render();
 	}
 
-	void Picker::onResize(const Renderer::Viewport& viewport) {
+	void Picker::onResize(const cedar::Viewport& viewport) {
 		context.setViewport(logicalSize(viewport), owner.uiLayoutScale());
 	}
 
@@ -137,11 +137,11 @@ namespace sandbox {
 	}
 
 	std::string Picker::stateJson() const {
-		nlohmann::ordered_json list = nlohmann::ordered_json::array();
-		std::string			   selected;
-		const ui::Component*   focused = const_cast<ui::Context&>(context).focused().get();
+		nlohmann::ordered_json	list = nlohmann::ordered_json::array();
+		std::string				selected;
+		const sitka::Component* focused = const_cast<sitka::Context&>(context).focused().get();
 		for (std::size_t i = 0; i < scenes.size(); ++i) {
-			const ui::ListRow* row = rows[i].get();
+			const sitka::ListRow* row = rows[i].get();
 			list.push_back(
 				{{"name", scenes[i]}, {"bounds", row != nullptr ? bounds(row->screenBounds()) : nlohmann::ordered_json(nullptr)}}
 			);

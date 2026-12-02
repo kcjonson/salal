@@ -7,8 +7,8 @@
 
 #include "scene/Scene.h"
 
-#include <CoordinateSystem/CoordinateSystem.h>
-#include <input/InputTypes.h>
+#include <cedar/CoordinateSystem/CoordinateSystem.h>
+#include <sitka/input/InputTypes.h>
 
 namespace app {
 
@@ -17,10 +17,10 @@ namespace app {
 		virtual ~DebugLayer() = default;
 
 		// True when the debug layer consumed the event, so nothing under it sees it.
-		virtual bool handleEvent(const foundation::InputEvent& /*event*/) { return false; }
+		virtual bool handleEvent(const sitka::InputEvent& /*event*/) { return false; }
 		virtual void update(const FrameContext& /*frame*/) {}
 		virtual void render() = 0;
-		virtual void onResize(const Renderer::Viewport& /*viewport*/) {}
+		virtual void onResize(const cedar::Viewport& /*viewport*/) {}
 		// At App::shutdown, after the scenes have exited.
 		virtual void onExit() {}
 	};

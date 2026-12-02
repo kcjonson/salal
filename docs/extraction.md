@@ -619,9 +619,9 @@ first so each import is a pure move. State as of 2026-10-26:
 7. The GL-boundary PRs, salal, after step 6 so worldsim pins a tag before the
    API moves underneath it: four PRs, tagged `v0.2.0` through `v0.5.0` with a
    worldsim pin after each, sequenced in
-   [renderer-boundary.md](renderer-boundary.md). PRs 1 to 4 are in, and the
+   [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md). PRs 1 to 4 are in, and the
    base shader's build-time hooks after them took worldsim's grass deform out
-   of the renderer ([shader-hooks.md](shader-hooks.md)).
+   of the renderer ([shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)).
 
 Settled while scoping, beyond the import method and fonts under "What the repo
 looks like":
@@ -629,7 +629,7 @@ looks like":
 - The renderer ships four shader files, `base.vert`, `base.frag`,
   `includes/instancing.glsl` and `includes/uniforms.glsl` (since PR 4), which
   `salal_base_shader()` assembles with a consumer's hooks and compiles into it
-  at build time; nothing is staged ([shader-hooks.md](shader-hooks.md)). The
+  at build time; nothing is staged ([shader-hooks.md](https://github.com/kcjonson/cedar/blob/main/docs/shader-hooks.md)). The
   tile pass is the game's, which is why it moves first.
 - `DEVELOPMENT_BUILD` stays a PUBLIC per-config definition on
   `salal_foundation`, because `Log.h` compiles the debug levels out without it.
@@ -642,7 +642,7 @@ own PRs. Worldsim's renderer has 182 direct GL calls in twelve files (measured
 on worldsim @ `2cc7e40a`), and `BatchRenderer.h` and `FontRenderer.h` put
 `<GL/glew.h>` in front of every includer; the measurements are under decision G
 in [open-decisions.md](open-decisions.md) and the PR sequence is in
-[renderer-boundary.md](renderer-boundary.md). The target is a backend boundary
+[renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md). The target is a backend boundary
 with OpenGL 3.3 core as the first backend and Vulkan possible later. The order
 is GL off the public surface (about 25 files), then every texture through
 `backend/gl/GLTexture`, then the offscreen render-target API designed as a backend
@@ -733,9 +733,9 @@ blocked every game's feature work, and audio has not come up since.
 ### Phase 3, extract `ui` (done 2026-10-30)
 
 The largest phase and the least certain, and from 2026-10-30 it blocked feature
-work on every game until it landed. Designed in [ui-design.md](ui-design.md),
+work on every game until it landed. Designed in [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md),
 which takes dual-deck-builder's spec (decision C) rule by rule, and sequenced
-in [ui-plan.md](ui-plan.md) as parallel tracks: four renderer PRs (the integer
+in [ui-plan.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-plan.md) as parallel tracks: four renderer PRs (the integer
 sort key, GPU resource owners, the per-draw instance and eight texture slots),
 then `ui` built in salal (the core in a scene's slot map with one paint order,
 layout, input, focus, theme and tokens, icons, animation, the overlay stack,

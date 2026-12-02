@@ -4,7 +4,7 @@
 // fixtures, ported from worldsim's ui-sandbox: renderer-level drawing and input, ui's ui_ scenes, and
 // the perf suite's perf_ scenes (docs/testing/README.md, Performance); no game content.
 
-#include <primitives/FontFamily.h>
+#include <cedar/primitives/FontFamily.h>
 #include <scene/Scene.h>
 
 #include <memory>
@@ -56,7 +56,7 @@ namespace sandbox {
 
 	// The families main.cpp loads. The second is the same atlas loaded again, so perf_text has two font
 	// atlases to alternate between, as a game with a body and a mono font does.
-	inline constexpr Renderer::FontFamily kMonoFont{0};
-	inline constexpr Renderer::FontFamily kSecondFont{1};
+	inline constexpr cedar::FontFamily kMonoFont{0};
+	inline constexpr cedar::FontFamily kSecondFont{1};
 
 } // namespace sandbox
