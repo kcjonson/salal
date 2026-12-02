@@ -104,3 +104,11 @@ Consumed via CMake FetchContent, pinned to a tag per game.
 ## Targets
 
 Windows, macOS and Linux natively.
+
+## License
+
+Copyright (c) 2025-2026 Kevin Jonson. All rights reserved.
+
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, modify, and distribute this software for non-commercial purposes only. Attribution is required.
+
+For commercial licensing inquiries, please contact the maintainer.
