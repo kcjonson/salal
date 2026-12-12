@@ -8,15 +8,15 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <primitives/Primitives.h>
-#include <ui/components/Button.h>
-#include <ui/components/ContextMenu.h>
-#include <ui/components/Dialog.h>
-#include <ui/components/DropdownButton.h>
-#include <ui/components/Select.h>
-#include <ui/components/Toast.h>
-#include <ui/components/Tooltip.h>
-#include <ui/theme/Tokens.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/components/Button.h>
+#include <sitka/components/ContextMenu.h>
+#include <sitka/components/Dialog.h>
+#include <sitka/components/DropdownButton.h>
+#include <sitka/components/Select.h>
+#include <sitka/components/Toast.h>
+#include <sitka/components/Tooltip.h>
+#include <sitka/theme/Tokens.h>
 
 #include <nlohmann/json.hpp>
 
@@ -26,7 +26,7 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_overlay_components";
 
-	using namespace ui;
+	using namespace sitka;
 
 	Layout flex(FlexDirection direction, float gap) {
 		return {.display = Display::Flex, .flexDirection = direction, .gap = gap, .alignItems = AlignItems::Start};
@@ -50,7 +50,7 @@ namespace {
 			contextArea(root());
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
 
 		std::string exportState() const override { return nlohmann::json{{"last", last}}.dump(); }
 
@@ -185,7 +185,7 @@ namespace {
 			});
 			area.addChild<Text>({.style = styles::text::secondary, .text = "Right-click here"});
 			area.get()->setOnPointer(PointerEvent::Type::Down, [this, area](PointerEvent& event) {
-				if (event.button != foundation::MouseButton::Right) {
+				if (event.button != sitka::MouseButton::Right) {
 					return;
 				}
 				ContextMenu::open(

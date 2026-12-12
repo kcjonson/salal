@@ -1,6 +1,6 @@
 #pragma once
 
-#include <input/InputTypes.h>
+#include <sitka/input/InputTypes.h>
 
 #include <cstdint>
 #include <string>
@@ -11,18 +11,18 @@ namespace app {
 	// server, for a virtual pad) when it connects, since its InputEvent carries neither; the keyboard
 	// and the mouse have no GUID. The GUID names a model, not a unit: two identical pads share one.
 	struct DeviceInfo {
-		foundation::DeviceId id;
-		std::string			 name;
-		std::string			 modelGuid;
+		sitka::DeviceId id;
+		std::string		name;
+		std::string		modelGuid;
 	};
 
 	// The one keyboard and the one mouse.
-	inline constexpr foundation::DeviceId kKeyboard{.kind = foundation::DeviceKind::Keyboard};
-	inline constexpr foundation::DeviceId kMouse{.kind = foundation::DeviceKind::Mouse};
+	inline constexpr sitka::DeviceId kKeyboard{.kind = sitka::DeviceKind::Keyboard};
+	inline constexpr sitka::DeviceId kMouse{.kind = sitka::DeviceKind::Mouse};
 
 	// The gamepad in pads[index].
-	constexpr foundation::DeviceId padId(std::uint8_t index) {
-		return {.kind = foundation::DeviceKind::Gamepad, .index = index};
+	constexpr sitka::DeviceId padId(std::uint8_t index) {
+		return {.kind = sitka::DeviceKind::Gamepad, .index = index};
 	}
 
 } // namespace app

@@ -6,11 +6,11 @@
 
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/MaskImage.h>
-#include <primitives/Primitives.h>
-#include <vector/Tessellator.h>
-#include <vector/Types.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/MaskImage.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/vector/Tessellator.h>
+#include <cedar/vector/Types.h>
 
 #include <algorithm>
 #include <array>
@@ -22,7 +22,7 @@
 
 namespace {
 
-	namespace Primitives = Renderer::Primitives;
+	namespace Primitives = cedar::Primitives;
 
 	constexpr const char* kSceneName = "perf_mask";
 	constexpr float		  kPi = std::numbers::pi_v<float>;
@@ -33,32 +33,32 @@ namespace {
 	constexpr float		  kSeenDimAlpha = 0.6F;
 	constexpr int32_t	  kCoverKey = 1000;
 
-	const Foundation::Color kUnseenColor(0.13F, 0.15F, 0.19F, 1.0F);
+	const cedar::Color kUnseenColor(0.13F, 0.15F, 0.19F, 1.0F);
 
 	// The seen area round the world origin: a ragged outline about two metres across, every point a
 	// slightly different reach, tessellated once.
-	renderer::TessellatedMesh seenArea() {
-		std::vector<Foundation::Vec2> outline;
+	cedar::TessellatedMesh seenArea() {
+		std::vector<cedar::Vec2> outline;
 		for (int index = 0; index < kSeenPoints; ++index) {
 			const float angle = 2.0F * kPi * static_cast<float>(index) / kSeenPoints;
 			const float reach =
 				1.0F + (0.2F * std::sin(7.0F * angle)) + (0.08F * std::cos((23.0F * angle) + 1.0F)) + (0.015F * std::sin(181.0F * angle));
 			outline.emplace_back(reach * 1.5F * std::cos(angle), reach * std::sin(angle));
 		}
-		renderer::TessellatedMesh mesh;
-		renderer::Tessellator	  tessellator;
-		tessellator.Tessellate(renderer::VectorPath(outline), mesh);
-		mesh.colors.assign(mesh.vertices.size(), Foundation::Color::white());
+		cedar::TessellatedMesh mesh;
+		cedar::Tessellator	   tessellator;
+		tessellator.Tessellate(cedar::VectorPath(outline), mesh);
+		mesh.colors.assign(mesh.vertices.size(), cedar::Color::white());
 		return mesh;
 	}
 
 	// A closed outline of `points` round `centre`, `radius` across, wobbled by `wobble`.
-	std::vector<Foundation::Vec2> blob(Foundation::Vec2 centre, float radius, int points, float wobble) {
-		std::vector<Foundation::Vec2> outline;
+	std::vector<cedar::Vec2> blob(cedar::Vec2 centre, float radius, int points, float wobble) {
+		std::vector<cedar::Vec2> outline;
 		for (int index = 0; index < points; ++index) {
 			const float angle = 2.0F * kPi * static_cast<float>(index) / static_cast<float>(points);
 			const float reach = radius * (1.0F + (wobble * std::sin((5.0F * angle) + radius)));
-			outline.push_back(centre + (reach * Foundation::Vec2(std::cos(angle), std::sin(angle))));
+			outline.push_back(centre + (reach * cedar::Vec2(std::cos(angle), std::sin(angle))));
 		}
 		return outline;
 	}
@@ -87,34 +87,34 @@ namespace {
 				.position = {0.2F * std::sin(time * 0.3F), 0.15F * std::cos(time * 0.4F)},
 				.pixelsPerMeter = std::min(width, height) * 0.3F,
 			};
-			const auto toScreen = [&](Foundation::Vec2 world) {
-				return ((world - camera.position) * camera.zoom * camera.pixelsPerMeter) + Foundation::Vec2(width * 0.5F, height * 0.5F);
+			const auto toScreen = [&](cedar::Vec2 world) {
+				return ((world - camera.position) * camera.zoom * camera.pixelsPerMeter) + cedar::Vec2(width * 0.5F, height * 0.5F);
 			};
 
-			std::array<std::vector<Foundation::Vec2>, 4> sights;
+			std::array<std::vector<cedar::Vec2>, 4> sights;
 			for (size_t sight = 0; sight < sights.size(); ++sight) {
-				const auto			   phase = static_cast<float>(sight);
-				const Foundation::Vec2 centre(
+				const auto		  phase = static_cast<float>(sight);
+				const cedar::Vec2 centre(
 					(-0.9F + (0.6F * phase)) + (0.2F * std::sin((time * 0.6F) + phase)), 0.4F * std::cos((time * 0.5F) + (phase * 1.7F))
 				);
 				sights[sight] = blob(toScreen(centre), 0.35F * camera.pixelsPerMeter, kSightPoints, 0.0F);
 			}
-			std::array<std::vector<Foundation::Vec2>, 3> pendings;
+			std::array<std::vector<cedar::Vec2>, 3> pendings;
 			for (size_t pending = 0; pending < pendings.size(); ++pending) {
-				const auto			   phase = static_cast<float>(pending);
-				const Foundation::Vec2 centre((-1.2F + (1.2F * phase)), 0.9F * std::sin((time * 0.4F) + phase));
+				const auto		  phase = static_cast<float>(pending);
+				const cedar::Vec2 centre((-1.2F + (1.2F * phase)), 0.9F * std::sin((time * 0.4F) + phase));
 				pendings[pending] = blob(toScreen(centre), 0.3F * camera.pixelsPerMeter, kPendingPoints, 0.15F);
 			}
 
 			// The window and a moving fraction of a pixel round it, its edges off the pixel grid, as
 			// worldsim's view, from camera floats, is.
-			const float			   margin = 0.5F + (0.4F * std::sin(time * 1.3F));
-			const Foundation::Rect view{-margin, -margin * 0.75F, width + (2.0F * margin), height + (1.5F * margin)};
+			const float		  margin = 0.5F + (0.4F * std::sin(time * 1.3F));
+			const cedar::Rect view{-margin, -margin * 0.75F, width + (2.0F * margin), height + (1.5F * margin)};
 
 			std::vector<Primitives::MaskLayer> dimMask = {
 				{.image = Primitives::MaskImage::rect(view), .composite = Primitives::MaskComposite::Subtract}
 			};
-			for (const std::vector<Foundation::Vec2>& outline : sights) {
+			for (const std::vector<cedar::Vec2>& outline : sights) {
 				dimMask.push_back({.image = Primitives::MaskImage::polygon(outline)});
 			}
 			Primitives::drawRect({.bounds = view, .style = {.fill = {0.0F, 0.0F, 0.0F, kSeenDimAlpha}}, .mask = dimMask, .key = kCoverKey});
@@ -123,7 +123,7 @@ namespace {
 				{.image = Primitives::MaskImage::rect(view), .composite = Primitives::MaskComposite::Subtract},
 				{.image = Primitives::MaskImage::mesh(seen, camera)},
 			};
-			for (const std::vector<Foundation::Vec2>& outline : pendings) {
+			for (const std::vector<cedar::Vec2>& outline : pendings) {
 				unseenMask.push_back({.image = Primitives::MaskImage::polygon(outline)});
 			}
 			Primitives::drawRect({.bounds = view, .style = {.fill = kUnseenColor}, .mask = unseenMask, .key = kCoverKey + 1});
@@ -146,8 +146,8 @@ namespace {
 			}
 		}
 
-		Renderer::InstancedMeshHandle seen;
-		uint64_t					  tick = 0;
+		cedar::InstancedMeshHandle seen;
+		uint64_t				   tick = 0;
 	};
 
 } // namespace

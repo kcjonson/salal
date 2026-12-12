@@ -9,7 +9,7 @@
 #include "tests/ScopedEnv.h"
 #include "tests/TempDir.h"
 
-#include <primitives/Primitives.h>
+#include <cedar/primitives/Primitives.h>
 
 #include <gtest/gtest.h>
 
@@ -24,7 +24,7 @@ namespace app::testing {
 		inline constexpr char kA[] = "A";
 		using SceneA = Recording<kA>;
 
-		std::string sizeOf(const Renderer::Viewport& viewport) {
+		std::string sizeOf(const cedar::Viewport& viewport) {
 			return std::to_string(viewport.logicalWidth) + "x" + std::to_string(viewport.logicalHeight) + " (" +
 				   std::to_string(viewport.framebufferWidth) + "x" + std::to_string(viewport.framebufferHeight) + ")";
 		}
@@ -32,7 +32,7 @@ namespace app::testing {
 		std::string primitivesSize() {
 			int width = 0;
 			int height = 0;
-			Renderer::Primitives::getViewport(width, height);
+			cedar::Primitives::getViewport(width, height);
 			return std::to_string(width) + "x" + std::to_string(height);
 		}
 

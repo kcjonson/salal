@@ -64,13 +64,13 @@ namespace app::testing {
 
 	// What a test has a scene do, by the scene's name; each runs after the call is recorded.
 	struct Hooks {
-		std::function<void(App&)>								 onEnter;
-		std::function<void(App&)>								 onExit;
-		std::function<void(App&)>								 onUncovered;
-		std::function<bool(App&, const foundation::InputEvent&)> handleEvent;
-		std::function<void(App&, const TickContext&)>			 fixedUpdate;
-		std::function<void(App&, const FrameContext&)>			 update;
-		std::function<void(App&)>								 render;
+		std::function<void(App&)>							onEnter;
+		std::function<void(App&)>							onExit;
+		std::function<void(App&)>							onUncovered;
+		std::function<bool(App&, const sitka::InputEvent&)> handleEvent;
+		std::function<void(App&, const TickContext&)>		fixedUpdate;
+		std::function<void(App&, const FrameContext&)>		update;
+		std::function<void(App&)>							render;
 	};
 
 	inline std::map<std::string, Hooks, std::less<>>& hooks() {
@@ -117,7 +117,7 @@ namespace app::testing {
 			record(Name, "onUncovered");
 			run(&Hooks::onUncovered);
 		}
-		bool handleEvent(const foundation::InputEvent& event) override {
+		bool handleEvent(const sitka::InputEvent& event) override {
 			record(Name, "handleEvent");
 			events.push_back(event);
 			const Hooks* hook = hooksFor();
@@ -141,16 +141,16 @@ namespace app::testing {
 			record(Name, "render " + alphaText(alpha));
 			run(&Hooks::render);
 		}
-		void onResize(const Renderer::Viewport& viewport) override {
+		void onResize(const cedar::Viewport& viewport) override {
 			record(Name, "onResize " + std::to_string(viewport.logicalWidth) + "x" + std::to_string(viewport.logicalHeight));
 		}
 		bool opaque() const override { return Opaque; }
 
-		App*								   owner = nullptr;
-		A									   args{};
-		std::vector<foundation::InputEvent>	   events;
-		std::vector<foundation::InputSnapshot> ticks;
-		std::vector<double>					   frames;
+		App*							  owner = nullptr;
+		A								  args{};
+		std::vector<sitka::InputEvent>	  events;
+		std::vector<sitka::InputSnapshot> ticks;
+		std::vector<double>				  frames;
 
 	  private:
 		const Hooks* hooksFor() const {
@@ -177,13 +177,13 @@ namespace app::testing {
 		RecordingDebugLayer(RecordingDebugLayer&&) = delete;
 		RecordingDebugLayer& operator=(RecordingDebugLayer&&) = delete;
 
-		bool handleEvent(const foundation::InputEvent& /*event*/) override {
+		bool handleEvent(const sitka::InputEvent& /*event*/) override {
 			record(label, "handleEvent");
 			return consume;
 		}
 		void update(const FrameContext& /*frame*/) override { record(label, "update"); }
 		void render() override { record(label, "render"); }
-		void onResize(const Renderer::Viewport& viewport) override {
+		void onResize(const cedar::Viewport& viewport) override {
 			record(label, "onResize " + std::to_string(viewport.logicalWidth) + "x" + std::to_string(viewport.logicalHeight));
 		}
 		void onExit() override { record(label, "onExit"); }

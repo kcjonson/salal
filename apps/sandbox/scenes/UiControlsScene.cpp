@@ -8,19 +8,19 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <primitives/Primitives.h>
+#include <cedar/primitives/Primitives.h>
 #include <sandbox_icons/Icons.h>
-#include <ui/components/Button.h>
-#include <ui/components/Checkbox.h>
-#include <ui/components/ListRow.h>
-#include <ui/components/RadioGroup.h>
-#include <ui/components/SegmentedControl.h>
-#include <ui/components/Slider.h>
-#include <ui/components/TabBar.h>
-#include <ui/components/TextInput.h>
-#include <ui/components/Toggle.h>
-#include <ui/components/TreeView.h>
-#include <ui/theme/Tokens.h>
+#include <sitka/components/Button.h>
+#include <sitka/components/Checkbox.h>
+#include <sitka/components/ListRow.h>
+#include <sitka/components/RadioGroup.h>
+#include <sitka/components/SegmentedControl.h>
+#include <sitka/components/Slider.h>
+#include <sitka/components/TabBar.h>
+#include <sitka/components/TextInput.h>
+#include <sitka/components/Toggle.h>
+#include <sitka/components/TreeView.h>
+#include <sitka/theme/Tokens.h>
 
 #include <nlohmann/json.hpp>
 
@@ -30,7 +30,7 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_controls";
 
-	using namespace ui;
+	using namespace sitka;
 
 	Layout flex(FlexDirection direction, float gap) {
 		return {.display = Display::Flex, .flexDirection = direction, .gap = gap, .alignItems = AlignItems::Start};
@@ -70,7 +70,7 @@ namespace {
 			lists(right);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
 
 		std::string exportState() const override { return nlohmann::json{{"last", last}}.dump(); }
 

@@ -7,10 +7,10 @@
 #include "input/DeviceInfo.h"
 #include "platform/Clock.h"
 
-#include <CoordinateSystem/CoordinateSystem.h>
-#include <backend/Backend.h>
-#include <input/InputTypes.h>
-#include <ui/Input.h>
+#include <cedar/CoordinateSystem/CoordinateSystem.h>
+#include <cedar/backend/Backend.h>
+#include <sitka/Input.h>
+#include <sitka/input/InputTypes.h>
 
 #include <memory>
 #include <optional>
@@ -51,14 +51,14 @@ namespace app {
 		// An input event, in arrival order, stamped with the platform's clock. Connections come through
 		// deviceConnected and deviceDisconnected instead; a DeviceConnected or DeviceDisconnected event
 		// given here is dropped, logged.
-		virtual void inputEvent(const foundation::InputEvent& event) = 0;
+		virtual void inputEvent(const sitka::InputEvent& event) = 0;
 		// A gamepad arrived, with the name and model GUID its event can't carry. Its DeviceConnected
 		// joins the input events in arrival order, at `time`.
 		virtual void deviceConnected(const DeviceInfo& device, double time) = 0;
 		// A gamepad left. Its DeviceDisconnected joins the input events in arrival order, at `time`.
-		virtual void deviceDisconnected(foundation::DeviceId device, double time) = 0;
+		virtual void deviceDisconnected(sitka::DeviceId device, double time) = 0;
 		// The framebuffer changed size; the viewport holds the window's logical and framebuffer sizes.
-		virtual void framebufferResized(const Renderer::Viewport& viewport) = 0;
+		virtual void framebufferResized(const cedar::Viewport& viewport) = 0;
 
 	  protected:
 		~PlatformEvents() = default;
@@ -71,11 +71,11 @@ namespace app {
 		virtual const Clock& clock() const = 0;
 
 		// The window's size now, logical and framebuffer.
-		virtual Renderer::Viewport viewport() const = 0;
+		virtual cedar::Viewport viewport() const = 0;
 
 		// The renderer backend for this platform's context, which the App hands to Primitives; null,
 		// logged, when it cannot be made.
-		virtual std::unique_ptr<Renderer::backend::Backend> createBackend() = 0;
+		virtual std::unique_ptr<cedar::backend::Backend> createBackend() = 0;
 
 		// Process what the window system queued, reporting it to `events` as it arrives, then sample the
 		// connected gamepads once and report what changed since the last sample.
@@ -113,7 +113,7 @@ namespace app {
 
 		// What the keyboard layout prints on a key, for keys that print something; nullopt for the rest,
 		// and where the window system can't say.
-		virtual std::optional<std::string> keyLabel(foundation::Key key) const = 0;
+		virtual std::optional<std::string> keyLabel(sitka::Key key) const = 0;
 
 		// The system clipboard's text; empty when it holds none.
 		virtual std::string clipboardText() const = 0;
@@ -121,7 +121,7 @@ namespace app {
 
 		// The window's cursor, one of the window system's standard shapes; nothing where there's no
 		// window.
-		virtual void setCursor(ui::Cursor /*cursor*/) {}
+		virtual void setCursor(sitka::Cursor /*cursor*/) {}
 	};
 
 	// A window with a GL 3.3 core context current on the calling thread; null, logged, when the window

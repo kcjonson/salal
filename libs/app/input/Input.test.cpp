@@ -4,8 +4,8 @@
 #include "input/Input.h"
 #include "tests/AppHarness.h"
 
-#include <backend/NullBackend.h>
-#include <input/ActionMap.h>
+#include <cedar/backend/NullBackend.h>
+#include <sitka/input/ActionMap.h>
 
 #include <gtest/gtest.h>
 
@@ -24,14 +24,14 @@ namespace app::testing {
 		inline constexpr char kPlay[] = "Play";
 		using PlayScene = Recording<kPlay>;
 
-		using foundation::Binding;
-		using foundation::DeviceId;
-		using foundation::DeviceKind;
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
-		using foundation::Key;
-		using foundation::MouseButton;
+		using sitka::Binding;
+		using sitka::DeviceId;
+		using sitka::DeviceKind;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
+		using sitka::Key;
+		using sitka::MouseButton;
 
 		DeviceInfo pad(std::uint8_t index, std::string guid, std::string name = "Pad") {
 			return {.id = padId(index), .name = std::move(name), .modelGuid = std::move(guid)};
@@ -70,12 +70,10 @@ namespace app::testing {
 		// virtual pads, which no polled platform reports.
 		class ScriptedPlatform final : public Platform {
 		  public:
-			const Clock&								clock() const override { return time; }
-			Renderer::Viewport							viewport() const override { return {800, 600, 800, 600}; }
-			std::unique_ptr<Renderer::backend::Backend> createBackend() override {
-				return std::make_unique<Renderer::backend::NullBackend>();
-			}
-			void pollEvents(PlatformEvents& events) override {
+			const Clock&							 clock() const override { return time; }
+			cedar::Viewport							 viewport() const override { return {800, 600, 800, 600}; }
+			std::unique_ptr<cedar::backend::Backend> createBackend() override { return std::make_unique<cedar::backend::NullBackend>(); }
+			void									 pollEvents(PlatformEvents& events) override {
 				for (const std::function<void(PlatformEvents&)>& step : std::exchange(script, {})) {
 					step(events);
 				}
@@ -374,11 +372,11 @@ namespace app::testing {
 	// button and a trigger held, then nothing.
 	TEST_F(InputTest, ASlotsPadPulledWhileHeldGivesTheSimItsRelease) {
 		start();
-		foundation::ActionMap map;
+		sitka::ActionMap map;
 		map.bind("fire", {.source = Binding::Source::GamepadButton, .control = static_cast<std::uint16_t>(GamepadButton::A)});
 		map.bind("throttle", {.source = Binding::Source::GamepadAxis, .control = static_cast<std::uint16_t>(GamepadAxis::RightTrigger)});
 		std::vector<std::string> seen;
-		const auto				 describe = [](const foundation::ActionState& state) {
+		const auto				 describe = [](const sitka::ActionState& state) {
 			  return std::string(state.button.down ? "down " : "up ") + std::to_string(state.button.transitions);
 		};
 		hooks()[kPlay].fixedUpdate = [&](App& owner, const TickContext& tick) {
@@ -453,7 +451,7 @@ namespace app::testing {
 	// A slot's pad reads through an ActionMap from a fixed tick, as a sim builds its actions.
 	TEST_F(InputTest, ATickReadsTheSlotsPadThroughAnActionMap) {
 		start();
-		foundation::ActionMap map;
+		sitka::ActionMap map;
 		map.bind("fire", {.source = Binding::Source::GamepadButton, .control = static_cast<std::uint16_t>(GamepadButton::RightBumper)});
 		std::vector<bool> fired;
 		hooks()[kPlay].fixedUpdate = [&](App& owner, const TickContext& tick) {
@@ -590,11 +588,11 @@ namespace app::testing {
 	// the release.
 	TEST_F(InputTest, AnAxisEdgeReachesTheFirstTickAndTheFrameOnce) {
 		start();
-		foundation::ActionMap map;
+		sitka::ActionMap map;
 		map.bind("fire", {.source = Binding::Source::GamepadAxis, .control = static_cast<std::uint16_t>(GamepadAxis::RightTrigger)});
 		constexpr std::array	 kPad{padId(0)};
 		std::vector<std::string> seen;
-		const auto				 describe = [](const foundation::ActionState& state) {
+		const auto				 describe = [](const sitka::ActionState& state) {
 			  return std::string(state.button.pressed() ? "pressed" : "") + (state.button.released() ? "released" : "") +
 					 (state.button.down ? " down" : " up");
 		};

@@ -7,10 +7,10 @@ namespace app {
 
 	namespace {
 
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::Key;
-		using foundation::MouseButton;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::Key;
+		using sitka::MouseButton;
 
 		template <typename Control>
 		constexpr std::size_t kCount = static_cast<std::size_t>(Control::Count);

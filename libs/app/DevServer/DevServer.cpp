@@ -6,9 +6,9 @@
 #include "platform/Platform.h"
 #include "scene/SceneStack.h"
 
-#include <PngEncoder.h>
-#include <primitives/Primitives.h>
-#include <utils/Log.h>
+#include <cedar/PngEncoder.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/utils/Log.h>
 
 #include <nlohmann/json.hpp>
 
@@ -79,17 +79,17 @@ namespace app {
 		DevResponse screenshot() {
 			int width = 0;
 			int height = 0;
-			Renderer::Primitives::readBackbuffer({}, width, height);
+			cedar::Primitives::readBackbuffer({}, width, height);
 			if (width <= 0 || height <= 0) {
 				return errorReply(500, "no backbuffer to read (" + std::to_string(width) + "x" + std::to_string(height) + ")");
 			}
 			std::vector<std::uint8_t> pixels(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4);
-			Renderer::Primitives::readBackbuffer(pixels, width, height);
-			std::vector<unsigned char> image = Renderer::flipRowsRGBA(pixels.data(), width, height);
+			cedar::Primitives::readBackbuffer(pixels, width, height);
+			std::vector<unsigned char> image = cedar::flipRowsRGBA(pixels.data(), width, height);
 			for (std::size_t alpha = 3; alpha < image.size(); alpha += 4) {
 				image[alpha] = 255;
 			}
-			const std::vector<unsigned char> png = Renderer::encodePngToMemory(image.data(), width, height);
+			const std::vector<unsigned char> png = cedar::encodePngToMemory(image.data(), width, height);
 			if (png.empty()) {
 				return errorReply(500, "PNG encoding failed");
 			}
@@ -293,12 +293,12 @@ namespace app {
 		}
 		// A virtual pad connects as a platform's pad does, with a name and a model GUID of its own, so a
 		// slot waiting for a real pad's model never takes it.
-		for (foundation::InputEvent& event : host->takeInput()) {
+		for (sitka::InputEvent& event : host->takeInput()) {
 			event.time = app.clock().now();
-			if (event.type == foundation::InputEvent::Type::DeviceConnected) {
-				const std::string vpad = "vpad" + std::to_string(event.device.index - foundation::kMaxRealGamepads);
+			if (event.type == sitka::InputEvent::Type::DeviceConnected) {
+				const std::string vpad = "vpad" + std::to_string(event.device.index - sitka::kMaxRealGamepads);
 				events.deviceConnected({.id = event.device, .name = vpad, .modelGuid = "salal-dev-server-" + vpad}, event.time);
-			} else if (event.type == foundation::InputEvent::Type::DeviceDisconnected) {
+			} else if (event.type == sitka::InputEvent::Type::DeviceDisconnected) {
 				events.deviceDisconnected(event.device, event.time);
 			} else {
 				events.inputEvent(event);
@@ -310,11 +310,10 @@ namespace app {
 		if (host == nullptr) {
 			return;
 		}
-		const Scene*						 top = app.scenes().top();
-		const std::string					 topName = top != nullptr && top->name() != nullptr ? top->name() : "";
-		Renderer::MetricsCollector*			 collector = app.metrics();
-		const Foundation::PerformanceMetrics latest =
-			collector != nullptr ? collector->getCurrentMetrics() : Foundation::PerformanceMetrics{};
+		const Scene*					top = app.scenes().top();
+		const std::string				topName = top != nullptr && top->name() != nullptr ? top->name() : "";
+		cedar::MetricsCollector*		collector = app.metrics();
+		const cedar::PerformanceMetrics latest = collector != nullptr ? collector->getCurrentMetrics() : cedar::PerformanceMetrics{};
 		host->publish(collector != nullptr ? &latest : nullptr, topName);
 
 		// Each stacked scene's name and exportState(), top first: its JSON as it gave it, or null for
@@ -355,7 +354,7 @@ namespace app {
 				const std::optional<std::string> thrown = attempt(what, "stateProvider", [&] { body = provider(); });
 				host->answer(*job, thrown ? errorReply(500, "state provider '" + what + "' threw: " + *thrown) : DevResponse{.body = body});
 			} else if (what == detail::kUiTree) {
-				const Renderer::Viewport& viewport = app.viewport();
+				const cedar::Viewport& viewport = app.viewport();
 				host->answer(
 					*job,
 					{.body = dump(

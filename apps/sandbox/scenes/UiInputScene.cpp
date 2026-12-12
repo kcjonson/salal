@@ -7,10 +7,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <algorithm>
 #include <string>
@@ -21,17 +21,17 @@ namespace {
 	constexpr float		  kTrack = 300.0F;
 	constexpr float		  kKnob = 24.0F;
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color kButton(0.25F, 0.45F, 0.7F, 1.0F);
-	const Foundation::Color kButtonDown(0.18F, 0.32F, 0.5F, 1.0F);
-	const Foundation::Color kMuted(0.3F, 0.3F, 0.34F, 1.0F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color kButton(0.25F, 0.45F, 0.7F, 1.0F);
+	const cedar::Color kButtonDown(0.18F, 0.32F, 0.5F, 1.0F);
+	const cedar::Color kMuted(0.3F, 0.3F, 0.34F, 1.0F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
 
-	using ui::Component;
-	using ui::PointerEvent;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::Component;
+	using sitka::PointerEvent;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
 	class UiInputScene final : public app::Scene {
 	  public:
@@ -39,13 +39,13 @@ namespace {
 
 		void onEnter(app::App& /*app*/) override {
 			root().get()->setLayout(
-				{.display = ui::Display::Flex,
-				 .flexDirection = ui::FlexDirection::Column,
+				{.display = sitka::Display::Flex,
+				 .flexDirection = sitka::FlexDirection::Column,
 				 .gap = 24.0F,
 				 .padding = 24.0F,
-				 .alignItems = ui::AlignItems::Start}
+				 .alignItems = sitka::AlignItems::Start}
 			);
-			Ref<Component> buttons = root().addChild<Component>({.layout = {.display = ui::Display::Flex, .gap = 16.0F}});
+			Ref<Component> buttons = root().addChild<Component>({.layout = {.display = sitka::Display::Flex, .gap = 16.0F}});
 			for (int i = 0; i < 3; ++i) {
 				button(buttons, i);
 			}
@@ -54,7 +54,7 @@ namespace {
 			status = root().addChild<Text>({.id = "status", .style = {.color = kLabel, .fontSize = 14.0F}, .text = "Nothing yet"});
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		void show(const std::string& what) {
@@ -69,7 +69,7 @@ namespace {
 				   .id = "button_" + std::to_string(index + 1),
 				   .size = {140.0F, 44.0F},
 				   .style = {.backgroundColor = kButton, .borderRadius = 6.0F},
-				   .cursor = ui::Cursor::Pointer,
+				   .cursor = sitka::Cursor::Pointer,
 				   .onClick =
 					   [this, name, count = 0](PointerEvent& event) mutable {
 						   ++count;
@@ -82,7 +82,7 @@ namespace {
 			   });
 			made.addChild<Text>({
 				.size = {140.0F, 44.0F},
-				.style = {.textAlign = Foundation::HorizontalAlign::Center, .verticalAlign = Foundation::VerticalAlign::Middle},
+				.style = {.textAlign = cedar::HorizontalAlign::Center, .verticalAlign = cedar::VerticalAlign::Middle},
 				.text = name,
 			});
 		}
@@ -95,13 +95,13 @@ namespace {
 				.position = {0.0F, (kKnob - 8.0F) * 0.5F},
 				.size = {kTrack, 8.0F},
 				.style = {.backgroundColor = kMuted, .borderRadius = 4.0F},
-				.pointerEvents = ui::PointerEvents::None,
+				.pointerEvents = sitka::PointerEvents::None,
 			});
 			track.addChild<Rectangle>({
 				.id = "knob",
 				.size = {kKnob, kKnob},
-				.style = {.backgroundColor = Foundation::Color::white(), .borderRadius = kKnob * 0.5F},
-				.cursor = ui::Cursor::ResizeHorizontal,
+				.style = {.backgroundColor = cedar::Color::white(), .borderRadius = kKnob * 0.5F},
+				.cursor = sitka::Cursor::ResizeHorizontal,
 				.onPointerDown = [](PointerEvent& event) { event.currentTarget->capturePointer(); },
 				.onPointerMove =
 					[this](PointerEvent& event) {
@@ -117,17 +117,17 @@ namespace {
 		}
 
 		void hitModes() {
-			Ref<Component> row = root().addChild<Component>({.layout = {.display = ui::Display::Flex, .gap = 16.0F}});
+			Ref<Component> row = root().addChild<Component>({.layout = {.display = sitka::Display::Flex, .gap = 16.0F}});
 			Ref<Rectangle> card = row.addChild<Rectangle>({
 				.id = "unit_card",
 				.size = {180.0F, 80.0F},
 				.style = {.backgroundColor = kMuted, .borderRadius = 6.0F},
-				.pointerEvents = ui::PointerEvents::Unit,
+				.pointerEvents = sitka::PointerEvents::Unit,
 				.onClick = [this](PointerEvent& event) { show("Card clicked; target " + event.target->getId()); },
 			});
 			card.addChild<Text>(
 				{.position = {10.0F, 10.0F},
-				 .size = {160.0F, ui::kAuto},
+				 .size = {160.0F, sitka::kAuto},
 				 .style = {.fontSize = 13.0F},
 				 .text = "Unit: the card is the hit",
 				 .wrap = true}
@@ -139,7 +139,7 @@ namespace {
 				.position = {20.0F, 20.0F},
 				.size = {140.0F, 40.0F},
 				.style = {.backgroundColor = kButton, .borderRadius = 4.0F},
-				.cursor = ui::Cursor::Crosshair,
+				.cursor = sitka::Cursor::Crosshair,
 				.onClick = [this](PointerEvent& /*event*/) { show("Through the container to its child"); },
 			});
 
@@ -157,12 +157,12 @@ namespace {
 					.size = {180.0F, 60.0F},
 					.style = {.backgroundColor = kMuted, .opacity = 0.9F},
 					.zIndex = 1,
-					.cursor = ui::Cursor::NotAllowed,
+					.cursor = sitka::Cursor::NotAllowed,
 					.onClick = [this](PointerEvent& /*event*/) { show("Disabled clicked: shouldn't happen"); },
 				})
 				.addChild<Text>(
 					{.position = {10.0F, 12.0F},
-					 .size = {160.0F, ui::kAuto},
+					 .size = {160.0F, sitka::kAuto},
 					 .style = {.fontSize = 13.0F},
 					 .text = "Disabled, and in the way",
 					 .wrap = true}

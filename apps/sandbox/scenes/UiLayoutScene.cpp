@@ -8,10 +8,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <array>
 #include <string>
@@ -21,29 +21,29 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_layout";
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.13F, 1.0F);
-	const Foundation::Color kFrame(0.17F, 0.17F, 0.22F, 1.0F);
-	const Foundation::Color kSlate(0.204F, 0.596F, 0.859F);
-	const Foundation::Color kRust(0.906F, 0.298F, 0.235F);
-	const Foundation::Color kMoss(0.180F, 0.800F, 0.443F);
-	const Foundation::Color kSand(0.945F, 0.769F, 0.059F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.13F, 1.0F);
+	const cedar::Color kFrame(0.17F, 0.17F, 0.22F, 1.0F);
+	const cedar::Color kSlate(0.204F, 0.596F, 0.859F);
+	const cedar::Color kRust(0.906F, 0.298F, 0.235F);
+	const cedar::Color kMoss(0.180F, 0.800F, 0.443F);
+	const cedar::Color kSand(0.945F, 0.769F, 0.059F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
 
-	using ui::AlignItems;
-	using ui::Component;
-	using ui::Display;
-	using ui::FlexDirection;
-	using ui::JustifyContent;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::AlignItems;
+	using sitka::Component;
+	using sitka::Display;
+	using sitka::FlexDirection;
+	using sitka::JustifyContent;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
-	ui::Layout flex(FlexDirection direction, float gap = 0.0F, ui::Edges padding = {}) {
+	sitka::Layout flex(FlexDirection direction, float gap = 0.0F, sitka::Edges padding = {}) {
 		return {.display = Display::Flex, .flexDirection = direction, .gap = gap, .padding = padding};
 	}
 
 	// A captioned frame: the caption, then the frame a demo lays out in.
-	Ref<Rectangle> captioned(Ref<Component> parent, const std::string& caption, ui::Size size, ui::Layout layout) {
+	Ref<Rectangle> captioned(Ref<Component> parent, const std::string& caption, sitka::Size size, sitka::Layout layout) {
 		Ref<Component> cell = parent.addChild<Component>({.layout = flex(FlexDirection::Column, 4.0F)});
 		cell.addChild<Text>({.style = {.color = kLabel, .fontSize = 12.0F}, .text = caption});
 		return cell.addChild<Rectangle>({.id = caption, .size = size, .layout = layout, .style = {.backgroundColor = kFrame}});
@@ -54,10 +54,10 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void onEnter(app::App& /*app*/) override {
-			ui::Layout stage = flex(FlexDirection::Column, 24.0F, 24.0F);
+			sitka::Layout stage = flex(FlexDirection::Column, 24.0F, 24.0F);
 			stage.alignItems = AlignItems::Start;
 			root().get()->setLayout(stage);
-			root().addChild<Text>({.id = "title", .style = {.color = Foundation::Color::white(), .fontSize = 20.0F}, .text = "Layout"});
+			root().addChild<Text>({.id = "title", .style = {.color = cedar::Color::white(), .fontSize = 20.0F}, .text = "Layout"});
 			Ref<Component> firstRow = root().addChild<Component>({.layout = flex(FlexDirection::Row, 16.0F)});
 			distributions(firstRow);
 			boxSizings(firstRow);
@@ -73,7 +73,7 @@ namespace {
 			corners(lastRow);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		static void distributions(Ref<Component> row) {
@@ -86,11 +86,11 @@ namespace {
 				{JustifyContent::SpaceEvenly, "evenly"},
 			}};
 			for (const auto& [mode, name] : kModes) {
-				ui::Layout layout = flex(FlexDirection::Column, 4.0F);
+				sitka::Layout layout = flex(FlexDirection::Column, 4.0F);
 				layout.justifyContent = mode;
 				layout.alignItems = AlignItems::Center;
 				Ref<Rectangle> frame = captioned(row, name, {90.0F, 150.0F}, layout);
-				for (const Foundation::Color& colour : {kSlate, kRust, kMoss}) {
+				for (const cedar::Color& colour : {kSlate, kRust, kMoss}) {
 					frame.addChild<Rectangle>({.size = {60.0F, 24.0F}, .style = {.backgroundColor = colour}});
 				}
 			}
@@ -100,16 +100,16 @@ namespace {
 		// bigger all round, and its fill is the declared size.
 		static void boxSizings(Ref<Component> row) {
 			struct Mode {
-				ui::BoxSizing sizing;
-				const char*	  caption;
-				const char*	  fill;
+				sitka::BoxSizing sizing;
+				const char*		 caption;
+				const char*		 fill;
 			};
 			constexpr std::array<Mode, 2> kModes{{
-				{ui::BoxSizing::BorderBox, "border-box", "border_fill"},
-				{ui::BoxSizing::ContentBox, "content-box", "content_fill"},
+				{sitka::BoxSizing::BorderBox, "border-box", "border_fill"},
+				{sitka::BoxSizing::ContentBox, "content-box", "content_fill"},
 			}};
 			for (const Mode& mode : kModes) {
-				ui::Layout layout = flex(FlexDirection::Column, 0.0F, 12.0F);
+				sitka::Layout layout = flex(FlexDirection::Column, 0.0F, 12.0F);
 				layout.boxSizing = mode.sizing;
 				Ref<Rectangle> frame = captioned(row, mode.caption, {120.0F, 60.0F}, layout);
 				frame.addChild<Rectangle>({.id = mode.fill, .layout = {.flexGrow = 1.0F}, .style = {.backgroundColor = kSlate}});
@@ -124,15 +124,15 @@ namespace {
 				{AlignItems::Stretch, "align stretch"},
 			}};
 			for (const auto& [mode, name] : kModes) {
-				ui::Layout layout = flex(FlexDirection::Column, 4.0F, 4.0F);
+				sitka::Layout layout = flex(FlexDirection::Column, 4.0F, 4.0F);
 				layout.alignItems = mode;
-				Ref<Rectangle>						   frame = captioned(row, name, {120.0F, 100.0F}, layout);
-				const std::array<float, 3>			   widths{40.0F, 70.0F, 55.0F};
-				const std::array<Foundation::Color, 3> colours{kSlate, kRust, kMoss};
+				Ref<Rectangle>					  frame = captioned(row, name, {120.0F, 100.0F}, layout);
+				const std::array<float, 3>		  widths{40.0F, 70.0F, 55.0F};
+				const std::array<cedar::Color, 3> colours{kSlate, kRust, kMoss};
 				for (std::size_t i = 0; i < 3; ++i) {
 					// Under Stretch an auto width fills the column; elsewhere it's this.
 					frame.addChild<Rectangle>(
-						{.size = {mode == AlignItems::Stretch ? ui::kAuto : ui::Length(widths[i]), 22.0F},
+						{.size = {mode == AlignItems::Stretch ? sitka::kAuto : sitka::Length(widths[i]), 22.0F},
 						 .style = {.backgroundColor = colours[i]}}
 					);
 				}
@@ -143,35 +143,41 @@ namespace {
 		// are, so they follow it through a resize in the same layout pass.
 		static void fractions(Ref<Component> row) {
 			Ref<Rectangle> plate = captioned(row, "inset by fraction", {200.0F, 100.0F}, {.padding = 10.0F});
-			const auto	   spot = [&](const char* id, ui::Size size, ui::Inset inset, const Foundation::Color& colour) {
+			const auto	   spot = [&](const char* id, sitka::Size size, sitka::Inset inset, const cedar::Color& colour) {
 				plate.addChild<Rectangle>(
 					{.id = id,
 						 .size = size,
-						 .layout = {.position = ui::Position::Absolute, .inset = inset},
+						 .layout = {.position = sitka::Position::Absolute, .inset = inset},
 						 .style = {.backgroundColor = colour}}
 				);
 			};
 			spot(
-				"fraction_left", {ui::percent(20.0F), ui::percent(40.0F)}, {.top = ui::percent(15.0F), .left = ui::percent(10.0F)}, kSlate
+				"fraction_left",
+				{sitka::percent(20.0F), sitka::percent(40.0F)},
+				{.top = sitka::percent(15.0F), .left = sitka::percent(10.0F)},
+				kSlate
 			);
 			spot(
-				"fraction_right", {ui::percent(25.0F), ui::percent(25.0F)}, {.top = ui::percent(15.0F), .right = ui::percent(10.0F)}, kRust
+				"fraction_right",
+				{sitka::percent(25.0F), sitka::percent(25.0F)},
+				{.top = sitka::percent(15.0F), .right = sitka::percent(10.0F)},
+				kRust
 			);
 			spot(
 				"fraction_band",
-				{ui::kAuto, ui::percent(20.0F)},
-				{.right = ui::percent(40.0F), .bottom = ui::percent(10.0F), .left = ui::percent(40.0F)},
+				{sitka::kAuto, sitka::percent(20.0F)},
+				{.right = sitka::percent(40.0F), .bottom = sitka::percent(10.0F), .left = sitka::percent(40.0F)},
 				kMoss
 			);
 		}
 
 		// A strip of chips that breaks onto new lines, each line as tall as its tallest chip.
 		static void wrappingStrip(Ref<Component> row) {
-			ui::Layout layout = flex(FlexDirection::Row, 6.0F, 6.0F);
-			layout.flexWrap = ui::FlexWrap::Wrap;
-			Ref<Rectangle>						   strip = captioned(row, "wrapping strip", {240.0F, ui::kAuto}, layout);
-			const std::array<float, 7>			   widths{70.0F, 50.0F, 90.0F, 60.0F, 40.0F, 80.0F, 55.0F};
-			const std::array<Foundation::Color, 4> colours{kSlate, kRust, kMoss, kSand};
+			sitka::Layout layout = flex(FlexDirection::Row, 6.0F, 6.0F);
+			layout.flexWrap = sitka::FlexWrap::Wrap;
+			Ref<Rectangle>					  strip = captioned(row, "wrapping strip", {240.0F, sitka::kAuto}, layout);
+			const std::array<float, 7>		  widths{70.0F, 50.0F, 90.0F, 60.0F, 40.0F, 80.0F, 55.0F};
+			const std::array<cedar::Color, 4> colours{kSlate, kRust, kMoss, kSand};
 			for (std::size_t i = 0; i < widths.size(); ++i) {
 				strip.addChild<Rectangle>({
 					.id = "chip_" + std::to_string(i),
@@ -182,7 +188,7 @@ namespace {
 		}
 
 		static void growRow(Ref<Component> row) {
-			ui::Layout layout = flex(FlexDirection::Row, 6.0F, 8.0F);
+			sitka::Layout layout = flex(FlexDirection::Row, 6.0F, 8.0F);
 			layout.alignItems = AlignItems::Center;
 			Ref<Rectangle> frame = captioned(row, "fixed, grow 1, grow 2", {360.0F, 52.0F}, layout);
 			frame.addChild<Rectangle>({.id = "fixed_rect", .size = {90.0F, 30.0F}, .style = {.backgroundColor = kSlate}});
@@ -196,27 +202,27 @@ namespace {
 
 		static void growColumn(Ref<Component> row) {
 			Ref<Rectangle> frame = captioned(row, "growing body", {120.0F, 150.0F}, flex(FlexDirection::Column, 4.0F));
-			frame.addChild<Rectangle>({.id = "column_header", .size = {ui::kAuto, 24.0F}, .style = {.backgroundColor = kRust}});
+			frame.addChild<Rectangle>({.id = "column_header", .size = {sitka::kAuto, 24.0F}, .style = {.backgroundColor = kRust}});
 			frame.addChild<Rectangle>({.id = "column_body", .layout = {.flexGrow = 1.0F}, .style = {.backgroundColor = kSlate}});
 		}
 
 		static void nested(Ref<Component> row) {
 			Ref<Rectangle> frame = captioned(row, "nested", {220.0F, 150.0F}, flex(FlexDirection::Column, 6.0F, 8.0F));
-			frame.addChild<Rectangle>({.id = "nested_header", .size = {ui::kAuto, 22.0F}, .style = {.backgroundColor = kMoss}});
-			ui::Layout inner = flex(FlexDirection::Row, 6.0F);
+			frame.addChild<Rectangle>({.id = "nested_header", .size = {sitka::kAuto, 22.0F}, .style = {.backgroundColor = kMoss}});
+			sitka::Layout inner = flex(FlexDirection::Row, 6.0F);
 			inner.justifyContent = JustifyContent::SpaceBetween;
 			inner.flexGrow = 1.0F;
 			Ref<Component> innerRow = frame.addChild<Component>({.id = "nested_row", .layout = inner});
-			for (const Foundation::Color& colour : {kSlate, kRust, kSand}) {
-				innerRow.addChild<Rectangle>({.size = {50.0F, ui::kAuto}, .style = {.backgroundColor = colour}});
+			for (const cedar::Color& colour : {kSlate, kRust, kSand}) {
+				innerRow.addChild<Rectangle>({.size = {50.0F, sitka::kAuto}, .style = {.backgroundColor = colour}});
 			}
 		}
 
 		static void wrapping(Ref<Component> row) {
-			Ref<Rectangle> frame = captioned(row, "wrapping, hugged", {200.0F, ui::kAuto}, flex(FlexDirection::Column, 4.0F, 8.0F));
+			Ref<Rectangle> frame = captioned(row, "wrapping, hugged", {200.0F, sitka::kAuto}, flex(FlexDirection::Column, 4.0F, 8.0F));
 			frame.addChild<Text>({
 				.id = "wrapped",
-				.style = {.color = Foundation::Color::white(), .fontSize = 13.0F},
+				.style = {.color = cedar::Color::white(), .fontSize = 13.0F},
 				.text = "A text in a column wraps at the column's width, and the column grows with it.",
 				.wrap = true,
 			});
@@ -224,11 +230,11 @@ namespace {
 
 		static void corners(Ref<Component> row) {
 			Ref<Rectangle> frame = captioned(row, "inset corners", {160.0F, 120.0F}, {});
-			const auto	   badge = [&](const char* id, ui::Inset inset) {
+			const auto	   badge = [&](const char* id, sitka::Inset inset) {
 				frame.addChild<Rectangle>({
 						.id = id,
 						.size = {20.0F, 20.0F},
-						.layout = {.position = ui::Position::Absolute, .inset = inset},
+						.layout = {.position = sitka::Position::Absolute, .inset = inset},
 						.style = {.backgroundColor = kSand, .borderRadius = 10.0F},
 				});
 			};

@@ -6,10 +6,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <string>
 
@@ -17,30 +17,30 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_scroll";
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color kFrame(0.17F, 0.17F, 0.22F, 1.0F);
-	const Foundation::Color kRow(0.24F, 0.26F, 0.32F, 1.0F);
-	const Foundation::Color kRowHot(0.35F, 0.5F, 0.75F, 1.0F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color kFrame(0.17F, 0.17F, 0.22F, 1.0F);
+	const cedar::Color kRow(0.24F, 0.26F, 0.32F, 1.0F);
+	const cedar::Color kRowHot(0.35F, 0.5F, 0.75F, 1.0F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
 
-	using ui::Component;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::Component;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
-	ui::Layout column(float gap, ui::Edges padding = {}) {
-		return {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = gap, .padding = padding};
+	sitka::Layout column(float gap, sitka::Edges padding = {}) {
+		return {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = gap, .padding = padding};
 	}
 
 	// A row that lights while the pointer is over it.
 	void hotRow(Ref<Component> list, const std::string& label, float height) {
 		Ref<Rectangle> row = list.addChild<Rectangle>({
-			.size = {ui::kAuto, height},
+			.size = {sitka::kAuto, height},
 			.style = {.backgroundColor = kRow, .borderRadius = 4.0F},
 			.onPointerEnter =
-				[](ui::PointerEvent& event) { event.currentTarget->setStyle({.backgroundColor = kRowHot, .borderRadius = 4.0F}); },
+				[](sitka::PointerEvent& event) { event.currentTarget->setStyle({.backgroundColor = kRowHot, .borderRadius = 4.0F}); },
 			.onPointerLeave =
-				[](ui::PointerEvent& event) { event.currentTarget->setStyle({.backgroundColor = kRow, .borderRadius = 4.0F}); },
+				[](sitka::PointerEvent& event) { event.currentTarget->setStyle({.backgroundColor = kRow, .borderRadius = 4.0F}); },
 		});
 		row.addChild<Text>({.position = {10.0F, (height - 16.0F) * 0.5F}, .style = {.fontSize = 13.0F}, .text = label});
 	}
@@ -50,12 +50,12 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void onEnter(app::App& /*app*/) override {
-			ui::Layout stage{
-				.display = ui::Display::Flex,
-				.flexDirection = ui::FlexDirection::Row,
+			sitka::Layout stage{
+				.display = sitka::Display::Flex,
+				.flexDirection = sitka::FlexDirection::Row,
 				.gap = 24.0F,
 				.padding = 24.0F,
-				.alignItems = ui::AlignItems::Start
+				.alignItems = sitka::AlignItems::Start
 			};
 			root().get()->setLayout(stage);
 
@@ -70,10 +70,10 @@ namespace {
 			);
 			Ref<Component> inner = outer.addChild<Rectangle>({
 				.id = "inner",
-				.size = {ui::kAuto, 160.0F},
+				.size = {sitka::kAuto, 160.0F},
 				.layout = column(2.0F, 4.0F),
-				.style = {.backgroundColor = Foundation::Color(0.12F, 0.12F, 0.16F)},
-				.overflow = ui::Overflow::Scroll,
+				.style = {.backgroundColor = cedar::Color(0.12F, 0.12F, 0.16F)},
+				.overflow = sitka::Overflow::Scroll,
 			});
 			for (int i = 0; i < 12; ++i) {
 				hotRow(inner, "Inner " + std::to_string(i + 1), 28.0F);
@@ -92,11 +92,11 @@ namespace {
 			reading.addChild<Text>({.id = "passage", .style = {.fontSize = 13.0F}, .text = passage, .wrap = true});
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		// A caption over a framed scroller, which it returns.
-		Ref<Component> captioned(const char* caption, ui::Size size) {
+		Ref<Component> captioned(const char* caption, sitka::Size size) {
 			Ref<Component> cell = root().addChild<Component>({.layout = column(6.0F)});
 			cell.addChild<Text>({.style = {.color = kLabel, .fontSize = 14.0F}, .text = caption});
 			return cell.addChild<Rectangle>({
@@ -104,7 +104,7 @@ namespace {
 				.size = size,
 				.layout = column(4.0F, {6.0F, 14.0F, 6.0F, 6.0F}),
 				.style = {.backgroundColor = kFrame},
-				.overflow = ui::Overflow::Scroll,
+				.overflow = sitka::Overflow::Scroll,
 			});
 		}
 	};

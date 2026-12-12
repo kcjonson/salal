@@ -6,11 +6,11 @@
 
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/vector/Tessellator.h>
+#include <cedar/vector/Types.h>
 #include <random/Rng.h>
-#include <vector/Tessellator.h>
-#include <vector/Types.h>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -41,38 +41,38 @@ namespace {
 	constexpr float		  kStarClipMargin = 100.0F; // VectorPerf's
 	constexpr float		  kPanelSize = 220.0F;
 
-	const Foundation::Color kBackground(0.05F, 0.05F, 0.1F, 1.0F);
-	const Foundation::Color kPanel(0.1F, 0.1F, 0.14F, 0.92F);
-	const Foundation::Color kInk(0.85F, 0.85F, 0.9F, 1.0F);
+	const cedar::Color kBackground(0.05F, 0.05F, 0.1F, 1.0F);
+	const cedar::Color kPanel(0.1F, 0.1F, 0.14F, 0.92F);
+	const cedar::Color kInk(0.85F, 0.85F, 0.9F, 1.0F);
 
 	struct Star {
-		renderer::TessellatedMesh mesh;
-		Foundation::Color		  color;
+		cedar::TessellatedMesh mesh;
+		cedar::Color		   color;
 	};
 
 	struct Road {
-		std::vector<Foundation::Vec2> points;
-		float						  width = 1.0F;
-		Foundation::Color			  color;
+		std::vector<cedar::Vec2> points;
+		float					 width = 1.0F;
+		cedar::Color			 color;
 	};
 
 	struct Entity {
-		Foundation::Vec2  position;
-		std::size_t		  silhouette = 0;
-		float			  scale = 1.0F;
-		float			  spin = 0.0F; // radians a tick
-		Foundation::Color color;
-		bool			  bordered = false;
+		cedar::Vec2	 position;
+		std::size_t	 silhouette = 0;
+		float		 scale = 1.0F;
+		float		 spin = 0.0F; // radians a tick
+		cedar::Color color;
+		bool		 bordered = false;
 	};
 
 	struct Label {
-		std::string		 text;
-		Foundation::Vec2 position;
+		std::string text;
+		cedar::Vec2 position;
 	};
 
 	// A closed outline of `points` points, alternating `outer` and `inner` from the centre.
-	std::vector<Foundation::Vec2> starOutline(Foundation::Vec2 centre, int points, float outer, float inner) {
-		std::vector<Foundation::Vec2> outline;
+	std::vector<cedar::Vec2> starOutline(cedar::Vec2 centre, int points, float outer, float inner) {
+		std::vector<cedar::Vec2> outline;
 		for (int i = 0; i < points * 2; ++i) {
 			const float angle = (static_cast<float>(i) * kPi / static_cast<float>(points)) - (kPi / 2.0F);
 			const float radius = (i % 2 == 0) ? outer : inner;
@@ -84,17 +84,17 @@ namespace {
 	class PerfWorldScene final : public app::Scene {
 	  public:
 		PerfWorldScene() {
-			foundation::Rng		  rng(kSeed);
-			renderer::Tessellator tessellator;
+			foundation::Rng	   rng(kSeed);
+			cedar::Tessellator tessellator;
 
 			stars.reserve(kStars);
 			for (int i = 0; i < kStars; ++i) {
-				const float			 x = kWorldWidth * rng.nextFloat();
-				const float			 y = kWorldHeight * rng.nextFloat();
-				const float			 outer = 8.0F + (17.0F * rng.nextFloat());
-				const float			 hue = rng.nextFloat();
-				Star				 star{.color = {hue, 1.0F - (hue * 0.5F), 0.3F + (hue * 0.4F), 1.0F}};
-				renderer::VectorPath path;
+				const float		  x = kWorldWidth * rng.nextFloat();
+				const float		  y = kWorldHeight * rng.nextFloat();
+				const float		  outer = 8.0F + (17.0F * rng.nextFloat());
+				const float		  hue = rng.nextFloat();
+				Star			  star{.color = {hue, 1.0F - (hue * 0.5F), 0.3F + (hue * 0.4F), 1.0F}};
+				cedar::VectorPath path;
 				path.vertices = starOutline({x, y}, 5, outer, outer * 0.4F);
 				if (tessellator.Tessellate(path, star.mesh)) {
 					stars.push_back(std::move(star));
@@ -102,14 +102,14 @@ namespace {
 			}
 
 			for (int i = 0; i < kRoads; ++i) {
-				Road			 road;
-				Foundation::Vec2 at{kWorldWidth * rng.nextFloat(), kWorldHeight * rng.nextFloat()};
-				float			 heading = 2.0F * kPi * rng.nextFloat();
+				Road		road;
+				cedar::Vec2 at{kWorldWidth * rng.nextFloat(), kWorldHeight * rng.nextFloat()};
+				float		heading = 2.0F * kPi * rng.nextFloat();
 				for (int p = 0; p < kRoadPoints; ++p) {
 					road.points.push_back(at);
 					heading += (rng.nextFloat() - 0.5F) * 0.6F;
 					const float step = 20.0F + (20.0F * rng.nextFloat());
-					at += Foundation::Vec2(step * std::cos(heading), step * std::sin(heading));
+					at += cedar::Vec2(step * std::cos(heading), step * std::sin(heading));
 				}
 				road.width = 2.0F + (6.0F * rng.nextFloat());
 				const float shade = rng.nextFloat();
@@ -138,14 +138,14 @@ namespace {
 
 			trees.reserve(kTrees);
 			for (int i = 0; i < kTrees; ++i) {
-				const Foundation::Vec2 at{kWorldWidth * rng.nextFloat(), kWorldHeight * rng.nextFloat()};
-				const float			   scale = 0.8F + (0.6F * rng.nextFloat());
-				const float			   green = 0.4F + (0.4F * rng.nextFloat());
-				trees.emplace_back(at, 0.0F, scale, Foundation::Color(0.2F, green, 0.25F, 1.0F));
+				const cedar::Vec2 at{kWorldWidth * rng.nextFloat(), kWorldHeight * rng.nextFloat()};
+				const float		  scale = 0.8F + (0.6F * rng.nextFloat());
+				const float		  green = 0.4F + (0.4F * rng.nextFloat());
+				trees.emplace_back(at, 0.0F, scale, cedar::Color(0.2F, green, 0.25F, 1.0F));
 			}
 
 			for (int i = 0; i < kLabels; ++i) {
-				const Foundation::Vec2 at{kWorldWidth * rng.nextFloat(), kWorldHeight * rng.nextFloat()};
+				const cedar::Vec2 at{kWorldWidth * rng.nextFloat(), kWorldHeight * rng.nextFloat()};
 				labels.push_back({.text = "site " + std::to_string(i), .position = at});
 			}
 
@@ -159,19 +159,19 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void onEnter(app::App& /*app*/) override {
-			renderer::TessellatedMesh tree;
-			renderer::VectorPath	  outline;
+			cedar::TessellatedMesh tree;
+			cedar::VectorPath	   outline;
 			outline.vertices = starOutline({0.0F, 0.0F}, 7, 9.0F, 5.0F);
-			renderer::Tessellator().Tessellate(outline, tree);
-			treeMesh = Renderer::Primitives::uploadInstancedMesh(tree, kTrees);
+			cedar::Tessellator().Tessellate(outline, tree);
+			treeMesh = cedar::Primitives::uploadInstancedMesh(tree, kTrees);
 		}
 
-		void onExit() override { Renderer::Primitives::releaseInstancedMesh(treeMesh); }
+		void onExit() override { cedar::Primitives::releaseInstancedMesh(treeMesh); }
 
 		void fixedUpdate(const app::TickContext& context) override { tick = context.tick; }
 
 		void render(float /*alpha*/) override {
-			namespace P = Renderer::Primitives;
+			namespace P = cedar::Primitives;
 			int windowWidth = 0;
 			int windowHeight = 0;
 			P::getLogicalViewport(windowWidth, windowHeight);
@@ -184,7 +184,7 @@ namespace {
 					{(kWorldWidth * 0.5F) + (300.0F * std::sin(t * 0.005F)), (kWorldHeight * 0.5F) + (200.0F * std::cos(t * 0.004F))},
 				.zoom = 1.0F + (0.15F * std::sin(t * 0.01F)),
 			};
-			Foundation::Mat4 view = glm::translate(Foundation::Mat4(1.0F), {w * 0.5F, h * 0.5F, 0.0F});
+			cedar::Mat4 view = glm::translate(cedar::Mat4(1.0F), {w * 0.5F, h * 0.5F, 0.0F});
 			view = glm::scale(view, {camera.zoom, camera.zoom, 1.0F});
 			view = glm::translate(view, {-camera.position.x, -camera.position.y, 0.0F});
 
@@ -211,7 +211,7 @@ namespace {
 			P::drawInstanced(treeMesh, trees.data(), static_cast<uint32_t>(trees.size()), camera);
 
 			for (const Entity& entity : entities) {
-				Foundation::Mat4 place = glm::translate(Foundation::Mat4(1.0F), {entity.position.x, entity.position.y, 0.0F});
+				cedar::Mat4 place = glm::translate(cedar::Mat4(1.0F), {entity.position.x, entity.position.y, 0.0F});
 				place = glm::rotate(place, entity.spin * t, {0.0F, 0.0F, 1.0F});
 				place = glm::scale(place, {entity.scale, entity.scale, 1.0F});
 				P::PushTransform(place);
@@ -219,7 +219,7 @@ namespace {
 					{.vertices = silhouettes[entity.silhouette],
 					 .style =
 						 {.fill = entity.color,
-						  .border = entity.bordered ? std::optional<Foundation::LineStyle>({.color = kInk, .width = 1.5F}) : std::nullopt},
+						  .border = entity.bordered ? std::optional<cedar::LineStyle>({.color = kInk, .width = 1.5F}) : std::nullopt},
 					 .key = static_cast<int32_t>(entity.position.y)}
 				);
 				P::PopTransform();
@@ -233,20 +233,20 @@ namespace {
 
 			// Screen-space panels, each its own clip.
 			P::sortBarrier();
-			const std::array<Foundation::Vec2, 4> corners{
-				Foundation::Vec2{10.0F, 10.0F},
-				Foundation::Vec2{w - kPanelSize - 10.0F, 10.0F},
-				Foundation::Vec2{10.0F, h - kPanelSize - 10.0F},
-				Foundation::Vec2{w - kPanelSize - 10.0F, h - kPanelSize - 10.0F},
+			const std::array<cedar::Vec2, 4> corners{
+				cedar::Vec2{10.0F, 10.0F},
+				cedar::Vec2{w - kPanelSize - 10.0F, 10.0F},
+				cedar::Vec2{10.0F, h - kPanelSize - 10.0F},
+				cedar::Vec2{w - kPanelSize - 10.0F, h - kPanelSize - 10.0F},
 			};
 			for (std::size_t p = 0; p < corners.size(); ++p) {
-				const Foundation::Vec2 at = corners[p];
+				const cedar::Vec2 at = corners[p];
 				P::pushClip({at.x, at.y, kPanelSize, kPanelSize});
 				P::drawRect(
 					{.bounds = {at.x, at.y, kPanelSize, kPanelSize},
-					 .style = {.fill = kPanel, .border = Foundation::BorderStyle{.color = kInk, .width = 1.0F, .cornerRadius = 6.0F}}}
+					 .style = {.fill = kPanel, .border = cedar::BorderStyle{.color = kInk, .width = 1.0F, .cornerRadius = 6.0F}}}
 				);
-				for (const Foundation::Vec2& dot : panelDots) {
+				for (const cedar::Vec2& dot : panelDots) {
 					P::drawRect(
 						{.bounds =
 							 {at.x + 10.0F + (dot.x * (kPanelSize - 30.0F)), at.y + 40.0F + (dot.y * (kPanelSize - 60.0F)), 6.0F, 6.0F},
@@ -265,15 +265,15 @@ namespace {
 		}
 
 	  private:
-		std::vector<Star>						   stars;
-		std::vector<Road>						   roads;
-		std::vector<std::vector<Foundation::Vec2>> silhouettes;
-		std::vector<Entity>						   entities;
-		std::vector<Renderer::InstanceData>		   trees;
-		std::vector<Label>						   labels;
-		std::vector<Foundation::Vec2>			   panelDots;
-		Renderer::InstancedMeshHandle			   treeMesh;
-		uint64_t								   tick = 0;
+		std::vector<Star>					  stars;
+		std::vector<Road>					  roads;
+		std::vector<std::vector<cedar::Vec2>> silhouettes;
+		std::vector<Entity>					  entities;
+		std::vector<cedar::InstanceData>	  trees;
+		std::vector<Label>					  labels;
+		std::vector<cedar::Vec2>			  panelDots;
+		cedar::InstancedMeshHandle			  treeMesh;
+		uint64_t							  tick = 0;
 	};
 
 } // namespace

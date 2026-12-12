@@ -7,16 +7,16 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <primitives/Primitives.h>
-#include <ui/components/Badge.h>
-#include <ui/components/Divider.h>
-#include <ui/components/KeyCap.h>
-#include <ui/components/Panel.h>
-#include <ui/components/ProgressBar.h>
-#include <ui/components/Stat.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
-#include <ui/theme/Tokens.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/components/Badge.h>
+#include <sitka/components/Divider.h>
+#include <sitka/components/KeyCap.h>
+#include <sitka/components/Panel.h>
+#include <sitka/components/ProgressBar.h>
+#include <sitka/components/Stat.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
+#include <sitka/theme/Tokens.h>
 
 #include <array>
 #include <string>
@@ -25,7 +25,7 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_display";
 
-	using namespace ui;
+	using namespace sitka;
 
 	Layout flex(FlexDirection direction, float gap) {
 		return {.display = Display::Flex, .flexDirection = direction, .gap = gap, .alignItems = AlignItems::Start};
@@ -49,7 +49,7 @@ namespace {
 			panel(lower);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
 
 	  private:
 		static void badges(Ref<Component> row) {
@@ -83,7 +83,7 @@ namespace {
 		// tab, its top corners the pane's radius and its bottom square, an underline, a dashed box and
 		// a dotted one.
 		static void boxes(Ref<Component> row) {
-			const auto box = [&](const char* id, const char* label, const Foundation::BorderSides& sides, StrokeStyle::Kind stroke) {
+			const auto box = [&](const char* id, const char* label, const cedar::BorderSides& sides, StrokeStyle::Kind stroke) {
 				Ref<Rectangle> shown = row.addChild<Rectangle>(
 					{.id = id,
 					 .size = {120.0F, 36.0F},

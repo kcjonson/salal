@@ -5,11 +5,11 @@
 #include "application/App.h"
 #include "tests/AppHarness.h"
 
-#include <backend/NullBackend.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <utils/Log.h>
-#include <utils/ResourcePath.h>
+#include <cedar/backend/NullBackend.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/utils/Log.h>
+#include <cedar/utils/ResourcePath.h>
+#include <sitka/shapes/Rectangle.h>
 
 #include <gtest/gtest.h>
 
@@ -42,29 +42,29 @@ namespace app::testing {
 		using PauseScene = Recording<kPause, NoArgs, NoResult, false>;
 
 		void rectAt(float x, int32_t key) {
-			Renderer::Primitives::drawRect({.bounds = {x, 0.0F, 10.0F, 10.0F}, .style = {.fill = Foundation::Color::white()}, .key = key});
+			cedar::Primitives::drawRect({.bounds = {x, 0.0F, 10.0F, 10.0F}, .style = {.fill = cedar::Color::white()}, .key = key});
 		}
 
 		// Each rect's x in the last frame's one draw, in the order the batch paints them: the
 		// uploaded quads, each by its top-left corner.
 		std::vector<float> drawnX() {
-			auto* gpu = dynamic_cast<Renderer::backend::NullBackend*>(Renderer::backend::active());
+			auto* gpu = dynamic_cast<cedar::backend::NullBackend*>(cedar::backend::active());
 			EXPECT_NE(gpu, nullptr);
 			EXPECT_EQ(gpu->draws().size(), 1U);
-			const Renderer::backend::GeometryDesc* geometry = gpu->geometry(gpu->draws().at(0).call.geometry);
+			const cedar::backend::GeometryDesc* geometry = gpu->geometry(gpu->draws().at(0).call.geometry);
 			EXPECT_NE(geometry, nullptr);
-			const std::span<const uint8_t>		 bytes = gpu->bufferContents(geometry->vertices);
-			std::vector<Renderer::BatchInstance> quads(bytes.size() / sizeof(Renderer::BatchInstance));
-			std::memcpy(quads.data(), bytes.data(), quads.size() * sizeof(Renderer::BatchInstance));
+			const std::span<const uint8_t>	  bytes = gpu->bufferContents(geometry->vertices);
+			std::vector<cedar::BatchInstance> quads(bytes.size() / sizeof(cedar::BatchInstance));
+			std::memcpy(quads.data(), bytes.data(), quads.size() * sizeof(cedar::BatchInstance));
 			std::vector<float> drawn;
-			for (const Renderer::BatchInstance& quad : quads) {
+			for (const cedar::BatchInstance& quad : quads) {
 				drawn.push_back(quad.corners[0].x);
 			}
 			return drawn;
 		}
 
 		void clearDraws() {
-			auto* gpu = dynamic_cast<Renderer::backend::NullBackend*>(Renderer::backend::active());
+			auto* gpu = dynamic_cast<cedar::backend::NullBackend*>(cedar::backend::active());
 			ASSERT_NE(gpu, nullptr);
 			gpu->clearRecord();
 		}
@@ -75,7 +75,7 @@ namespace app::testing {
 			return count;
 		}
 
-		class CountedRect final : public ui::Rectangle {
+		class CountedRect final : public sitka::Rectangle {
 		  public:
 			CountedRect() { ++liveUiRects(); }
 			~CountedRect() override { --liveUiRects(); }
@@ -97,8 +97,8 @@ namespace app::testing {
 			int	  z;
 		};
 
-		using foundation::InputEvent;
-		using foundation::Key;
+		using sitka::InputEvent;
+		using sitka::Key;
 
 		InputEvent keyDown(Key key) {
 			return {.type = InputEvent::Type::KeyDown, .key = key};
@@ -108,7 +108,7 @@ namespace app::testing {
 			return {.type = InputEvent::Type::KeyUp, .key = key};
 		}
 
-		const foundation::ButtonState& keyIn(const foundation::InputSnapshot& snapshot, Key key) {
+		const sitka::ButtonState& keyIn(const sitka::InputSnapshot& snapshot, Key key) {
 			return snapshot.keys.at(static_cast<std::size_t>(key));
 		}
 
@@ -116,12 +116,10 @@ namespace app::testing {
 		// time to present and can throw from its poll.
 		class ClosablePlatform final : public Platform {
 		  public:
-			const Clock&								clock() const override { return time; }
-			Renderer::Viewport							viewport() const override { return {800, 600, 800, 600}; }
-			std::unique_ptr<Renderer::backend::Backend> createBackend() override {
-				return std::make_unique<Renderer::backend::NullBackend>();
-			}
-			void pollEvents(PlatformEvents& /*events*/) override {
+			const Clock&							 clock() const override { return time; }
+			cedar::Viewport							 viewport() const override { return {800, 600, 800, 600}; }
+			std::unique_ptr<cedar::backend::Backend> createBackend() override { return std::make_unique<cedar::backend::NullBackend>(); }
+			void									 pollEvents(PlatformEvents& /*events*/) override {
 				if (throwOnPoll) {
 					throw std::runtime_error("poll");
 				}
@@ -138,7 +136,7 @@ namespace app::testing {
 			void					   setFullscreen(std::optional<int> /*monitor*/) override {}
 			std::optional<int>		   fullscreenMonitor() const override { return std::nullopt; }
 			void					   setWindowSize(int /*width*/, int /*height*/) override {}
-			std::optional<std::string> keyLabel(foundation::Key /*key*/) const override { return std::nullopt; }
+			std::optional<std::string> keyLabel(sitka::Key /*key*/) const override { return std::nullopt; }
 			std::string				   clipboardText() const override { return {}; }
 			void					   setClipboardText(const std::string& /*text*/) override {}
 
@@ -152,8 +150,8 @@ namespace app::testing {
 		};
 
 #ifdef DEVELOPMENT_BUILD
-		void countDroppedSteps(void* context, const foundation::LogRecord& record) {
-			if (record.level == foundation::LogLevel::Warning && std::strstr(record.message, "were dropped") != nullptr) {
+		void countDroppedSteps(void* context, const cedar::LogRecord& record) {
+			if (record.level == cedar::LogLevel::Warning && std::strstr(record.message, "were dropped") != nullptr) {
 				++*static_cast<int*>(context);
 			}
 		}
@@ -407,13 +405,13 @@ namespace app::testing {
 		});
 		[[maybe_unused]] int dropped = 0;
 #ifdef DEVELOPMENT_BUILD
-		foundation::Logger::setSink(countDroppedSteps, &dropped);
+		cedar::Logger::setSink(countDroppedSteps, &dropped);
 #endif
 		platform->push(keyDown(Key::Escape));
 		take();
 		frame(0.0);
 #ifdef DEVELOPMENT_BUILD
-		foundation::Logger::setSink(nullptr, nullptr);
+		cedar::Logger::setSink(nullptr, nullptr);
 		EXPECT_EQ(dropped, 1);
 #endif
 		EXPECT_EQ(count("A.fixedUpdate"), 0);
@@ -663,7 +661,7 @@ namespace app::testing {
 			explicit ExitingDebugLayer(App& owner)
 				: running(owner) {}
 			void render() override {}
-			void onResize(const Renderer::Viewport& /*viewport*/) override { running.requestExit(); }
+			void onResize(const cedar::Viewport& /*viewport*/) override { running.requestExit(); }
 
 		  private:
 			App& running;
@@ -858,7 +856,7 @@ namespace app::testing {
 		EXPECT_EQ(app->coordinateSystem().getWindowSize(), glm::vec2(1024.0F, 768.0F));
 		int width = 0;
 		int height = 0;
-		Renderer::Primitives::getViewport(width, height);
+		cedar::Primitives::getViewport(width, height);
 		EXPECT_EQ(width, 1024);
 		EXPECT_EQ(height, 768);
 	}
@@ -936,7 +934,7 @@ namespace app::testing {
 		start();
 		const auto mount = [](float x) {
 			return [x](App& running) {
-				running.scenes().top()->root().addChild<ui::Rectangle>({.position = {x, 0.0F}, .size = {10.0F, 10.0F}});
+				running.scenes().top()->root().addChild<sitka::Rectangle>({.position = {x, 0.0F}, .size = {10.0F, 10.0F}});
 			};
 		};
 		hooks()["A"].onEnter = mount(10.0F);
@@ -970,12 +968,12 @@ namespace app::testing {
 		frame(0.0);
 		Scene* scene = app->scenes().top();
 		ASSERT_NE(scene, nullptr);
-		EXPECT_EQ(scene->root().get()->getSize(), Foundation::Vec2(800.0F, 600.0F));
+		EXPECT_EQ(scene->root().get()->getSize(), cedar::Vec2(800.0F, 600.0F));
 		EXPECT_EQ(liveUiRects(), 1);
 
 		platform->resize(1024, 768);
 		frame(0.0);
-		EXPECT_EQ(scene->root().get()->getSize(), Foundation::Vec2(1024.0F, 768.0F));
+		EXPECT_EQ(scene->root().get()->getSize(), cedar::Vec2(1024.0F, 768.0F));
 
 		app->scenes().pop();
 		frame(0.0);
@@ -986,7 +984,7 @@ namespace app::testing {
 	TEST_F(AppTest, TheTopScenesUiTakesWhatItHitsAndTheSceneGetsTheRest) {
 		start();
 		hooks()["A"].onEnter = [](App& running) {
-			running.scenes().top()->root().addChild<ui::Rectangle>({.size = {100.0F, 100.0F}, .cursor = ui::Cursor::Pointer});
+			running.scenes().top()->root().addChild<sitka::Rectangle>({.size = {100.0F, 100.0F}, .cursor = sitka::Cursor::Pointer});
 		};
 		app->scenes().push<SceneA>();
 		frame(0.0);
@@ -994,20 +992,20 @@ namespace app::testing {
 		platform->push({.type = InputEvent::Type::PointerMove, .position = {50.0F, 50.0F}});
 		frame(0.0);
 		EXPECT_EQ(count("A.handleEvent"), 0);
-		EXPECT_EQ(platform->cursor(), ui::Cursor::Pointer);
+		EXPECT_EQ(platform->cursor(), sitka::Cursor::Pointer);
 		platform->push({.type = InputEvent::Type::PointerMove, .position = {300.0F, 300.0F}});
 		frame(0.0);
 		EXPECT_EQ(count("A.handleEvent"), 1);
-		EXPECT_EQ(platform->cursor(), ui::Cursor::Default);
+		EXPECT_EQ(platform->cursor(), sitka::Cursor::Default);
 	}
 
 	TEST_F(AppTest, ACoveredScenesUiGetsACancelForWhatItHeld) {
-		class Held final : public ui::Rectangle {
+		class Held final : public sitka::Rectangle {
 		  protected:
-			void handlePointer(ui::PointerEvent& event) override {
-				if (event.type == ui::PointerEvent::Type::Down) {
+			void handlePointer(sitka::PointerEvent& event) override {
+				if (event.type == sitka::PointerEvent::Type::Down) {
 					capturePointer();
-				} else if (event.type == ui::PointerEvent::Type::Cancel) {
+				} else if (event.type == sitka::PointerEvent::Type::Cancel) {
 					record("held", "cancel");
 				}
 			}
@@ -1018,7 +1016,7 @@ namespace app::testing {
 		};
 		app->scenes().push<SceneA>();
 		frame(0.0);
-		platform->push({.type = InputEvent::Type::PointerDown, .mouseButton = foundation::MouseButton::Left, .position = {50.0F, 50.0F}});
+		platform->push({.type = InputEvent::Type::PointerDown, .mouseButton = sitka::MouseButton::Left, .position = {50.0F, 50.0F}});
 		frame(0.0);
 		take();
 		app->scenes().push<PauseScene>();
@@ -1037,7 +1035,7 @@ namespace app::testing {
 		start();
 		app->scenes().push<EarlyScene>();
 		frame(0.0);
-		EXPECT_EQ(app->scenes().top()->ui().getViewport(), Foundation::Vec2(800.0F, 600.0F));
+		EXPECT_EQ(app->scenes().top()->ui().getViewport(), cedar::Vec2(800.0F, 600.0F));
 	}
 
 	// The keyboard claimed for slot 0 drives player 0's focus, and a pad claimed for slot 1 once it
@@ -1045,19 +1043,19 @@ namespace app::testing {
 	TEST_F(AppTest, EachSlotsDeviceDrivesThatPlayersFocusInTheTopScenesUi) {
 		start();
 		hooks()["A"].onEnter = [](App& running) {
-			ui::Ref<ui::Component> root = running.scenes().top()->root();
-			root.addChild<ui::Rectangle>({.id = "a", .size = {40.0F, 20.0F}, .focusable = true});
-			root.addChild<ui::Rectangle>({.id = "b", .position = {100.0F, 0.0F}, .size = {40.0F, 20.0F}, .focusable = true});
+			sitka::Ref<sitka::Component> root = running.scenes().top()->root();
+			root.addChild<sitka::Rectangle>({.id = "a", .size = {40.0F, 20.0F}, .focusable = true});
+			root.addChild<sitka::Rectangle>({.id = "b", .position = {100.0F, 0.0F}, .size = {40.0F, 20.0F}, .focusable = true});
 		};
 		app->scenes().push<SceneA>();
-		app->input().claim(0, {.kind = foundation::DeviceKind::Keyboard});
+		app->input().claim(0, {.kind = sitka::DeviceKind::Keyboard});
 		platform->connectGamepad({.id = padId(0), .name = "Pad", .modelGuid = "pad"});
 		frame(0.0);
 		app->input().claim(1, padId(0));
 		GamepadSample right;
-		right.buttons.at(static_cast<std::size_t>(foundation::GamepadButton::DpadRight)) = true;
+		right.buttons.at(static_cast<std::size_t>(sitka::GamepadButton::DpadRight)) = true;
 		const auto focusedId = [&](int player) {
-			const ui::Component* focused = app->scenes().top()->ui().focused(player).get();
+			const sitka::Component* focused = app->scenes().top()->ui().focused(player).get();
 			return focused != nullptr ? focused->getId() : std::string("none");
 		};
 		for (int press = 0; press < 2; ++press) {
@@ -1129,7 +1127,7 @@ namespace app::testing {
 		frame(0.0);
 		frame(0.008); // pacing between frames is in no section
 
-		const Foundation::PerformanceMetrics metrics = app->metrics()->getCurrentMetrics();
+		const cedar::PerformanceMetrics metrics = app->metrics()->getCurrentMetrics();
 		EXPECT_FLOAT_EQ(metrics.pollEventsMs, 0.0F);
 		EXPECT_FLOAT_EQ(metrics.inputHandleMs, 1.0F);
 		EXPECT_FLOAT_EQ(metrics.sceneUpdateMs, 4.0F);
@@ -1158,12 +1156,12 @@ namespace app::testing {
 
 	TEST_F(AppTest, NoFontAtlasesIsNoTextAndNotAFailure) {
 		start();
-		EXPECT_EQ(Renderer::Primitives::getFontRenderer(), nullptr);
+		EXPECT_EQ(cedar::Primitives::getFontRenderer(), nullptr);
 	}
 
 	TEST_F(AppTest, FontAtlasesWithoutTheDefaultFamilyFailCreate) {
-		constexpr Renderer::FontFamily				   kBody{0};
-		const std::array<Renderer::FontAtlasSource, 1> atlases{
+		constexpr cedar::FontFamily					kBody{0};
+		const std::array<cedar::FontAtlasSource, 1> atlases{
 			{{.family = kBody, .pngPath = "missing-atlas.png", .jsonPath = "missing-atlas.json"}}
 		};
 		AppConfig withFonts = config();
@@ -1183,12 +1181,12 @@ namespace app::testing {
 		AppConfig withRoots = config();
 		withRoots.resourceRoots = {root};
 		start(std::move(withRoots));
-		EXPECT_EQ(Foundation::findResource("probe.txt"), root / "probe.txt");
+		EXPECT_EQ(cedar::findResource("probe.txt"), root / "probe.txt");
 		app.reset();
-		EXPECT_EQ(Foundation::findResource("probe.txt"), std::nullopt); // ~App clears them
+		EXPECT_EQ(cedar::findResource("probe.txt"), std::nullopt); // ~App clears them
 
-		constexpr Renderer::FontFamily				   kBody{0};
-		const std::array<Renderer::FontAtlasSource, 1> atlases{
+		constexpr cedar::FontFamily					kBody{0};
+		const std::array<cedar::FontAtlasSource, 1> atlases{
 			{{.family = kBody, .pngPath = "missing-atlas.png", .jsonPath = "missing-atlas.json"}}
 		};
 		AppConfig failing = config();
@@ -1196,7 +1194,7 @@ namespace app::testing {
 		failing.fontAtlases = atlases;
 		failing.defaultFont = kBody;
 		EXPECT_EQ(App::create(std::move(failing), std::make_unique<HeadlessPlatform>(800, 600)), nullptr);
-		EXPECT_EQ(Foundation::findResource("probe.txt"), std::nullopt); // and so does a create that fails
+		EXPECT_EQ(cedar::findResource("probe.txt"), std::nullopt); // and so does a create that fails
 
 		std::error_code ignored;
 		std::filesystem::remove_all(root, ignored);

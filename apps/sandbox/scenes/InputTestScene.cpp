@@ -6,9 +6,9 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <input/InputTypes.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/input/InputTypes.h>
 
 #include <glm/glm.hpp>
 #include <nlohmann/json.hpp>
@@ -24,10 +24,10 @@
 
 namespace {
 
-	using foundation::InputEvent;
-	using foundation::InputSnapshot;
-	using foundation::Key;
-	using foundation::MouseButton;
+	using sitka::InputEvent;
+	using sitka::InputSnapshot;
+	using sitka::Key;
+	using sitka::MouseButton;
 
 	constexpr const char* kSceneName = "input_test";
 	constexpr std::size_t kRecentEvents = 12;
@@ -39,12 +39,12 @@ namespace {
 	constexpr float		  kTextSize = 20.0F;
 	constexpr float		  kHintSize = 16.0F;
 
-	const Foundation::Color kBackground(0.15F, 0.15F, 0.15F, 1.0F);
-	const Foundation::Color kText = Foundation::Color::white();
-	const Foundation::Color kHeld = Foundation::Color::green();
-	const Foundation::Color kEdge = Foundation::Color::yellow();
-	const Foundation::Color kHeading = Foundation::Color::cyan();
-	const Foundation::Color kHint(0.7F, 0.7F, 0.7F, 1.0F);
+	const cedar::Color kBackground(0.15F, 0.15F, 0.15F, 1.0F);
+	const cedar::Color kText = cedar::Color::white();
+	const cedar::Color kHeld = cedar::Color::green();
+	const cedar::Color kEdge = cedar::Color::yellow();
+	const cedar::Color kHeading = cedar::Color::cyan();
+	const cedar::Color kHint(0.7F, 0.7F, 0.7F, 1.0F);
 
 	struct KeyRow {
 		Key			key;
@@ -65,11 +65,11 @@ namespace {
 		{.key = Key::Right, .label = "RIGHT"},
 	}};
 
-	const foundation::ButtonState& button(const InputSnapshot& input, MouseButton which) {
+	const sitka::ButtonState& button(const InputSnapshot& input, MouseButton which) {
 		return input.mouse[static_cast<std::size_t>(which)];
 	}
 
-	const foundation::ButtonState& key(const InputSnapshot& input, Key which) {
+	const sitka::ButtonState& key(const InputSnapshot& input, Key which) {
 		return input.keys[static_cast<std::size_t>(which)];
 	}
 
@@ -93,9 +93,9 @@ namespace {
 	}
 
 	struct Line {
-		std::string		  text;
-		float			  size = kTextSize;
-		Foundation::Color color = kText;
+		std::string	 text;
+		float		 size = kTextSize;
+		cedar::Color color = kText;
 	};
 
 	// Lines down the window from a top-left corner, kLineHeight apart.
@@ -106,7 +106,7 @@ namespace {
 			  y(top) {}
 
 		void line(const Line& args) {
-			Renderer::Primitives::drawText({.text = args.text, .position = {x, y}, .scale = args.size / 16.0F, .color = args.color});
+			cedar::Primitives::drawText({.text = args.text, .position = {x, y}, .scale = args.size / 16.0F, .color = args.color});
 			y += kLineHeight;
 		}
 
@@ -153,7 +153,7 @@ namespace {
 
 		void render(float /*alpha*/) override {
 			const InputSnapshot& input = owner->input().frame();
-			Renderer::Primitives::clear(kBackground);
+			cedar::Primitives::clear(kBackground);
 
 			Column left(kLeft, kTop);
 			left.line({.text = "Input Test Scene", .size = kTitleSize});
@@ -188,7 +188,7 @@ namespace {
 
 			left.line({.text = "Keyboard (Try WASD, Arrow Keys, Space, Enter):", .color = kHeading});
 			for (const KeyRow& row : kKeys) {
-				const foundation::ButtonState& state = key(input, row.key);
+				const sitka::ButtonState& state = key(input, row.key);
 				if (state.pressed()) {
 					left.line({.text = std::string(row.label) + ": PRESSED", .color = kHeld});
 				} else if (state.released()) {

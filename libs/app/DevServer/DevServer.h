@@ -21,7 +21,7 @@
 // from inside a handler. A handle that outlives the App does nothing when it dies.
 
 #ifndef SALAL_DEV_SERVER
-#include <utils/Log.h>
+#include <cedar/utils/Log.h>
 #endif
 
 #include <cstddef>

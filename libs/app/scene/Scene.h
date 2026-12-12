@@ -11,9 +11,9 @@
 // interleave, resizes it with the window and the App's ui scale before onResize (a setUiScale that
 // changes the canvas is a resize too), and destroys it, unmounting everything, once onExit has run.
 
-#include <CoordinateSystem/CoordinateSystem.h>
-#include <input/InputTypes.h>
-#include <ui/Context.h>
+#include <cedar/CoordinateSystem/CoordinateSystem.h>
+#include <sitka/Context.h>
+#include <sitka/input/InputTypes.h>
 
 #include <cstdint>
 #include <memory>
@@ -42,9 +42,9 @@ namespace app {
 	// What a fixed tick reads, and all a deterministic sim may: the scene's own tick count since its
 	// onEnter, from 0, the step in seconds, and the tick reader's snapshot. No clock.
 	struct TickContext {
-		std::uint64_t					 tick;
-		double							 step;
-		const foundation::InputSnapshot& input;
+		std::uint64_t				tick;
+		double						step;
+		const sitka::InputSnapshot& input;
 	};
 
 	// What update reads: the frame's real delta in seconds, at most FrameConfig::maxFrameDelta, and the
@@ -52,8 +52,8 @@ namespace app {
 	// reader is, so a scene's first update still sees the press that put it on top, as worldsim's polled
 	// input does; a scene that should ignore that press reacts in fixedUpdate or to events.
 	struct FrameContext {
-		double							 dt;
-		const foundation::InputSnapshot& input;
+		double						dt;
+		const sitka::InputSnapshot& input;
 	};
 
 	class Scene {
@@ -71,14 +71,14 @@ namespace app {
 		virtual void		onExit() {}
 		virtual void		onCovered() {}	 // another scene was pushed over this one
 		virtual void		onUncovered() {} // on top again; a result, if any, has already been delivered
-		virtual bool		handleEvent(const foundation::InputEvent& /*event*/) { return false; }
+		virtual bool		handleEvent(const sitka::InputEvent& /*event*/) { return false; }
 		virtual void		fixedUpdate(const TickContext& /*tick*/) {}
 		virtual void		update(const FrameContext& /*frame*/) {}
 		virtual void		render(float alpha) = 0; // alpha into the current fixed step, 0 to 1
 		// Also inside any setUiScale that changes the canvas, this scene's own onEnter, onExit and control
 		// handlers included, so it has to be safe before onEnter has built and after onExit has begun tearing down.
 		// It never sets the ui scale itself.
-		virtual void onResize(const Renderer::Viewport& /*viewport*/) {}
+		virtual void onResize(const cedar::Viewport& /*viewport*/) {}
 		virtual bool opaque() const { return true; } // false: the scenes below keep rendering (a pause menu over the arena)
 		// True: this scene's ui lays out in AppConfig::uiScale's frame, its roots and overlays against the
 		// frame and ui().background() against the window. Read when the ui is made and when the scene enters.
@@ -87,11 +87,11 @@ namespace app {
 
 		// This scene's ui context, made on first use. From onEnter on; a scene's constructor runs before
 		// it is on the stack, so one made there is sized when the scene enters.
-		ui::Context& ui();
+		sitka::Context& ui();
 		// Whether ui() has been asked for; a scene that never does has no ui to lay out, lint or draw.
 		[[nodiscard]] bool hasUi() const { return uiContext != nullptr; }
 		// ui().root(): the scene's first root.
-		ui::Ref<ui::Component> root();
+		sitka::Ref<sitka::Component> root();
 
 	  private:
 		friend class SceneStack;
@@ -100,9 +100,9 @@ namespace app {
 
 		void finishWith(std::unique_ptr<detail::ResultBox> result);
 
-		SceneStack*					 stack = nullptr;
-		std::uint64_t				 stackId = 0; // which stack entry this is, never reused
-		std::unique_ptr<ui::Context> uiContext;
+		SceneStack*						stack = nullptr;
+		std::uint64_t					stackId = 0; // which stack entry this is, never reused
+		std::unique_ptr<sitka::Context> uiContext;
 	};
 
 	struct NoArgs {};

@@ -14,8 +14,8 @@ namespace app {
 
 	namespace {
 
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
 		using testing::PlatformLog;
 
 		DeviceInfo pad(std::uint8_t index) {
@@ -108,10 +108,10 @@ namespace app {
 		PlatformLog	   log;
 		tracker.sample(1, {.buttons = {true}}, 0.0, log);
 		tracker.disconnect(1, 0.0, log);
-		tracker.connect(pad(foundation::kMaxRealGamepads), 0.0, log); // a virtual pad's slot
-		tracker.connect({.id = {.kind = foundation::DeviceKind::Keyboard}}, 0.0, log);
+		tracker.connect(pad(sitka::kMaxRealGamepads), 0.0, log); // a virtual pad's slot
+		tracker.connect({.id = {.kind = sitka::DeviceKind::Keyboard}}, 0.0, log);
 		EXPECT_TRUE(log.entries.empty());
-		EXPECT_FALSE(tracker.connected(foundation::kMaxRealGamepads));
+		EXPECT_FALSE(tracker.connected(sitka::kMaxRealGamepads));
 
 		tracker.connect(pad(1), 0.0, log);
 		tracker.connect(pad(1), 1.0, log);

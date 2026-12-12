@@ -17,11 +17,11 @@
 
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/MaskImage.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/MaskImage.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/vector/Types.h>
 #include <random/Rng.h>
-#include <vector/Types.h>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -36,8 +36,8 @@
 
 namespace {
 
-	namespace Primitives = Renderer::Primitives;
-	using Foundation::Vec2;
+	namespace Primitives = cedar::Primitives;
+	using cedar::Vec2;
 	using Primitives::MaskComposite;
 	using Primitives::MaskElement;
 	using Primitives::MaskImage;
@@ -55,7 +55,7 @@ namespace {
 	constexpr int32_t	  kCoverKey = 1000;
 	constexpr int		  kCrowd = 50;
 
-	const Foundation::Color kUnseenColor(0.13F, 0.15F, 0.19F, 1.0F);
+	const cedar::Color kUnseenColor(0.13F, 0.15F, 0.19F, 1.0F);
 
 	float cross(Vec2 first, Vec2 second) {
 		return (first.x * second.y) - (first.y * second.x);
@@ -223,8 +223,8 @@ namespace {
 		fanPieces({480.0F, 820.0F}, kPi, 1.5F * kPi, pending);
 	}
 
-	renderer::TessellatedMesh pieceMesh(std::span<const Piece> pieces) {
-		renderer::TessellatedMesh mesh;
+	cedar::TessellatedMesh pieceMesh(std::span<const Piece> pieces) {
+		cedar::TessellatedMesh mesh;
 		for (const Piece& piece : pieces) {
 			for (size_t corner = 0; corner < 3; ++corner) {
 				mesh.indices.push_back(static_cast<uint16_t>(mesh.vertices.size()));
@@ -235,12 +235,12 @@ namespace {
 		return mesh;
 	}
 
-	renderer::TessellatedMesh boxMesh(const Box& box) {
-		renderer::TessellatedMesh mesh;
+	cedar::TessellatedMesh boxMesh(const Box& box) {
+		cedar::TessellatedMesh	  mesh;
 		const std::array<Vec2, 4> corners = box.outline();
 		mesh.vertices.assign(corners.begin(), corners.end());
 		mesh.indices = {0, 1, 2, 0, 2, 3};
-		mesh.colors.assign(4, Foundation::Color::white());
+		mesh.colors.assign(4, cedar::Color::white());
 		return mesh;
 	}
 
@@ -378,8 +378,8 @@ namespace {
 			// The layout's units to the window, top-left anchored; the meshes' world is those units.
 			const float					  scale = std::min(width / kDesignWidth, height / kDesignHeight);
 			const Primitives::WorldCamera camera{.position = {width * 0.5F / scale, height * 0.5F / scale}, .pixelsPerMeter = scale};
-			Primitives::PushTransform(glm::scale(Foundation::Mat4(1.0F), {scale, scale, 1.0F}));
-			const Foundation::Rect	  view{-4.0F, -4.0F, (width / scale) + 8.0F, (height / scale) + 8.0F};
+			Primitives::PushTransform(glm::scale(cedar::Mat4(1.0F), {scale, scale, 1.0F}));
+			const cedar::Rect		  view{-4.0F, -4.0F, (width / scale) + 8.0F, (height / scale) + 8.0F};
 			const std::array<Vec2, 4> viewPoints = {
 				{{view.x, view.y},
 				 {view.x + view.width, view.y},
@@ -494,7 +494,7 @@ namespace {
 				{.points = sharedEdge,
 				 .width = 2.0F,
 				 .color = {1.0F, 1.0F, 1.0F, 0.6F},
-				 .dash = Foundation::DashPattern{.dash = 10.0F, .gap = 10.0F},
+				 .dash = cedar::DashPattern{.dash = 10.0F, .gap = 10.0F},
 				 .key = kCoverKey + 2}
 			);
 		}
@@ -527,23 +527,22 @@ namespace {
 					{.center = {width * (0.1F + (0.1F * static_cast<float>(ring))), height * (ring % 2 == 0 ? 0.3F : 0.7F)},
 					 .radius = 40.0F,
 					 .style = {
-						 .fill = {0.0F, 0.0F, 0.0F, 0.0F},
-						 .border = Foundation::BorderStyle{.color = {1.0F, 1.0F, 1.0F, 0.9F}, .width = 8.0F}
+						 .fill = {0.0F, 0.0F, 0.0F, 0.0F}, .border = cedar::BorderStyle{.color = {1.0F, 1.0F, 1.0F, 0.9F}, .width = 8.0F}
 					 }}
 				);
 			}
 		}
 
-		Renderer::InstancedMeshHandle firstFeather;
-		Renderer::InstancedMeshHandle secondFeather;
-		Renderer::InstancedMeshHandle firstSeen;
-		Renderer::InstancedMeshHandle secondSeen;
-		std::vector<Piece>			  pendingPieces;
-		std::vector<Vec2>			  abuttingGrown;
-		std::vector<Vec2>			  overlappingGrown;
-		std::vector<Colonist>		  still;
-		std::vector<Wanderer>		  crowd;
-		double						  seconds = 0.0;
+		cedar::InstancedMeshHandle firstFeather;
+		cedar::InstancedMeshHandle secondFeather;
+		cedar::InstancedMeshHandle firstSeen;
+		cedar::InstancedMeshHandle secondSeen;
+		std::vector<Piece>		   pendingPieces;
+		std::vector<Vec2>		   abuttingGrown;
+		std::vector<Vec2>		   overlappingGrown;
+		std::vector<Colonist>	   still;
+		std::vector<Wanderer>	   crowd;
+		double					   seconds = 0.0;
 	};
 
 } // namespace

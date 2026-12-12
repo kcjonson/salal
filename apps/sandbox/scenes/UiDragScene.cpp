@@ -9,11 +9,11 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/Context.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/Context.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <any>
 #include <string>
@@ -22,23 +22,23 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_drag";
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
-	const Foundation::Color kHand(0.16F, 0.16F, 0.19F, 1.0F);
-	const Foundation::Color kSlot(0.2F, 0.22F, 0.26F, 1.0F);
-	const Foundation::Color kSlotEdge(0.32F, 0.34F, 0.4F, 1.0F);
-	const Foundation::Color kTakes(0.45F, 0.75F, 0.55F, 1.0F);
-	const Foundation::Color kOver(0.22F, 0.42F, 0.3F, 1.0F);
-	const Foundation::Color kRefused(0.85F, 0.3F, 0.3F, 1.0F);
-	const Foundation::Color kBlue(0.25F, 0.45F, 0.7F, 1.0F);
-	const Foundation::Color kRed(0.7F, 0.28F, 0.3F, 1.0F);
-	const Foundation::Color kFocusRing(1.0F, 1.0F, 1.0F, 0.9F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const cedar::Color kHand(0.16F, 0.16F, 0.19F, 1.0F);
+	const cedar::Color kSlot(0.2F, 0.22F, 0.26F, 1.0F);
+	const cedar::Color kSlotEdge(0.32F, 0.34F, 0.4F, 1.0F);
+	const cedar::Color kTakes(0.45F, 0.75F, 0.55F, 1.0F);
+	const cedar::Color kOver(0.22F, 0.42F, 0.3F, 1.0F);
+	const cedar::Color kRefused(0.85F, 0.3F, 0.3F, 1.0F);
+	const cedar::Color kBlue(0.25F, 0.45F, 0.7F, 1.0F);
+	const cedar::Color kRed(0.7F, 0.28F, 0.3F, 1.0F);
+	const cedar::Color kFocusRing(1.0F, 1.0F, 1.0F, 0.9F);
 
-	using ui::Component;
-	using ui::Drag;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::Component;
+	using sitka::Drag;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
 	// What a card carries: its name and colour.
 	struct CardValue {
@@ -60,15 +60,15 @@ namespace {
 	class Slot final : public Rectangle {
 	  protected:
 		void render() override {
-			const Drag*				drag = getContext()->drag();
-			const bool				refused = drag != nullptr && drag->target == self() && !drag->accepted;
-			const bool				takes = acceptsDrag();
-			const Foundation::Color edge = refused ? kRefused : takes ? kTakes : kSlotEdge;
-			Renderer::Primitives::drawRect({
+			const Drag*		   drag = getContext()->drag();
+			const bool		   refused = drag != nullptr && drag->target == self() && !drag->accepted;
+			const bool		   takes = acceptsDrag();
+			const cedar::Color edge = refused ? kRefused : takes ? kTakes : kSlotEdge;
+			cedar::Primitives::drawRect({
 				.bounds = {0.0F, 0.0F, size.x, size.y},
 				.style =
 					{.fill = isDropActive() ? kOver : kSlot,
-					 .border = Foundation::BorderStyle{.color = edge, .width = takes || refused ? 3.0F : 1.0F, .cornerRadius = 8.0F}},
+					 .border = cedar::BorderStyle{.color = edge, .width = takes || refused ? 3.0F : 1.0F, .cornerRadius = 8.0F}},
 				.key = drawKey(),
 			});
 		}
@@ -79,17 +79,17 @@ namespace {
 	class Card final : public Rectangle {
 	  protected:
 		void render() override {
-			const Drag*		  drag = getContext()->drag();
-			const bool		  leftBehind = isDragging() && drag != nullptr && drag->ghost != self();
-			Foundation::Color fill = getStyle().backgroundColor.value_or(kBlue);
+			const Drag*	 drag = getContext()->drag();
+			const bool	 leftBehind = isDragging() && drag != nullptr && drag->ghost != self();
+			cedar::Color fill = getStyle().backgroundColor.value_or(kBlue);
 			fill.a = leftBehind ? 0.4F : 1.0F;
-			Renderer::Primitives::drawRect({
+			cedar::Primitives::drawRect({
 				.bounds = {0.0F, 0.0F, size.x, size.y},
 				.style =
 					{.fill = fill,
 					 .border =
-						 Foundation::BorderStyle{
-							 .color = isFocusVisible() ? kFocusRing : Foundation::Color(0.0F, 0.0F, 0.0F, 0.0F),
+						 cedar::BorderStyle{
+							 .color = isFocusVisible() ? kFocusRing : cedar::Color(0.0F, 0.0F, 0.0F, 0.0F),
 							 .width = 2.0F,
 							 .cornerRadius = 8.0F,
 						 }},
@@ -104,11 +104,11 @@ namespace {
 
 		void onEnter(app::App& /*app*/) override {
 			root().get()->setLayout(
-				{.display = ui::Display::Flex,
-				 .flexDirection = ui::FlexDirection::Column,
+				{.display = sitka::Display::Flex,
+				 .flexDirection = sitka::FlexDirection::Column,
 				 .gap = 20.0F,
 				 .padding = 24.0F,
-				 .alignItems = ui::AlignItems::Start}
+				 .alignItems = sitka::AlignItems::Start}
 			);
 			root().addChild<Text>({
 				.style = {.color = kLabel, .fontSize = 14.0F},
@@ -119,7 +119,7 @@ namespace {
 			status = root().addChild<Text>({.id = "status", .style = {.color = kLabel, .fontSize = 14.0F}, .text = "Nothing yet"});
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		void show(const std::string& what) {
@@ -129,7 +129,7 @@ namespace {
 		}
 
 		void road() {
-			Ref<Component> row = root().addChild<Component>({.id = "road", .layout = {.display = ui::Display::Flex, .gap = 16.0F}});
+			Ref<Component> row = root().addChild<Component>({.id = "road", .layout = {.display = sitka::Display::Flex, .gap = 16.0F}});
 			slot(row, "any", "Any card", {180.0F, 110.0F}, nullptr);
 			slot(row, "red_only", "Red only", {180.0F, 110.0F}, [](const Drag& drag) { return std::any_cast<CardValue>(drag.value).red; });
 			slot(row, "refuses", "Refuses", {180.0F, 110.0F}, [](const Drag&) { return false; });
@@ -141,9 +141,9 @@ namespace {
 			Ref<Component>					 parent,
 			const char*						 id,
 			const char*						 label,
-			Foundation::Vec2				 size,
+			cedar::Vec2						 size,
 			std::function<bool(const Drag&)> accepts,
-			Foundation::Vec2				 at = {0.0F, 0.0F}
+			cedar::Vec2						 at = {0.0F, 0.0F}
 		) {
 			Ref<Slot>	made = parent.addChild<Slot>({.id = id, .position = at, .size = size});
 			const float labelLeft = std::string(id) == "verge" ? 150.0F : 0.0F;
@@ -153,9 +153,9 @@ namespace {
 				.style =
 					{.color = kLabel,
 					 .fontSize = 13.0F,
-					 .textAlign = Foundation::HorizontalAlign::Center,
-					 .verticalAlign = Foundation::VerticalAlign::Middle},
-				.pointerEvents = ui::PointerEvents::None,
+					 .textAlign = cedar::HorizontalAlign::Center,
+					 .verticalAlign = cedar::VerticalAlign::Middle},
+				.pointerEvents = sitka::PointerEvents::None,
 				.text = label,
 				.wrap = true,
 			});
@@ -171,9 +171,9 @@ namespace {
 			Ref<Component> row = root().addChild<Component>({
 				.id = "hand",
 				.size = {420.0F, 170.0F},
-				.layout = {.display = ui::Display::Flex, .gap = 16.0F, .padding = 10.0F},
+				.layout = {.display = sitka::Display::Flex, .gap = 16.0F, .padding = 10.0F},
 				.style = {.backgroundColor = kHand, .borderRadius = 8.0F},
-				.overflow = ui::Overflow::Clip,
+				.overflow = sitka::Overflow::Clip,
 			});
 			card(row, "card_blue", {.name = "Blue 1"}, false);
 			card(row, "card_red", {.name = "Red 2", .red = true}, false);
@@ -187,16 +187,16 @@ namespace {
 				.size = {120.0F, 150.0F},
 				.style = {.backgroundColor = value.red ? kRed : kBlue},
 				.focusable = true,
-				.cursor = ui::Cursor::Pointer,
+				.cursor = sitka::Cursor::Pointer,
 			});
 			made.addChild<Text>({
 				.size = {120.0F, 150.0F},
-				.style = {.textAlign = Foundation::HorizontalAlign::Center, .verticalAlign = Foundation::VerticalAlign::Middle},
-				.pointerEvents = ui::PointerEvents::None,
+				.style = {.textAlign = cedar::HorizontalAlign::Center, .verticalAlign = cedar::VerticalAlign::Middle},
+				.pointerEvents = sitka::PointerEvents::None,
 				.text = value.name + (reticle ? " (reticle)" : ""),
 				.wrap = true,
 			});
-			ui::DragSource source{
+			sitka::DragSource source{
 				.kind = "card",
 				.value = value,
 				.onDragStart = [this](const Drag& drag) { show("Picked up " + nameOf(drag)); },
@@ -211,17 +211,17 @@ namespace {
 					},
 			};
 			if (reticle) {
-				source.ghost = [](Component& from, Foundation::Vec2 at) -> Ref<Component> {
+				source.ghost = [](Component& from, cedar::Vec2 at) -> Ref<Component> {
 					return from.addChild<Rectangle>({
 						.id = "reticle",
-						.position = at - Foundation::Vec2{14.0F, 14.0F},
+						.position = at - cedar::Vec2{14.0F, 14.0F},
 						.size = {28.0F, 28.0F},
 						.style =
-							{.backgroundColor = Foundation::Color(1.0F, 1.0F, 1.0F, 0.15F),
+							{.backgroundColor = cedar::Color(1.0F, 1.0F, 1.0F, 0.15F),
 							 .borderColor = kTakes,
 							 .borderWidth = 3.0F,
 							 .borderRadius = 14.0F},
-						.pointerEvents = ui::PointerEvents::None,
+						.pointerEvents = sitka::PointerEvents::None,
 					});
 				};
 			}

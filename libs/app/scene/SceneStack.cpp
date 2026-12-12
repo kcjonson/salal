@@ -4,10 +4,10 @@
 #include "detail/Guard.h"
 #include "input/Input.h"
 
-#include <primitives/Primitives.h>
-#include <ui/debug/LayoutLint.h>
-#include <ui/debug/TreeSnapshot.h>
-#include <utils/Log.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/utils/Log.h>
+#include <sitka/debug/LayoutLint.h>
+#include <sitka/debug/TreeSnapshot.h>
 
 #include <algorithm>
 #include <cstddef>
@@ -28,14 +28,14 @@ namespace app {
 		  private:
 			SceneStack::Factory factory;
 		};
-		Foundation::Vec2 logicalSize(const Renderer::Viewport& viewport) {
+		cedar::Vec2 logicalSize(const cedar::Viewport& viewport) {
 			return {static_cast<float>(viewport.logicalWidth), static_cast<float>(viewport.logicalHeight)};
 		}
 	} // namespace
 
-	ui::Context& Scene::ui() {
+	sitka::Context& Scene::ui() {
 		if (uiContext == nullptr) {
-			uiContext = std::make_unique<ui::Context>(stack != nullptr ? logicalSize(stack->app.viewport()) : Foundation::Vec2{0.0F, 0.0F});
+			uiContext = std::make_unique<sitka::Context>(stack != nullptr ? logicalSize(stack->app.viewport()) : cedar::Vec2{0.0F, 0.0F});
 			if (stack != nullptr) {
 				uiContext->setScale(stack->app.uiLayoutScale());
 				uiContext->setFrame(stack->frameOf(*this));
@@ -50,7 +50,7 @@ namespace app {
 		return *uiContext;
 	}
 
-	ui::Ref<ui::Component> Scene::root() {
+	sitka::Ref<sitka::Component> Scene::root() {
 		return ui().root();
 	}
 
@@ -177,7 +177,7 @@ namespace app {
 		return std::ranges::any_of(entries, [&](const Entry& entry) { return entry.scene->stackId == id; });
 	}
 
-	void SceneStack::resized(const Renderer::Viewport& viewport) {
+	void SceneStack::resized(const cedar::Viewport& viewport) {
 		for (auto it = entries.rbegin(); it != entries.rend(); ++it) {
 			Scene& scene = *it->scene;
 			if (scene.uiContext != nullptr) {
@@ -195,22 +195,20 @@ namespace app {
 		detail::guard(scene.name(), "ui update", [&] { scene.uiContext->update(dt); });
 	}
 
-	static_assert(kMaxPlayerSlots == ui::kMaxPlayers, "a ui focus for each player slot");
+	static_assert(kMaxPlayerSlots == sitka::kMaxPlayers, "a ui focus for each player slot");
 
 	void SceneStack::routeTopUi(const Input& input) {
 		if (entries.empty() || entries.back().scene->uiContext == nullptr) {
 			return;
 		}
-		ui::Context& context = *entries.back().scene->uiContext;
+		sitka::Context& context = *entries.back().scene->uiContext;
 		for (int slot = 0; slot < kMaxPlayerSlots; ++slot) {
-			const std::optional<foundation::DeviceId> device = input.slotConnected(slot) ? input.deviceForSlot(slot) : std::nullopt;
-			context.setPlayerDevices(
-				slot, device ? std::span<const foundation::DeviceId>(&*device, 1) : std::span<const foundation::DeviceId>{}
-			);
+			const std::optional<sitka::DeviceId> device = input.slotConnected(slot) ? input.deviceForSlot(slot) : std::nullopt;
+			context.setPlayerDevices(slot, device ? std::span<const sitka::DeviceId>(&*device, 1) : std::span<const sitka::DeviceId>{});
 		}
 	}
 
-	bool SceneStack::dispatchTopUi(const foundation::InputEvent& event) {
+	bool SceneStack::dispatchTopUi(const sitka::InputEvent& event) {
 		if (entries.empty() || entries.back().scene->uiContext == nullptr) {
 			return false;
 		}
@@ -220,9 +218,9 @@ namespace app {
 		return consumed;
 	}
 
-	ui::Cursor SceneStack::topUiCursor() const {
+	sitka::Cursor SceneStack::topUiCursor() const {
 		if (entries.empty() || entries.back().scene->uiContext == nullptr) {
-			return ui::Cursor::Default;
+			return sitka::Cursor::Default;
 		}
 		return entries.back().scene->uiContext->cursor();
 	}
@@ -264,33 +262,35 @@ namespace app {
 		for (std::size_t i = firstRendered(); i < entries.size(); ++i) {
 			Scene&		scene = *entries[i].scene;
 			const float alpha = i + 1 == entries.size() ? liveAlpha : entries[i].coveredAlpha;
-			Renderer::Primitives::sortBarrier();
+			cedar::Primitives::sortBarrier();
 			detail::guard(scene.name(), "render", [&] { scene.render(alpha); });
 			if (scene.uiContext != nullptr) {
-				Renderer::Primitives::sortBarrier();
+				cedar::Primitives::sortBarrier();
 				detail::guard(scene.name(), "ui render", [&] { scene.uiContext->render(); });
 			}
 		}
 	}
 
-	std::optional<Foundation::Vec2> SceneStack::frameOf(const Scene& scene) const {
-		const Foundation::Vec2 frame = app.uiFrame();
-		bool				   framed = false;
+	std::optional<cedar::Vec2> SceneStack::frameOf(const Scene& scene) const {
+		const cedar::Vec2 frame = app.uiFrame();
+		bool			  framed = false;
 		detail::guard(scene.name(), "framed", [&] { framed = scene.framed(); });
 		return framed && frame.x > 0.0F && frame.y > 0.0F ? std::optional(frame) : std::nullopt;
 	}
 
 	// A ui's bounds are in its own px, so it's held to the window in them, the window over the ui's scale.
-	std::string SceneStack::uiTreeJson(const Renderer::Viewport& viewport) const {
-		const Scene*	   top = entries.empty() ? nullptr : entries.back().scene.get();
-		const ui::Context* context = top != nullptr ? top->uiContext.get() : nullptr;
-		return ui::treeJson(context, top != nullptr ? top->name() : "", context != nullptr ? context->getCanvas() : logicalSize(viewport));
+	std::string SceneStack::uiTreeJson(const cedar::Viewport& viewport) const {
+		const Scene*		  top = entries.empty() ? nullptr : entries.back().scene.get();
+		const sitka::Context* context = top != nullptr ? top->uiContext.get() : nullptr;
+		return sitka::treeJson(
+			context, top != nullptr ? top->name() : "", context != nullptr ? context->getCanvas() : logicalSize(viewport)
+		);
 	}
 
-	std::string SceneStack::uiLintJson(const Renderer::Viewport& viewport) const {
-		const Scene*	   top = entries.empty() ? nullptr : entries.back().scene.get();
-		const ui::Context* context = top != nullptr ? top->uiContext.get() : nullptr;
-		return ui::lintJson(context, context != nullptr ? context->getCanvas() : logicalSize(viewport));
+	std::string SceneStack::uiLintJson(const cedar::Viewport& viewport) const {
+		const Scene*		  top = entries.empty() ? nullptr : entries.back().scene.get();
+		const sitka::Context* context = top != nullptr ? top->uiContext.get() : nullptr;
+		return sitka::lintJson(context, context != nullptr ? context->getCanvas() : logicalSize(viewport));
 	}
 
 	void SceneStack::pushBuilt(Change& change, float liveAlpha) {

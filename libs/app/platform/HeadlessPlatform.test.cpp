@@ -1,7 +1,7 @@
 #include "platform/HeadlessPlatform.h"
 #include "tests/PlatformLog.h"
 
-#include <backend/NullBackend.h>
+#include <cedar/backend/NullBackend.h>
 
 #include <gtest/gtest.h>
 
@@ -15,9 +15,9 @@ namespace app {
 
 	namespace {
 
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
 		using testing::PlatformLog;
 
 		DeviceInfo pad(std::uint8_t index, std::string name, std::string guid) {
@@ -40,14 +40,14 @@ namespace app {
 		EXPECT_EQ(platform.viewport().framebufferHeight, 480);
 		EXPECT_EQ(platform.viewport().pixelRatio(), 1.0F);
 		EXPECT_EQ(platform.clock().now(), 0.0);
-		const std::unique_ptr<Renderer::backend::Backend> backend = platform.createBackend();
-		EXPECT_NE(dynamic_cast<Renderer::backend::NullBackend*>(backend.get()), nullptr);
+		const std::unique_ptr<cedar::backend::Backend> backend = platform.createBackend();
+		EXPECT_NE(dynamic_cast<cedar::backend::NullBackend*>(backend.get()), nullptr);
 	}
 
 	TEST(HeadlessPlatformTest, WhatIsQueuedArrivesInTheNextPollInOrder) {
 		HeadlessPlatform platform(640, 480);
 		platform.clock().advance(0.5);
-		platform.push({.type = InputEvent::Type::KeyDown, .time = 9.0, .key = foundation::Key::A});
+		platform.push({.type = InputEvent::Type::KeyDown, .time = 9.0, .key = sitka::Key::A});
 		platform.resize(320, 200);
 		platform.clock().advance(0.25);
 		platform.setFocused(false);
@@ -100,7 +100,7 @@ namespace app {
 		platform.clock().advance(0.25);
 		platform.connectGamepad(pad(3, "Pad Three", "03000000"));
 		platform.clock().advance(0.25);
-		platform.push({.type = InputEvent::Type::KeyDown, .key = foundation::Key::A});
+		platform.push({.type = InputEvent::Type::KeyDown, .key = sitka::Key::A});
 
 		PlatformLog log;
 		platform.pollEvents(log);
@@ -149,10 +149,10 @@ namespace app {
 
 	TEST(HeadlessPlatformTest, KeyLabelsAreTheOnesSet) {
 		HeadlessPlatform platform(640, 480);
-		EXPECT_EQ(platform.keyLabel(foundation::Key::Q), std::nullopt);
-		platform.setKeyLabel(foundation::Key::Q, "a");
-		EXPECT_EQ(platform.keyLabel(foundation::Key::Q), "a");
-		EXPECT_EQ(platform.keyLabel(foundation::Key::W), std::nullopt);
+		EXPECT_EQ(platform.keyLabel(sitka::Key::Q), std::nullopt);
+		platform.setKeyLabel(sitka::Key::Q, "a");
+		EXPECT_EQ(platform.keyLabel(sitka::Key::Q), "a");
+		EXPECT_EQ(platform.keyLabel(sitka::Key::W), std::nullopt);
 	}
 
 	TEST(HeadlessPlatformTest, TheClipboardIsAString) {

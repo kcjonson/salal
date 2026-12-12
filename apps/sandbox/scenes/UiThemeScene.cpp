@@ -7,13 +7,13 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <primitives/Primitives.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/utils/Log.h>
 #include <sandbox_theme/Tokens.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
-#include <ui/theme/Tokens.h>
-#include <ui/theme/Variants.h>
-#include <utils/Log.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
+#include <sitka/theme/Tokens.h>
+#include <sitka/theme/Variants.h>
 
 #include <nlohmann/json.hpp>
 
@@ -26,11 +26,11 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_theme";
 
-	using ui::Component;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
-	namespace styles = ui::styles;
+	using sitka::Component;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
+	namespace styles = sitka::styles;
 
 	class UiThemeScene final : public app::Scene {
 	  public:
@@ -49,8 +49,8 @@ namespace {
 			buildSwatches();
 		}
 
-		bool handleEvent(const foundation::InputEvent& event) override {
-			if (event.type != foundation::InputEvent::Type::KeyDown || event.repeat || event.key != foundation::Key::T) {
+		bool handleEvent(const sitka::InputEvent& event) override {
+			if (event.type != sitka::InputEvent::Type::KeyDown || event.repeat || event.key != sitka::Key::T) {
 				return false;
 			}
 			light = !light;
@@ -65,7 +65,7 @@ namespace {
 			return true;
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(ui().getTheme().get(ui::tokens::color::surface::base)); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(ui().getTheme().get(sitka::tokens::color::surface::base)); }
 
 		std::string exportState() const override {
 			return nlohmann::json{{"mode", light ? "light" : "dark"}, {"diagnostics", diagnostics}}.dump();
@@ -73,18 +73,19 @@ namespace {
 
 	  private:
 		void applyMode() {
-			ui::ThemeLoad load = ui::Theme::load({.tokens = &sandbox_theme::tokenTable(), .inputs = {{"theme", light ? "light" : "dark"}}});
+			sitka::ThemeLoad load =
+				sitka::Theme::load({.tokens = &sandbox_theme::tokenTable(), .inputs = {{"theme", light ? "light" : "dark"}}});
 			diagnostics.clear();
-			for (const ui::dtcg::Diagnostic& diagnostic : load.diagnostics) {
+			for (const sitka::dtcg::Diagnostic& diagnostic : load.diagnostics) {
 				diagnostics.push_back(diagnostic.text());
 				switch (diagnostic.severity) {
-					case ui::dtcg::Diagnostic::Severity::Info:
+					case sitka::dtcg::Diagnostic::Severity::Info:
 						LOG_INFO(UI, "theme: %s", diagnostics.back().c_str());
 						break;
-					case ui::dtcg::Diagnostic::Severity::Warning:
+					case sitka::dtcg::Diagnostic::Severity::Warning:
 						LOG_WARNING(UI, "theme: %s", diagnostics.back().c_str());
 						break;
-					case ui::dtcg::Diagnostic::Severity::Error:
+					case sitka::dtcg::Diagnostic::Severity::Error:
 						LOG_ERROR(UI, "theme: %s", diagnostics.back().c_str());
 						break;
 				}
@@ -93,7 +94,7 @@ namespace {
 		}
 
 		static void surfaces(Ref<Component> stage) {
-			const std::array<std::pair<const char*, ui::Style>, 5> panes{{
+			const std::array<std::pair<const char*, sitka::Style>, 5> panes{{
 				{"pane", styles::pane},
 				{"inset", styles::inset},
 				{"overlay", styles::overlay},
@@ -112,12 +113,12 @@ namespace {
 				.id = "pane_extended",
 				.position = {0.0F, 230.0F},
 				.size = {170.0F, 40.0F},
-				.style = styles::pane.extend({.backgroundColor = Foundation::Color(0.55F, 0.2F, 0.6F), .borderRadius = 12.0F}),
+				.style = styles::pane.extend({.backgroundColor = cedar::Color(0.55F, 0.2F, 0.6F), .borderRadius = 12.0F}),
 			});
 		}
 
 		static void type(Ref<Component> stage) {
-			const std::array<std::pair<const char*, ui::Style>, 5> roles{{
+			const std::array<std::pair<const char*, sitka::Style>, 5> roles{{
 				{"Title", styles::text::title},
 				{"Body", styles::text::body},
 				{"Secondary", styles::text::secondary},
@@ -128,8 +129,8 @@ namespace {
 			Ref<Component> column = stage.addChild<Component>({
 				.id = "type",
 				.position = {0.0F, 290.0F},
-				.size = {400.0F, ui::kAuto},
-				.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 4.0F},
+				.size = {400.0F, sitka::kAuto},
+				.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 4.0F},
 			});
 			for (const auto& [label, style] : roles) {
 				column.addChild<Text>({.style = style, .text = label});
@@ -137,30 +138,30 @@ namespace {
 		}
 
 		void buildSwatches() {
-			const ui::Theme& theme = ui().getTheme();
-			const auto		 swatch = [&](Foundation::Vec2 at, Foundation::Color color, const char* label) {
-				  swatches.addChild<Rectangle>(
-					  {.position = at, .size = {64.0F, 40.0F}, .style = {.backgroundColor = color, .borderRadius = 4.0F}}
-				  );
-				  swatches.addChild<Text>({.position = {at.x, at.y + 46.0F}, .style = styles::text::caption, .text = label});
+			const sitka::Theme& theme = ui().getTheme();
+			const auto			swatch = [&](cedar::Vec2 at, cedar::Color color, const char* label) {
+				 swatches.addChild<Rectangle>(
+					 {.position = at, .size = {64.0F, 40.0F}, .style = {.backgroundColor = color, .borderRadius = 4.0F}}
+				 );
+				 swatches.addChild<Text>({.position = {at.x, at.y + 46.0F}, .style = styles::text::caption, .text = label});
 			};
-			const std::array<std::pair<ui::Tone, const char*>, 6> tones{{
-				{ui::Tone::Default, "default"},
-				{ui::Tone::Accent, "accent"},
-				{ui::Tone::Info, "info"},
-				{ui::Tone::Positive, "positive"},
-				{ui::Tone::Warning, "warning"},
-				{ui::Tone::Danger, "danger"},
+			const std::array<std::pair<sitka::Tone, const char*>, 6> tones{{
+				{sitka::Tone::Default, "default"},
+				{sitka::Tone::Accent, "accent"},
+				{sitka::Tone::Info, "info"},
+				{sitka::Tone::Positive, "positive"},
+				{sitka::Tone::Warning, "warning"},
+				{sitka::Tone::Danger, "danger"},
 			}};
 			for (std::size_t i = 0; i < tones.size(); ++i) {
-				const ui::ToneColors colors = ui::toneColors(theme, tones[i].first);
-				const float			 x = static_cast<float>(i) * 80.0F;
+				const sitka::ToneColors colors = sitka::toneColors(theme, tones[i].first);
+				const float				x = static_cast<float>(i) * 80.0F;
 				swatch({x, 0.0F}, colors.color, tones[i].second);
 				swatch({x, 70.0F}, colors.subtle, "subtle");
 			}
 
-			const Foundation::Color											  control = theme.get(ui::tokens::color::surface::control);
-			const std::array<std::pair<ui::InteractionState, const char*>, 4> states{{
+			const cedar::Color control = theme.get(sitka::tokens::color::surface::control);
+			const std::array<std::pair<sitka::InteractionState, const char*>, 4> states{{
 				{{}, "base"},
 				{{.hovered = true}, "hover"},
 				{{.hovered = true, .pressed = true}, "pressed"},
@@ -168,24 +169,24 @@ namespace {
 			}};
 			for (std::size_t i = 0; i < states.size(); ++i) {
 				swatch(
-					{520.0F + static_cast<float>(i) * 80.0F, 0.0F}, ui::applyStateLayers(theme, control, states[i].first), states[i].second
+					{520.0F + static_cast<float>(i) * 80.0F, 0.0F},
+					sitka::applyStateLayers(theme, control, states[i].first),
+					states[i].second
 				);
 			}
 			// A disabled control fades whole; here, its fill.
-			Foundation::Color disabled = control;
-			disabled.a *= theme.get(ui::tokens::state::disabled::opacity);
+			cedar::Color disabled = control;
+			disabled.a *= theme.get(sitka::tokens::state::disabled::opacity);
 			swatch({520.0F + static_cast<float>(states.size()) * 80.0F, 0.0F}, disabled, "disabled");
 
 			// The focus ring, drawn outside a control's box as its own outline, with the control inside it.
-			const ui::FocusRing ring = ui::focusRing(theme);
-			const float			outset = ring.offset + ring.width;
-			Ref<Rectangle>		outline = swatches.addChild<Rectangle>({
-					 .position = {520.0F - outset, 70.0F - outset},
-					 .size = {64.0F + 2.0F * outset, 40.0F + 2.0F * outset},
-					 .style = {
-						 .backgroundColor = Foundation::Color(0.0F, 0.0F, 0.0F, 0.0F), .borderColor = ring.color, .borderWidth = ring.width
-				 },
-			 });
+			const sitka::FocusRing ring = sitka::focusRing(theme);
+			const float			   outset = ring.offset + ring.width;
+			Ref<Rectangle>		   outline = swatches.addChild<Rectangle>({
+						.position = {520.0F - outset, 70.0F - outset},
+						.size = {64.0F + 2.0F * outset, 40.0F + 2.0F * outset},
+						.style = {.backgroundColor = cedar::Color(0.0F, 0.0F, 0.0F, 0.0F), .borderColor = ring.color, .borderWidth = ring.width},
+			});
 			outline.addChild<Rectangle>(
 				{.position = {outset, outset}, .size = {64.0F, 40.0F}, .style = {.backgroundColor = control, .borderRadius = 4.0F}}
 			);

@@ -11,9 +11,9 @@
 #include "application/App.h"
 #include "tests/AppHarness.h"
 
-#include <backend/NullBackend.h>
-#include <primitives/Primitives.h>
-#include <utils/Log.h>
+#include <cedar/backend/NullBackend.h>
+#include <cedar/primitives/Primitives.h>
+#include <cedar/utils/Log.h>
 
 #include <gtest/gtest.h>
 
@@ -60,12 +60,12 @@ namespace app::testing {
 
 	namespace {
 
-		using foundation::DeviceKind;
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
-		using foundation::Key;
-		using foundation::MouseButton;
+		using sitka::DeviceKind;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
+		using sitka::Key;
+		using sitka::MouseButton;
 
 		struct Reply {
 			int			status = -1; // no connection
@@ -128,10 +128,10 @@ namespace app::testing {
 		// A headless platform that writes its presents and vsync changes into the journal.
 		class PresentingPlatform final : public Platform {
 		  public:
-			const Clock&								clock() const override { return time; }
-			Renderer::Viewport							viewport() const override { return {800, 600, 800, 600}; }
-			std::unique_ptr<Renderer::backend::Backend> createBackend() override {
-				auto made = std::make_unique<Renderer::backend::NullBackend>();
+			const Clock&							 clock() const override { return time; }
+			cedar::Viewport							 viewport() const override { return {800, 600, 800, 600}; }
+			std::unique_ptr<cedar::backend::Backend> createBackend() override {
+				auto made = std::make_unique<cedar::backend::NullBackend>();
 				backend = made.get();
 				return made;
 			}
@@ -144,15 +144,15 @@ namespace app::testing {
 			void					   setFullscreen(std::optional<int> /*monitor*/) override {}
 			std::optional<int>		   fullscreenMonitor() const override { return std::nullopt; }
 			void					   setWindowSize(int /*width*/, int /*height*/) override {}
-			std::optional<std::string> keyLabel(foundation::Key /*key*/) const override { return std::nullopt; }
+			std::optional<std::string> keyLabel(sitka::Key /*key*/) const override { return std::nullopt; }
 			std::string				   clipboardText() const override { return {}; }
 			void					   setClipboardText(const std::string& /*text*/) override {}
 
-			ManualClock						time;
-			Renderer::backend::NullBackend* backend = nullptr; // the renderer's, alive as long as the App
+			ManualClock					 time;
+			cedar::backend::NullBackend* backend = nullptr; // the renderer's, alive as long as the App
 		};
 
-		const foundation::ButtonState& keyIn(const foundation::InputSnapshot& snapshot, Key key) {
+		const sitka::ButtonState& keyIn(const sitka::InputSnapshot& snapshot, Key key) {
 			return snapshot.keys.at(static_cast<std::size_t>(key));
 		}
 
@@ -682,14 +682,14 @@ namespace app::testing {
 		EXPECT_EQ(capture.at("gpuFrames"), 0); // the first comes back four frames in
 		EXPECT_TRUE(capture.at("gpuMs").is_null());
 		EXPECT_FALSE(app->capturing());
-		EXPECT_FALSE(Renderer::Primitives::getGpuTiming()); // as the capture found it
+		EXPECT_FALSE(cedar::Primitives::getGpuTiming()); // as the capture found it
 
-		Renderer::Primitives::setGpuTiming(true); // the game's own timing survives a capture
+		cedar::Primitives::setGpuTiming(true); // the game's own timing survives a capture
 		app->startCapture();
 		frame();
 		ASSERT_TRUE(app->stopCapture().has_value());
-		EXPECT_TRUE(Renderer::Primitives::getGpuTiming());
-		Renderer::Primitives::setGpuTiming(false);
+		EXPECT_TRUE(cedar::Primitives::getGpuTiming());
+		cedar::Primitives::setGpuTiming(false);
 
 		Reply reply = ask("/api/control?action=capture&op=stop");
 		EXPECT_EQ(reply.status, 409);
@@ -863,7 +863,7 @@ namespace app::testing {
 	TEST_F(DevServerTest, TreeAndLintAnswerFromTheTopScenesUi) {
 		serve();
 		hooks()["Main"].onEnter = [](App& running) {
-			running.scenes().top()->root().addChild<ui::Component>({.id = "panel", .position = {790.0F, 0.0F}, .size = {20.0F, 20.0F}});
+			running.scenes().top()->root().addChild<sitka::Component>({.id = "panel", .position = {790.0F, 0.0F}, .size = {20.0F, 20.0F}});
 		};
 		app->scenes().push<MainScene>();
 		frame();
@@ -881,9 +881,9 @@ namespace app::testing {
 		serve();
 		app->setUiScale(2.0F);
 		hooks()["Main"].onEnter = [](App& running) {
-			ui::Ref<ui::Component> root = running.scenes().top()->root();
-			root.addChild<ui::Component>({.id = "inside", .position = {300.0F, 200.0F}, .size = {100.0F, 100.0F}});
-			root.addChild<ui::Component>({.id = "past", .position = {390.0F, 0.0F}, .size = {20.0F, 20.0F}});
+			sitka::Ref<sitka::Component> root = running.scenes().top()->root();
+			root.addChild<sitka::Component>({.id = "inside", .position = {300.0F, 200.0F}, .size = {100.0F, 100.0F}});
+			root.addChild<sitka::Component>({.id = "past", .position = {390.0F, 0.0F}, .size = {20.0F, 20.0F}});
 		};
 		app->scenes().push<MainScene>();
 		frame();
@@ -967,7 +967,7 @@ namespace app::testing {
 		frame();
 		// What a minimized window leaves the renderer, which the App itself never passes on.
 		app->coordinateSystem().setViewport({.logicalWidth = 800, .logicalHeight = 600});
-		Renderer::Primitives::setViewport(0, 0);
+		cedar::Primitives::setViewport(0, 0);
 		const Reply shot = ask("/api/ui/screenshot");
 		EXPECT_EQ(shot.status, 500);
 		EXPECT_EQ(shot.body, R"json({"error":"no backbuffer to read (0x0)"})json");
@@ -1004,15 +1004,15 @@ namespace app::testing {
 		}
 		EXPECT_EQ(scene.events[0].key, Key::A);
 		EXPECT_EQ(scene.events[1].codepoint, U'A');
-		EXPECT_EQ(scene.events[3].device, (foundation::DeviceId{.kind = DeviceKind::Gamepad, .index = 17}));
+		EXPECT_EQ(scene.events[3].device, (sitka::DeviceId{.kind = DeviceKind::Gamepad, .index = 17}));
 
-		const foundation::InputSnapshot& tick = scene.ticks.back();
+		const sitka::InputSnapshot& tick = scene.ticks.back();
 		EXPECT_TRUE(keyIn(tick, Key::A).pressed());
-		const foundation::GamepadState& pad = tick.pads.at(17);
+		const sitka::GamepadState& pad = tick.pads.at(17);
 		EXPECT_TRUE(pad.connected);
 		EXPECT_TRUE(pad.buttons.at(static_cast<std::size_t>(GamepadButton::X)).pressed());
 		EXPECT_EQ(pad.axes.at(static_cast<std::size_t>(GamepadAxis::LeftY)), -0.5F);
-		const foundation::ButtonState& left = tick.mouse.at(static_cast<std::size_t>(MouseButton::Left));
+		const sitka::ButtonState& left = tick.mouse.at(static_cast<std::size_t>(MouseButton::Left));
 		EXPECT_TRUE(left.pressed());
 		EXPECT_TRUE(left.released());
 		EXPECT_EQ(tick.pointer, glm::vec2(12.0F, 34.0F));
@@ -1051,7 +1051,7 @@ namespace app::testing {
 		EXPECT_EQ(app->input().deviceForSlot(1), padId(17));
 		EXPECT_EQ(get("/api/input?ev=pad,vpad1,a,down").status, 200);
 		frame();
-		const foundation::GamepadState& pad = top<MainScene>().ticks.back().pads.at(17);
+		const sitka::GamepadState& pad = top<MainScene>().ticks.back().pads.at(17);
 		EXPECT_TRUE(pad.connected);
 		EXPECT_TRUE(pad.buttons.at(static_cast<std::size_t>(GamepadButton::A)).pressed());
 	}
@@ -1067,8 +1067,8 @@ namespace app::testing {
 
 		EXPECT_EQ(get("/api/input?ev=disconnect,vpad0").status, 200);
 		frame();
-		const foundation::GamepadState& pad = top<MainScene>().ticks.back().pads.at(16);
-		const foundation::ButtonState&	b = pad.buttons.at(static_cast<std::size_t>(GamepadButton::B));
+		const sitka::GamepadState& pad = top<MainScene>().ticks.back().pads.at(16);
+		const sitka::ButtonState&  b = pad.buttons.at(static_cast<std::size_t>(GamepadButton::B));
 		EXPECT_FALSE(pad.connected);
 		EXPECT_FALSE(b.down);
 		EXPECT_TRUE(b.released());
@@ -1109,7 +1109,7 @@ namespace app::testing {
 		EXPECT_EQ(get("/api/input?ev=move,200,150").status, 200);
 		for (int i = 0; i < 4; ++i) {
 			frame();
-			const foundation::InputSnapshot& tick = top<MainScene>().ticks.back();
+			const sitka::InputSnapshot& tick = top<MainScene>().ticks.back();
 			EXPECT_TRUE(tick.pointerInWindow) << i;
 			EXPECT_EQ(tick.pointer, glm::vec2(200.0F, 150.0F)) << i;
 			EXPECT_TRUE(app->input().frame().pointerInWindow) << i;
@@ -1118,7 +1118,7 @@ namespace app::testing {
 
 	// The real cursor's events take the pointer back, and its enter and leave set the flag from then on.
 	TEST_F(DevServerTest, TheRealCursorTakesTheInjectedPointerBack) {
-		constexpr foundation::DeviceId kMouse{.kind = DeviceKind::Mouse};
+		constexpr sitka::DeviceId kMouse{.kind = DeviceKind::Mouse};
 		serve();
 		app->scenes().push<MainScene>();
 		frame();
@@ -1214,7 +1214,7 @@ namespace app::testing {
 				EXPECT_EQ(event.position, glm::vec2(100.0F, 100.0F));
 			}
 		}
-		const foundation::ButtonState& left = scene.ticks.back().mouse.at(static_cast<std::size_t>(MouseButton::Left));
+		const sitka::ButtonState& left = scene.ticks.back().mouse.at(static_cast<std::size_t>(MouseButton::Left));
 		EXPECT_EQ(left.transitions, 4);
 	}
 

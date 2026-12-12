@@ -106,7 +106,7 @@ namespace app::testing {
 		app->scenes().push<SceneB>();
 		frame(0.0);
 		take();
-		platform->push({.type = foundation::InputEvent::Type::KeyDown, .key = foundation::Key::A});
+		platform->push({.type = sitka::InputEvent::Type::KeyDown, .key = sitka::Key::A});
 		frame(kStep);
 		EXPECT_EQ(count("B.handleEvent"), 1);
 		EXPECT_EQ(count("A.handleEvent"), 0);
@@ -116,14 +116,14 @@ namespace app::testing {
 
 	TEST_F(AppTest, ChangesAskedForInADispatchApplyThatFrame) {
 		start();
-		hooks()["A"].handleEvent = [](App& running, const foundation::InputEvent& /*event*/) {
+		hooks()["A"].handleEvent = [](App& running, const sitka::InputEvent& /*event*/) {
 			running.scenes().push<SceneB>();
 			return true;
 		};
 		app->scenes().push<SceneA>();
 		frame(0.0);
 		take();
-		platform->push({.type = foundation::InputEvent::Type::PointerDown});
+		platform->push({.type = sitka::InputEvent::Type::PointerDown});
 		frame(0.0);
 		const std::vector<std::string> expected{"A.handleEvent", "B.built", "A.onCovered", "B.onEnter", "B.update", "B.render 0"};
 		EXPECT_EQ(take(), expected);

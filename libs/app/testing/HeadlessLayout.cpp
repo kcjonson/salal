@@ -1,7 +1,7 @@
 #include "testing/HeadlessLayout.h"
 
-#include <ui/Context.h>
-#include <ui/debug/LayoutLint.h>
+#include <sitka/Context.h>
+#include <sitka/debug/LayoutLint.h>
 
 #include <cmath>
 #include <cstddef>
@@ -11,7 +11,7 @@ namespace app {
 
 	namespace {
 
-		std::string segment(const ui::Component& component, std::size_t index) {
+		std::string segment(const sitka::Component& component, std::size_t index) {
 			if (!component.getId().empty()) {
 				return component.getId();
 			}
@@ -19,13 +19,13 @@ namespace app {
 		}
 
 		void collectBars(
-			const ui::Context&		  context,
-			ui::ComponentId			  id,
+			const sitka::Context&	  context,
+			sitka::ComponentId		  id,
 			std::size_t				  index,
 			const std::string&		  parent,
 			std::vector<std::string>& out
 		) {
-			const ui::Component* component = context.find(id);
+			const sitka::Component* component = context.find(id);
 			if (component == nullptr || !component->isShown()) {
 				return;
 			}
@@ -33,7 +33,7 @@ namespace app {
 			if (component->showsScrollbar()) {
 				out.push_back(path);
 			}
-			const std::vector<ui::ComponentId>& children = component->getChildren();
+			const std::vector<sitka::ComponentId>& children = component->getChildren();
 			for (std::size_t i = 0; i < children.size(); ++i) {
 				collectBars(context, children[i], i, path, out);
 			}
@@ -49,8 +49,8 @@ namespace app {
 		);
 		app.tick();
 		app.tick();
-		std::ostringstream		 found;
-		const Renderer::Viewport window = app.viewport();
+		std::ostringstream	  found;
+		const cedar::Viewport window = app.viewport();
 		if (window.framebufferWidth != width || window.framebufferHeight != height) {
 			found << "the window is " << window.framebufferWidth << "x" << window.framebufferHeight << ", not the " << width << "x"
 				  << height << " asked for\n";
@@ -60,12 +60,12 @@ namespace app {
 		if (top == nullptr || !top->hasUi()) {
 			return {};
 		}
-		const ui::Context&	 context = top->ui();
-		const ui::LintResult result = ui::lint(context, context.getCanvas());
-		for (const ui::LintViolation& violation : result.violations) {
-			const Foundation::Rect& box = violation.bounds;
-			found << ui::lintRuleName(violation.rule) << " " << violation.path << " at " << box.x << "," << box.y << " " << box.width << "x"
-				  << box.height << (violation.otherPath.empty() ? "" : " against " + violation.otherPath) << "\n";
+		const sitka::Context&	context = top->ui();
+		const sitka::LintResult result = sitka::lint(context, context.getCanvas());
+		for (const sitka::LintViolation& violation : result.violations) {
+			const cedar::Rect& box = violation.bounds;
+			found << sitka::lintRuleName(violation.rule) << " " << violation.path << " at " << box.x << "," << box.y << " " << box.width
+				  << "x" << box.height << (violation.otherPath.empty() ? "" : " against " + violation.otherPath) << "\n";
 		}
 		return found.str();
 	}
@@ -76,8 +76,8 @@ namespace app {
 		if (top == nullptr || !top->hasUi()) {
 			return shown;
 		}
-		const ui::Context&					context = top->ui();
-		const std::vector<ui::ComponentId>& roots = context.getRoots();
+		const sitka::Context&				   context = top->ui();
+		const std::vector<sitka::ComponentId>& roots = context.getRoots();
 		for (std::size_t i = 0; i < roots.size(); ++i) {
 			collectBars(context, roots[i], i, "", shown);
 		}

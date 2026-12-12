@@ -13,9 +13,9 @@
 #include "DevServer/InputParser.h"
 #include "DevServer/RingBuffer.h"
 
-#include <input/InputTypes.h>
-#include <metrics/PerformanceMetrics.h>
-#include <utils/Log.h>
+#include <cedar/metrics/PerformanceMetrics.h>
+#include <cedar/utils/Log.h>
+#include <sitka/input/InputTypes.h>
 
 #include <nlohmann/json_fwd.hpp>
 
@@ -53,12 +53,12 @@ namespace app::detail {
 
 	// One log line for /stream/logs.
 	struct LogEntry {
-		foundation::LogLevel	level{};
-		foundation::LogCategory category{};
-		char					message[256]{};
-		std::uint64_t			timestamp = 0;	// Unix milliseconds
-		const char*				file = nullptr; // __FILE__, static storage
-		int						line = 0;
+		cedar::LogLevel	   level{};
+		cedar::LogCategory category{};
+		char			   message[256]{};
+		std::uint64_t	   timestamp = 0;  // Unix milliseconds
+		const char*		   file = nullptr; // __FILE__, static storage
+		int				   line = 0;
 	};
 
 	// The verb in /api/dev/<verb> (one path segment, as the route matches), lowercased; empty for any
@@ -93,14 +93,14 @@ namespace app::detail {
 		std::vector<std::shared_ptr<DevJob>> takePostRender(); // screenshots, then state, each in arrival order
 		void								 answer(DevJob& job, DevResponse response);
 		void								 answerAfterShutdown(DevJob& job);
-		std::vector<foundation::InputEvent>	 takeInput();
+		std::vector<sitka::InputEvent>		 takeInput();
 		// The latest metrics (none without a collector) and the top scene's name, for the streams.
-		void publish(const Foundation::PerformanceMetrics* metrics, std::string sceneName);
+		void publish(const cedar::PerformanceMetrics* metrics, std::string sceneName);
 
 	  private:
 		DevServerHost(const DevServerConfig& config, std::shared_ptr<const DevRegistry> registry);
 
-		static void sink(void* context, const foundation::LogRecord& record);
+		static void sink(void* context, const cedar::LogRecord& record);
 
 		void		addRoutes();
 		void		input(const httplib::Request& req, httplib::Response& res);
@@ -124,14 +124,14 @@ namespace app::detail {
 		std::deque<std::shared_ptr<DevJob>> routes;
 		std::deque<std::shared_ptr<DevJob>> screenshots;
 		std::deque<std::shared_ptr<DevJob>> states;
-		std::vector<foundation::InputEvent> injected;
+		std::vector<sitka::InputEvent>		injected;
 		VirtualPads							virtualPads{};
 		bool								stopping = false;
 		bool								shutdownComplete = false;
 
-		mutable std::mutex			   publishedMutex;
-		Foundation::PerformanceMetrics metrics{};
-		std::string					   sceneName;
+		mutable std::mutex		  publishedMutex;
+		cedar::PerformanceMetrics metrics{};
+		std::string				  sceneName;
 
 		RingBuffer<LogEntry, 1000> logs;
 	};

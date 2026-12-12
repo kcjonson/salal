@@ -8,10 +8,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <array>
 #include <string>
@@ -22,29 +22,29 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_grid";
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.13F, 1.0F);
-	const Foundation::Color kFrame(0.17F, 0.17F, 0.22F, 1.0F);
-	const Foundation::Color kMarker(0.24F, 0.24F, 0.3F, 1.0F);
-	const Foundation::Color kSlate(0.204F, 0.596F, 0.859F);
-	const Foundation::Color kRust(0.906F, 0.298F, 0.235F);
-	const Foundation::Color kMoss(0.180F, 0.800F, 0.443F);
-	const Foundation::Color kSand(0.945F, 0.769F, 0.059F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
-	const Foundation::Color kInk(0.08F, 0.08F, 0.1F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.13F, 1.0F);
+	const cedar::Color kFrame(0.17F, 0.17F, 0.22F, 1.0F);
+	const cedar::Color kMarker(0.24F, 0.24F, 0.3F, 1.0F);
+	const cedar::Color kSlate(0.204F, 0.596F, 0.859F);
+	const cedar::Color kRust(0.906F, 0.298F, 0.235F);
+	const cedar::Color kMoss(0.180F, 0.800F, 0.443F);
+	const cedar::Color kSand(0.945F, 0.769F, 0.059F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.6F, 1.0F);
+	const cedar::Color kInk(0.08F, 0.08F, 0.1F, 1.0F);
 
-	using ui::AlignItems;
-	using ui::Component;
-	using ui::Display;
-	using ui::FlexDirection;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::AlignItems;
+	using sitka::Component;
+	using sitka::Display;
+	using sitka::FlexDirection;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
-	ui::Layout flex(FlexDirection direction, float gap = 0.0F, ui::Edges padding = {}) {
+	sitka::Layout flex(FlexDirection direction, float gap = 0.0F, sitka::Edges padding = {}) {
 		return {.display = Display::Flex, .flexDirection = direction, .gap = gap, .padding = padding};
 	}
 
-	ui::Layout grid(std::vector<ui::TrackSizingFunction> columns, std::vector<ui::TrackSizingFunction> rows = {}) {
+	sitka::Layout grid(std::vector<sitka::TrackSizingFunction> columns, std::vector<sitka::TrackSizingFunction> rows = {}) {
 		return {
 			.display = Display::Grid,
 			.gap = 6.0F,
@@ -55,7 +55,8 @@ namespace {
 	}
 
 	// A captioned frame: the caption, then the frame a demo lays out in.
-	Ref<Rectangle> captioned(Ref<Component> parent, const std::string& caption, const std::string& id, ui::Size size, ui::Layout layout) {
+	Ref<Rectangle>
+	captioned(Ref<Component> parent, const std::string& caption, const std::string& id, sitka::Size size, sitka::Layout layout) {
 		Ref<Component> cell = parent.addChild<Component>({.layout = flex(FlexDirection::Column, 4.0F)});
 		cell.addChild<Text>({.style = {.color = kLabel, .fontSize = 12.0F}, .text = caption});
 		return cell.addChild<Rectangle>({.id = id, .size = size, .layout = std::move(layout), .style = {.backgroundColor = kFrame}});
@@ -64,11 +65,11 @@ namespace {
 	// A labelled block: its label centred in it, its auto size the label's and a margin of padding.
 	// `placed` is where it goes in its grid; its display and padding are the block's own.
 	Ref<Rectangle>
-	block(Ref<Component> parent, const std::string& id, const std::string& label, Foundation::Color colour, ui::Layout placed = {}) {
+	block(Ref<Component> parent, const std::string& id, const std::string& label, cedar::Color colour, sitka::Layout placed = {}) {
 		placed.display = Display::Flex;
 		placed.padding = {4.0F, 8.0F};
 		placed.alignItems = AlignItems::Center;
-		placed.justifyContent = ui::JustifyContent::Center;
+		placed.justifyContent = sitka::JustifyContent::Center;
 		Ref<Rectangle> made = parent.addChild<Rectangle>({.id = id, .layout = std::move(placed), .style = {.backgroundColor = colour}});
 		made.addChild<Text>({.style = {.color = kInk, .fontSize = 12.0F}, .text = label});
 		return made;
@@ -79,10 +80,10 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void onEnter(app::App& /*app*/) override {
-			ui::Layout stage = flex(FlexDirection::Column, 20.0F, 24.0F);
+			sitka::Layout stage = flex(FlexDirection::Column, 20.0F, 24.0F);
 			stage.alignItems = AlignItems::Start;
 			root().get()->setLayout(stage);
-			root().addChild<Text>({.id = "title", .style = {.color = Foundation::Color::white(), .fontSize = 20.0F}, .text = "Grid"});
+			root().addChild<Text>({.id = "title", .style = {.color = cedar::Color::white(), .fontSize = 20.0F}, .text = "Grid"});
 			Ref<Component> upper = root().addChild<Component>({.layout = flex(FlexDirection::Row, 24.0F)});
 			gameLayout(upper);
 			trackKinds(upper);
@@ -92,22 +93,29 @@ namespace {
 			form(lower);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		static void gameLayout(Ref<Component> row) {
-			Ref<Rectangle> frame =
-				captioned(row, "game layout", "game", {420.0F, 260.0F}, grid({ui::kAuto, ui::fr(1)}, {ui::kAuto, ui::fr(1), ui::kAuto}));
-			block(frame, "game_title", "title", kSlate, {.gridColumn = ui::line(1), .gridRow = ui::line(1)});
-			block(frame, "game_score", "score", kMoss, {.gridColumn = ui::line(1), .gridRow = ui::line(3)});
-			block(frame, "game_stats", "stats", kSand, {.alignSelf = AlignItems::Start, .gridColumn = ui::line(1), .gridRow = ui::line(2)});
-			block(frame, "game_board", "board", kSlate, {.gridColumn = ui::line(2), .gridRow = {ui::line(1), ui::span(2)}});
+			Ref<Rectangle> frame = captioned(
+				row, "game layout", "game", {420.0F, 260.0F}, grid({sitka::kAuto, sitka::fr(1)}, {sitka::kAuto, sitka::fr(1), sitka::kAuto})
+			);
+			block(frame, "game_title", "title", kSlate, {.gridColumn = sitka::line(1), .gridRow = sitka::line(1)});
+			block(frame, "game_score", "score", kMoss, {.gridColumn = sitka::line(1), .gridRow = sitka::line(3)});
+			block(
+				frame,
+				"game_stats",
+				"stats",
+				kSand,
+				{.alignSelf = AlignItems::Start, .gridColumn = sitka::line(1), .gridRow = sitka::line(2)}
+			);
+			block(frame, "game_board", "board", kSlate, {.gridColumn = sitka::line(2), .gridRow = {sitka::line(1), sitka::span(2)}});
 			block(
 				frame,
 				"game_controls",
 				"controls",
 				kRust,
-				{.justifySelf = AlignItems::Center, .gridColumn = ui::line(2), .gridRow = ui::line(3)}
+				{.justifySelf = AlignItems::Center, .gridColumn = sitka::line(2), .gridRow = sitka::line(3)}
 			);
 		}
 
@@ -116,10 +124,10 @@ namespace {
 				row,
 				"100px 1fr auto minmax(60px, 1fr) 15%",
 				"tracks",
-				{560.0F, ui::kAuto},
-				grid({100.0F, ui::fr(1), ui::kAuto, ui::minmax(60.0F, ui::fr(1)), ui::percent(15.0F)})
+				{560.0F, sitka::kAuto},
+				grid({100.0F, sitka::fr(1), sitka::kAuto, sitka::minmax(60.0F, sitka::fr(1)), sitka::percent(15.0F)})
 			);
-			const std::array<std::pair<const char*, Foundation::Color>, 5> kTracks{{
+			const std::array<std::pair<const char*, cedar::Color>, 5> kTracks{{
 				{"100px", kSlate},
 				{"1fr", kMoss},
 				{"auto", kSand},
@@ -132,20 +140,21 @@ namespace {
 		}
 
 		static void autoFlow(Ref<Component> row) {
-			Ref<Rectangle> frame =
-				captioned(row, "auto flow, spans", "flow", {400.0F, ui::kAuto}, grid({ui::fr(1), ui::fr(1), ui::fr(1), ui::fr(1)}));
+			Ref<Rectangle> frame = captioned(
+				row, "auto flow, spans", "flow", {400.0F, sitka::kAuto}, grid({sitka::fr(1), sitka::fr(1), sitka::fr(1), sitka::fr(1)})
+			);
 			for (int i = 1; i <= 9; ++i) {
-				ui::Layout	placed;
-				std::string label = std::to_string(i);
+				sitka::Layout placed;
+				std::string	  label = std::to_string(i);
 				if (i == 2) {
-					placed.gridColumn = ui::span(2);
+					placed.gridColumn = sitka::span(2);
 					label += ", 2 wide";
 				} else if (i == 5) {
-					placed.gridColumn = ui::line(4);
-					placed.gridRow = ui::line(1);
+					placed.gridColumn = sitka::line(4);
+					placed.gridRow = sitka::line(1);
 					label += " at 4/1";
 				} else if (i == 7) {
-					placed.gridRow = ui::span(2);
+					placed.gridRow = sitka::span(2);
 					label += ", 2 tall";
 				}
 				block(frame, "tile_" + std::to_string(i), label, i == 5 ? kRust : (i % 2 == 0 ? kSlate : kMoss), std::move(placed));
@@ -154,7 +163,7 @@ namespace {
 
 		static void alignments(Ref<Component> row) {
 			Ref<Rectangle> frame =
-				captioned(row, "justify / align", "align", {ui::kAuto, ui::kAuto}, grid({100.0F, 100.0F, 100.0F}, {56.0F, 56.0F}));
+				captioned(row, "justify / align", "align", {sitka::kAuto, sitka::kAuto}, grid({100.0F, 100.0F, 100.0F}, {56.0F, 56.0F}));
 			constexpr std::array<std::pair<AlignItems, const char*>, 4> kModes{{
 				{AlignItems::Start, "start"},
 				{AlignItems::Center, "center"},
@@ -166,13 +175,13 @@ namespace {
 			for (std::size_t i = 0; i < kCells.size(); ++i) {
 				const auto& [justify, justifyName] = kModes[kCells[i].first];
 				const auto& [align, alignName] = kModes[kCells[i].second];
-				const ui::GridLines column = ui::line(static_cast<int>(i % 3) + 1);
-				const ui::GridLines cellRow = ui::line(static_cast<int>(i / 3) + 1);
+				const sitka::GridLines column = sitka::line(static_cast<int>(i % 3) + 1);
+				const sitka::GridLines cellRow = sitka::line(static_cast<int>(i / 3) + 1);
 				// The area, under the aligned block; a decoration, so it overlaps nothing.
 				frame.addChild<Rectangle>({
 					.layout = {.gridColumn = column, .gridRow = cellRow},
 					.style = {.backgroundColor = kMarker},
-					.pointerEvents = ui::PointerEvents::None,
+					.pointerEvents = sitka::PointerEvents::None,
 				});
 				const std::string label = justify == align ? std::string(justifyName) : std::string(justifyName) + " " + alignName;
 				block(
@@ -186,11 +195,11 @@ namespace {
 		}
 
 		static void form(Ref<Component> row) {
-			Ref<Rectangle> frame = captioned(row, "form, auto 1fr", "form", {260.0F, ui::kAuto}, grid({ui::kAuto, ui::fr(1)}));
+			Ref<Rectangle> frame = captioned(row, "form, auto 1fr", "form", {260.0F, sitka::kAuto}, grid({sitka::kAuto, sitka::fr(1)}));
 			frame.addChild<Text>({
 				.id = "form_heading",
-				.layout = {.gridColumn = {ui::line(1), ui::line(-1)}},
-				.style = {.color = Foundation::Color::white(), .fontSize = 14.0F},
+				.layout = {.gridColumn = {sitka::line(1), sitka::line(-1)}},
+				.style = {.color = cedar::Color::white(), .fontSize = 14.0F},
 				.text = "New crew member",
 			});
 			const std::array<std::pair<const char*, const char*>, 3> kFields{{
@@ -201,7 +210,7 @@ namespace {
 			for (const auto& [id, label] : kFields) {
 				frame.addChild<Text>({.id = std::string("label_") + id, .style = {.color = kLabel, .fontSize = 12.0F}, .text = label});
 				frame.addChild<Rectangle>(
-					{.id = std::string("field_") + id, .size = {ui::kAuto, 20.0F}, .style = {.backgroundColor = kMarker}}
+					{.id = std::string("field_") + id, .size = {sitka::kAuto, 20.0F}, .style = {.backgroundColor = kMarker}}
 				);
 			}
 		}

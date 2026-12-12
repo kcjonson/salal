@@ -1,6 +1,6 @@
 #include "diagnostics/CrashHandler.h"
 
-#include <utils/LogFile.h>
+#include <cedar/utils/LogFile.h>
 
 #include <algorithm>
 #include <atomic>
@@ -62,15 +62,15 @@ namespace app::detail {
 
 		// stderr, the log file and the report.
 		void out(std::string_view text) {
-			foundation::writeNative(reinterpret_cast<foundation::NativeFile>(GetStdHandle(STD_ERROR_HANDLE)), text);
-			foundation::writeNative(foundation::logFileHandle(), text);
+			cedar::writeNative(reinterpret_cast<cedar::NativeFile>(GetStdHandle(STD_ERROR_HANDLE)), text);
+			cedar::writeNative(cedar::logFileHandle(), text);
 			if (g_state->reportFile == INVALID_HANDLE_VALUE) {
 				g_state->reportFile = CreateFileW(
 					g_state->report.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr
 				);
 			}
 			if (g_state->reportFile != INVALID_HANDLE_VALUE) {
-				foundation::writeNative(reinterpret_cast<foundation::NativeFile>(g_state->reportFile), text);
+				cedar::writeNative(reinterpret_cast<cedar::NativeFile>(g_state->reportFile), text);
 			}
 		}
 

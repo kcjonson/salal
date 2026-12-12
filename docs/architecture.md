@@ -28,6 +28,34 @@ document is the one that is right.
 
 ## Libraries
 
+### Three repositories
+
+The renderer and the component library are their own repositories, so a project
+that is not a game can draw with one and build an interface with the other
+without taking an engine. Salal fetches both, pinned to a tag each
+(`FetchContent`, in the root `CMakeLists.txt`), and is what is left: the
+window, the frame, scenes, saves, device input and the dev server, plus the
+parts of `foundation` only a game wants.
+
+| Repository | Targets | Namespace | Headers |
+|---|---|---|---|
+| [cedar](https://github.com/kcjonson/cedar) | `cedar::core` (math types, colour, rect, styles, UTF-8, the log, resource paths), `cedar::renderer` | `cedar` | `<cedar/...>` |
+| [sitka](https://github.com/kcjonson/sitka) | `sitka::input` (the input types, the accumulator, `ActionMap`), `sitka::ui` | `sitka` | `<sitka/...>` |
+| salal | `salal::foundation` (the game PRNG, deterministic math, hash noise, arenas, the task pool, tunables), `salal::app` | `foundation`, `app` | unprefixed, as before |
+
+In the table below, `renderer` is `cedar::renderer` and `ui` is `sitka::ui`.
+The `foundation` row is split three ways: what the renderer needs went to
+`cedar::core`, the `input/` types went to `sitka::input`, which depends on
+nothing of cedar's or ui's so a game's sim can still take them, and the rest
+stayed. The rules in this document hold across the three as they held across
+the libraries of one.
+
+Two things stayed where they were and are owed a decision. The log lives in
+`cedar::core` because the renderer writes to it, and it still carries the
+engine's categories (`Engine`, `UI`, `Game`). And a theme's tokens still name
+their extension `salal` in `$extensions`, which is a file format the games'
+token files are written in.
+
 | Library | Owns | Does not own |
 |---|---|---|
 | `foundation` | math, platform abstraction, logging, memory arenas, resource handles, seeded PRNG, and the plain-data input types in `input/` (`Key`, `MouseButton`, `GamepadButton`, `GamepadAxis`, the event structs, the accumulator behind the per-tick `InputSnapshot`, the `ActionMap`), none of which include GLFW | anything that knows about pixels; the HTTP dev server, which is `app`'s (it moved there from worldsim's `libs/engine/debug` in phase 2) |
@@ -58,7 +86,7 @@ consumer wants one.
 
 The backend boundary in the `renderer` row has a settled direction and a
 design; decision G in [open-decisions.md](open-decisions.md) is settled
-(2026-10-26) and [renderer-boundary.md](renderer-boundary.md) holds the design
+(2026-10-26) and [renderer-boundary.md](https://github.com/kcjonson/cedar/blob/main/docs/renderer-boundary.md) holds the design
 and the PR sequence.
 The first two steps are in: no public renderer header (every header under
 `libs/renderer` outside `backend/`) reaches a GL, GLES, OpenGL, GLFW or glad
@@ -79,7 +107,7 @@ above is accurate for the code that exists.
 
 Fonts moving into `renderer` is settled, and forced. Worldsim's
 `renderer/primitives/Primitives.cpp:12` includes `ui/font/FontRenderer.h` and
-`Primitives.h:35` forward-declares `ui::FontRenderer` in its public API, the one
+`Primitives.h:35` forward-declares `sitka::FontRenderer` in its public API, the one
 place the renderer reaches up into ui, and `FontRenderer` itself depends on
 nothing else in ui. Moving it removes that knot and gives a game text without
 the `ui` library, which asteroids-roguelike's debug overlay needs from day one.
@@ -113,23 +141,26 @@ A library may depend only on layers below it. No cycles. Enforced through CMake
 target dependencies, not convention.
 
 ```
-app
+app                             salal
  |
-ui
+sitka::ui, sitka::input         sitka
  |
-renderer, foundation
+cedar::renderer, cedar::core    cedar
+
+foundation                      salal, beside the stack: it links none of the above
 ```
 
 `audio`, if adopted, sits beside `renderer` and depends on `foundation` only.
 
-And for consumers: **a game's simulation layer may depend on neither `renderer`
-nor `ui`.** That is what keeps determinism and headless testing possible, and it
+And for consumers: **a game's simulation layer may depend on neither
+`cedar::renderer` nor `sitka::ui`.** It may take `cedar::core` for the math
+types and `sitka::input` for the input types, neither of which draws. That is what keeps determinism and headless testing possible, and it
 is the first thing that quietly breaks if nobody is watching.
 
 ## The component model
 
 One node interface for every element, leaf shape or composite widget
-(decided 2026-10-30, [ui-design.md](ui-design.md)). A node renders its own
+(decided 2026-10-30, [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md)). A node renders its own
 draws only; the framework walks children, so every node is laid out, linted,
 hit-tested and focusable the same way, and a clickable Text or an Image drop
 target needs no new class. Widgets (Button, TextInput) are compositions of
@@ -165,7 +196,7 @@ with a conformance scorecard for both implementations
 partial of 100 required rules) and a 32-item worldsim gap list
 (`16-backend-opengl.md`). It is not adopted wholesale (decision C in
 [open-decisions.md](open-decisions.md)): phase 3 revisits it rule by rule on
-native merits, and [ui-design.md](ui-design.md) records where salal departs
+native merits, and [ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md) records where salal departs
 from it and why. Where ui-design.md and the spec disagree, ui-design.md wins.
 
 ## The frame contract
@@ -329,7 +360,7 @@ revision history was never updated. The code followed neither: each
 `Component` keeps its children by value in a per-parent bump arena with
 position-based handles (checked 2026-10-30). Salal's `ui` replaces that with a
 per-scene slot map and generational ids (decision F, settled in
-[ui-design.md](ui-design.md), "Component API"), the shape Rust UI frameworks
+[ui-design.md](https://github.com/kcjonson/sitka/blob/main/docs/ui-design.md), "Component API"), the shape Rust UI frameworks
 use, so the UI layer no longer carries the portability debt this section
 worried about.
 

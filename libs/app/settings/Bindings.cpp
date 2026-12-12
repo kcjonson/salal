@@ -2,7 +2,7 @@
 
 #include "input/ControlNames.h"
 
-#include <utils/Log.h>
+#include <cedar/utils/Log.h>
 
 #include <algorithm>
 #include <array>
@@ -20,12 +20,12 @@ namespace app {
 
 	namespace {
 
-		using foundation::Binding;
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::Key;
-		using foundation::MouseButton;
-		using foundation::StickDeadzone;
+		using sitka::Binding;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::Key;
+		using sitka::MouseButton;
+		using sitka::StickDeadzone;
 
 		constexpr const char* kActions = "actions";
 		constexpr const char* kSticks = "sticks";
@@ -200,7 +200,7 @@ namespace app {
 
 	} // namespace
 
-	void writeBindings(const foundation::ActionMap& map, nlohmann::json& section) {
+	void writeBindings(const sitka::ActionMap& map, nlohmann::json& section) {
 		if (!section.is_object()) {
 			section = nlohmann::json::object();
 		}
@@ -244,7 +244,7 @@ namespace app {
 		}
 	}
 
-	void readBindings(const nlohmann::json& section, foundation::ActionMap& map) {
+	void readBindings(const nlohmann::json& section, sitka::ActionMap& map) {
 		if (!section.is_object()) {
 			if (!section.is_null()) {
 				LOG_WARNING(Engine, "Bindings: the section is a %s, not an object; nothing read", section.type_name());

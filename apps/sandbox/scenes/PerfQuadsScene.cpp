@@ -4,8 +4,8 @@
 
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
 #include <random/Rng.h>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -23,9 +23,9 @@ namespace {
 	constexpr float		  kWidth = 1600.0F;
 	constexpr float		  kHeight = 900.0F;
 
-	const Foundation::Color kBackground(0.07F, 0.07F, 0.09F, 1.0F);
+	const cedar::Color kBackground(0.07F, 0.07F, 0.09F, 1.0F);
 
-	Foundation::Color colour(foundation::Rng& rng, float alpha) {
+	cedar::Color colour(foundation::Rng& rng, float alpha) {
 		return {(0.2F + (0.8F * rng.nextFloat())), (0.2F + (0.8F * rng.nextFloat())), (0.2F + (0.8F * rng.nextFloat())), alpha};
 	}
 
@@ -39,25 +39,25 @@ namespace {
 				const float h = 12.0F + (48.0F * rng.nextFloat());
 				const float radius = rng.nextFloat() < 0.6F ? 2.0F + (10.0F * rng.nextFloat()) : 0.0F;
 
-				Renderer::Primitives::RectArgs rect{
+				cedar::Primitives::RectArgs rect{
 					.bounds = {(kWidth - w) * rng.nextFloat(), (kHeight - h) * rng.nextFloat(), w, h},
 					.style = {.fill = colour(rng, 0.6F + (0.4F * rng.nextFloat()))},
 				};
 				if (rng.nextFloat() < 0.5F) {
-					rect.style.border = Foundation::BorderStyle{
+					rect.style.border = cedar::BorderStyle{
 						.color = colour(rng, 1.0F),
 						.width = 1.0F + (2.0F * rng.nextFloat()),
 						.cornerRadius = radius,
-						.position = static_cast<Foundation::BorderPosition>(rng.nextInt(0, 2)),
+						.position = static_cast<cedar::BorderPosition>(rng.nextInt(0, 2)),
 					};
 				} else if (radius > 0.0F) {
-					rect.style.border = Foundation::BorderStyle{.color = {0.0F, 0.0F, 0.0F, 0.0F}, .width = 0.0F, .cornerRadius = radius};
+					rect.style.border = cedar::BorderStyle{.color = {0.0F, 0.0F, 0.0F, 0.0F}, .width = 0.0F, .cornerRadius = radius};
 				}
 				if (rng.nextFloat() < 0.1F) {
-					rect.style.gradient = Foundation::LinearGradient{.from = colour(rng, 1.0F), .to = colour(rng, 1.0F)};
+					rect.style.gradient = cedar::LinearGradient{.from = colour(rng, 1.0F), .to = colour(rng, 1.0F)};
 				}
 				if (rng.nextFloat() < 0.05F) {
-					rect.style.boxShadow = Foundation::BoxShadow{.blur = 4.0F + (6.0F * rng.nextFloat()), .offset = {0.0F, 2.0F}};
+					rect.style.boxShadow = cedar::BoxShadow{.blur = 4.0F + (6.0F * rng.nextFloat()), .offset = {0.0F, 2.0F}};
 				}
 				rects.push_back(rect);
 			}
@@ -68,10 +68,10 @@ namespace {
 		void fixedUpdate(const app::TickContext& context) override { tick = context.tick; }
 
 		void render(float /*alpha*/) override {
-			namespace P = Renderer::Primitives;
+			namespace P = cedar::Primitives;
 			P::clear(kBackground);
 			const auto t = static_cast<float>(tick);
-			P::PushTransform(glm::translate(Foundation::Mat4(1.0F), {40.0F * std::sin(t * 0.02F), 30.0F * std::cos(t * 0.015F), 0.0F}));
+			P::PushTransform(glm::translate(cedar::Mat4(1.0F), {40.0F * std::sin(t * 0.02F), 30.0F * std::cos(t * 0.015F), 0.0F}));
 			for (const P::RectArgs& rect : rects) {
 				P::drawRect(rect);
 			}
@@ -81,8 +81,8 @@ namespace {
 		std::string exportState() const override { return R"({"rects":)" + std::to_string(rects.size()) + "}"; }
 
 	  private:
-		std::vector<Renderer::Primitives::RectArgs> rects;
-		uint64_t									tick = 0;
+		std::vector<cedar::Primitives::RectArgs> rects;
+		uint64_t								 tick = 0;
 	};
 
 } // namespace

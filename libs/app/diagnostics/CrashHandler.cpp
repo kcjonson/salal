@@ -1,6 +1,6 @@
 #include "diagnostics/CrashHandler.h"
 
-#include <utils/Log.h>
+#include <cedar/utils/Log.h>
 
 #include <cstdlib>
 #include <exception>

@@ -19,25 +19,25 @@ namespace app::testing {
 	  public:
 		struct Entry {
 			enum class Kind : std::uint8_t { Input, Connected, Disconnected };
-			Kind				   kind = Kind::Input;
-			foundation::InputEvent event{};
-			DeviceInfo			   device{}; // a connection's; a disconnection's id
-			double				   time = 0.0;
+			Kind			  kind = Kind::Input;
+			sitka::InputEvent event{};
+			DeviceInfo		  device{}; // a connection's; a disconnection's id
+			double			  time = 0.0;
 		};
 
-		void inputEvent(const foundation::InputEvent& event) override {
+		void inputEvent(const sitka::InputEvent& event) override {
 			entries.push_back({.kind = Entry::Kind::Input, .event = event, .time = event.time});
 		}
 		void deviceConnected(const DeviceInfo& device, double time) override {
 			entries.push_back({.kind = Entry::Kind::Connected, .device = device, .time = time});
 		}
-		void deviceDisconnected(foundation::DeviceId device, double time) override {
+		void deviceDisconnected(sitka::DeviceId device, double time) override {
 			entries.push_back({.kind = Entry::Kind::Disconnected, .device = {.id = device}, .time = time});
 		}
-		void framebufferResized(const Renderer::Viewport& viewport) override { resizes.push_back(viewport); }
+		void framebufferResized(const cedar::Viewport& viewport) override { resizes.push_back(viewport); }
 
-		std::vector<foundation::InputEvent> inputs() const {
-			std::vector<foundation::InputEvent> events;
+		std::vector<sitka::InputEvent> inputs() const {
+			std::vector<sitka::InputEvent> events;
 			for (const Entry& entry : entries) {
 				if (entry.kind == Entry::Kind::Input) {
 					events.push_back(entry.event);
@@ -55,12 +55,12 @@ namespace app::testing {
 			return lines;
 		}
 
-		std::vector<Entry>				entries;
-		std::vector<Renderer::Viewport> resizes;
+		std::vector<Entry>			 entries;
+		std::vector<cedar::Viewport> resizes;
 
 	  private:
 		static std::string describe(const Entry& entry) {
-			using Type = foundation::InputEvent::Type;
+			using Type = sitka::InputEvent::Type;
 			constexpr std::array<std::string_view, 15> kButtons{
 				"A",
 				"B",
@@ -89,7 +89,7 @@ namespace app::testing {
 				case Entry::Kind::Input:
 					break;
 			}
-			const foundation::InputEvent& event = entry.event;
+			const sitka::InputEvent& event = entry.event;
 			switch (event.type) {
 				case Type::ButtonDown:
 					return "ButtonDown " + index + " " + std::string(kButtons.at(static_cast<std::size_t>(event.button)));

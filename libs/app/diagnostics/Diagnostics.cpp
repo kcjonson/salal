@@ -4,8 +4,8 @@
 #include "diagnostics/CrashHandler.h"
 #include "storage/UserDirectories.h"
 
-#include <utils/Log.h>
-#include <utils/LogFile.h>
+#include <cedar/utils/Log.h>
+#include <cedar/utils/LogFile.h>
 
 #include <algorithm>
 #include <array>
@@ -83,7 +83,7 @@ namespace app {
 					++keeping;
 					continue;
 				}
-				if (!run.log.empty() && foundation::logFileInUse(run.log)) {
+				if (!run.log.empty() && cedar::logFileInUse(run.log)) {
 					continue;
 				}
 				for (const std::filesystem::path& file : run.files) {
@@ -153,7 +153,7 @@ namespace app {
 		// A crashed run's log joins its report, so it's kept as long as the crash is.
 		const Runs crashed = runsIn(crashes);
 		for (const auto& [name, run] : runsIn(logs)) {
-			if (!crashed.contains(name) || (!run.log.empty() && foundation::logFileInUse(run.log))) {
+			if (!crashed.contains(name) || (!run.log.empty() && cedar::logFileInUse(run.log))) {
 				continue;
 			}
 			for (const std::filesystem::path& file : run.files) {
@@ -193,7 +193,7 @@ namespace app {
 		std::unique_ptr<Diagnostics> diagnostics(new Diagnostics);
 		diagnostics->report = root / "crashes" / (run + ".txt");
 		const std::filesystem::path log = root / "logs" / (run + ".log");
-		if (foundation::openLogFile(log, limits.rollBytes, header)) {
+		if (cedar::openLogFile(log, limits.rollBytes, header)) {
 			diagnostics->log = log;
 		} else {
 			LOG_ERROR(Engine, "No log file: %s can't be opened", detail::pathText(log).c_str());
@@ -209,7 +209,7 @@ namespace app {
 	Diagnostics::~Diagnostics() {
 		crashHandler.reset();
 		if (!log.empty()) {
-			foundation::closeLogFile();
+			cedar::closeLogFile();
 		}
 	}
 

@@ -7,9 +7,9 @@
 
 #include "Scenes.h"
 
-#include <Texture.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/Texture.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
 #include <random/Rng.h>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -37,20 +37,20 @@ namespace {
 		kWords{"iron", "copper", "salvage", "fuel", "hull", "shield", "cargo", "engine", "sensor", "crew", "ammo", "reactor"};
 	constexpr std::array<const char*, 4> kUnits{"t", "kg", "%", "u/s"};
 
-	const Foundation::Color kBackground(0.08F, 0.08F, 0.1F, 1.0F);
-	const Foundation::Color kRowEven(0.12F, 0.12F, 0.15F, 1.0F);
-	const Foundation::Color kRowOdd(0.15F, 0.15F, 0.19F, 1.0F);
-	const Foundation::Color kLabel(0.85F, 0.85F, 0.9F, 1.0F);
-	const Foundation::Color kValue(0.55F, 0.9F, 0.65F, 1.0F);
-	const Foundation::Color kUnit(0.6F, 0.6F, 0.7F, 1.0F);
+	const cedar::Color kBackground(0.08F, 0.08F, 0.1F, 1.0F);
+	const cedar::Color kRowEven(0.12F, 0.12F, 0.15F, 1.0F);
+	const cedar::Color kRowOdd(0.15F, 0.15F, 0.19F, 1.0F);
+	const cedar::Color kLabel(0.85F, 0.85F, 0.9F, 1.0F);
+	const cedar::Color kValue(0.55F, 0.9F, 0.65F, 1.0F);
+	const cedar::Color kUnit(0.6F, 0.6F, 0.7F, 1.0F);
 
 	struct Row {
-		Foundation::Rect  background;
-		Foundation::Rect  icon;
-		Foundation::Color tint;
-		std::string		  label, value, unit;
-		Foundation::Vec2  labelAt, valueAt, unitAt;
-		float			  scale = 1.0F;
+		cedar::Rect	 background;
+		cedar::Rect	 icon;
+		cedar::Color tint;
+		std::string	 label, value, unit;
+		cedar::Vec2	 labelAt, valueAt, unitAt;
+		float		 scale = 1.0F;
 	};
 
 	class PerfTextScene final : public app::Scene {
@@ -111,7 +111,7 @@ namespace {
 						pixels[i + 3] = alpha;
 					}
 				}
-				icons[k] = Renderer::Primitives::createTexture({.width = kIconSize, .height = kIconSize, .pixels = pixels.data()});
+				icons[k] = cedar::Primitives::createTexture({.width = kIconSize, .height = kIconSize, .pixels = pixels.data()});
 			}
 		}
 
@@ -120,10 +120,10 @@ namespace {
 		void fixedUpdate(const app::TickContext& context) override { tick = context.tick; }
 
 		void render(float /*alpha*/) override {
-			namespace P = Renderer::Primitives;
+			namespace P = cedar::Primitives;
 			P::clear(kBackground);
 			P::PushTransform(
-				glm::translate(Foundation::Mat4(1.0F), {0.0F, std::round(6.0F * std::sin(static_cast<float>(tick) * 0.03F)), 0.0F})
+				glm::translate(cedar::Mat4(1.0F), {0.0F, std::round(6.0F * std::sin(static_cast<float>(tick) * 0.03F)), 0.0F})
 			);
 			for (const Header& header : headers) {
 				P::drawText(
@@ -149,14 +149,14 @@ namespace {
 
 	  private:
 		struct Header {
-			std::string		 text;
-			Foundation::Vec2 position;
+			std::string text;
+			cedar::Vec2 position;
 		};
 
-		std::vector<Header>					  headers;
-		std::vector<Row>					  rows;
-		std::array<Renderer::Texture, kIcons> icons;
-		uint64_t							  tick = 0;
+		std::vector<Header>				   headers;
+		std::vector<Row>				   rows;
+		std::array<cedar::Texture, kIcons> icons;
+		uint64_t						   tick = 0;
 	};
 
 } // namespace

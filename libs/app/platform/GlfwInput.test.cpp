@@ -14,11 +14,11 @@ namespace app {
 
 	namespace {
 
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
-		using foundation::Key;
-		using foundation::MouseButton;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
+		using sitka::Key;
+		using sitka::MouseButton;
 
 		constexpr int kRelease = 0; // GLFW_RELEASE
 		constexpr int kPress = 1;	// GLFW_PRESS
@@ -73,7 +73,7 @@ namespace app {
 		EXPECT_EQ(down.time, 1.5);
 		EXPECT_EQ(down.key, Key::W);
 		EXPECT_FALSE(down.repeat);
-		EXPECT_EQ(down.mods, foundation::ModShift | foundation::ModControl);
+		EXPECT_EQ(down.mods, sitka::ModShift | sitka::ModControl);
 
 		const InputEvent repeat = glfw::keyEvent(87, kRepeat, 0, 1.6);
 		EXPECT_EQ(repeat.type, InputEvent::Type::KeyDown);
@@ -83,7 +83,7 @@ namespace app {
 		const InputEvent up = glfw::keyEvent(87, kRelease, 0x3F, 1.7);
 		EXPECT_EQ(up.type, InputEvent::Type::KeyUp);
 		EXPECT_FALSE(up.repeat);
-		EXPECT_EQ(up.mods, foundation::ModShift | foundation::ModControl | foundation::ModAlt | foundation::ModSuper);
+		EXPECT_EQ(up.mods, sitka::ModShift | sitka::ModControl | sitka::ModAlt | sitka::ModSuper);
 
 		EXPECT_EQ(glfw::keyEvent(-1, kPress, 0, 0.0).key, Key::Unknown);
 	}
@@ -115,7 +115,7 @@ namespace app {
 		EXPECT_EQ(down.type, InputEvent::Type::PointerDown);
 		EXPECT_EQ(down.device, kMouse);
 		EXPECT_EQ(down.mouseButton, MouseButton::Button4);
-		EXPECT_EQ(down.mods, foundation::ModAlt);
+		EXPECT_EQ(down.mods, sitka::ModAlt);
 		EXPECT_EQ(down.position, glm::vec2(7.0F, 9.0F));
 		EXPECT_EQ(down.time, 4.0);
 

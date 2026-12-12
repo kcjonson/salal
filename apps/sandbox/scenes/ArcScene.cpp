@@ -5,8 +5,8 @@
 #include "DesignCanvas.h"
 #include "Scenes.h"
 
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -23,19 +23,19 @@ namespace {
 	constexpr float		  kCanvasWidth = 2000.0F;
 	constexpr float		  kCanvasHeight = 1380.0F;
 
-	const Foundation::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
-	const Foundation::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
-	const Foundation::Color kTrack(1.0F, 1.0F, 1.0F, 0.12F);
-	const Foundation::Color kValue(0.3F, 0.85F, 0.95F, 1.0F);
+	const cedar::Color kBackground(0.08F, 0.08F, 0.11F, 1.0F);
+	const cedar::Color kLabel(0.75F, 0.75F, 0.8F, 1.0F);
+	const cedar::Color kTrack(1.0F, 1.0F, 1.0F, 0.12F);
+	const cedar::Color kValue(0.3F, 0.85F, 0.95F, 1.0F);
 
 	// A label centred on `centreX`, its top at `top`.
 	void label(const std::string& text, float centreX, float top) {
-		Renderer::Primitives::drawText(
+		cedar::Primitives::drawText(
 			{.text = text,
 			 .position = {centreX - 300.0F, top},
 			 .scale = 1.5F,
 			 .color = kLabel,
-			 .hAlign = Foundation::HorizontalAlign::Center,
+			 .hAlign = cedar::HorizontalAlign::Center,
 			 .boxWidth = 600.0F}
 		);
 	}
@@ -45,7 +45,7 @@ namespace {
 		const char* name() const override { return kSceneName; }
 
 		void render(float /*alpha*/) override {
-			namespace P = Renderer::Primitives;
+			namespace P = cedar::Primitives;
 
 			P::clear(kBackground);
 			P::PushTransform(sandbox::designCanvas(kCanvasWidth, kCanvasHeight));
@@ -53,13 +53,13 @@ namespace {
 				{.text = "drawArc: an SDF ring, arc or pie; angles clockwise on screen from +x",
 				 .position = {60.0F, 30.0F},
 				 .scale = 2.0F,
-				 .color = Foundation::Color::white()}
+				 .color = cedar::Color::white()}
 			);
 
 			// Row 1: progress rings, a dim full track under a partial sweep from the top.
 			constexpr std::array<float, 6> kFractions = {0.0F, 0.1F, 0.25F, 0.5F, 0.75F, 1.0F};
 			for (std::size_t i = 0; i < kFractions.size(); ++i) {
-				const Foundation::Vec2 center(200.0F + (static_cast<float>(i) * 320.0F), 280.0F);
+				const cedar::Vec2 center(200.0F + (static_cast<float>(i) * 320.0F), 280.0F);
 				P::drawArc({.center = center, .innerRadius = 95.0F, .outerRadius = 120.0F, .color = kTrack});
 				P::drawArc(
 					{.center = center,
@@ -82,9 +82,9 @@ namespace {
 				 .color = {0.95F, 0.6F, 0.2F, 1.0F}}
 			);
 			label("pie, inner radius 0", 200.0F, 900.0F);
-			P::drawArc({.center = {560.0F, 700.0F}, .innerRadius = 119.0F, .outerRadius = 120.0F, .color = Foundation::Color::white()});
-			P::drawArc({.center = {560.0F, 700.0F}, .innerRadius = 98.0F, .outerRadius = 100.0F, .color = Foundation::Color::white()});
-			P::drawArc({.center = {560.0F, 700.0F}, .innerRadius = 77.0F, .outerRadius = 80.0F, .color = Foundation::Color::white()});
+			P::drawArc({.center = {560.0F, 700.0F}, .innerRadius = 119.0F, .outerRadius = 120.0F, .color = cedar::Color::white()});
+			P::drawArc({.center = {560.0F, 700.0F}, .innerRadius = 98.0F, .outerRadius = 100.0F, .color = cedar::Color::white()});
+			P::drawArc({.center = {560.0F, 700.0F}, .innerRadius = 77.0F, .outerRadius = 80.0F, .color = cedar::Color::white()});
 			label("1, 2 and 3 unit rings", 560.0F, 900.0F);
 			P::drawArc(
 				{.center = {920.0F, 700.0F},
@@ -126,11 +126,9 @@ namespace {
 			P::PushTransform(
 				glm::scale(
 					glm::rotate(
-						glm::translate(Foundation::Mat4(1.0F), Foundation::Vec3(250.0F, 1130.0F, 0.0F)),
-						kPi * 0.25F,
-						Foundation::Vec3(0.0F, 0.0F, 1.0F)
+						glm::translate(cedar::Mat4(1.0F), cedar::Vec3(250.0F, 1130.0F, 0.0F)), kPi * 0.25F, cedar::Vec3(0.0F, 0.0F, 1.0F)
 					),
-					Foundation::Vec3(1.5F, 1.5F, 1.0F)
+					cedar::Vec3(1.5F, 1.5F, 1.0F)
 				)
 			);
 			P::drawArc(

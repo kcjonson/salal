@@ -75,8 +75,8 @@ namespace app::detail {
 
 		std::string logJson(const LogEntry& entry) {
 			return dump({
-				{"level", foundation::levelToString(entry.level)},
-				{"category", foundation::categoryToString(entry.category)},
+				{"level", cedar::levelToString(entry.level)},
+				{"category", cedar::categoryToString(entry.category)},
 				{"message", entry.message},
 				{"timestamp", entry.timestamp},
 				{"file", entry.file != nullptr ? entry.file : ""},
@@ -220,7 +220,7 @@ namespace app::detail {
 		host->serverThread = std::thread([&server] { server.listen_after_bind(); });
 		// stop() does nothing until the server runs, so the destructor could otherwise miss it.
 		server.wait_until_ready();
-		foundation::Logger::setSink(&DevServerHost::sink, host.get());
+		cedar::Logger::setSink(&DevServerHost::sink, host.get());
 		LOG_INFO(Engine, "Dev server: http://%s:%d", kHost, host->boundPort);
 		return host;
 	}
@@ -232,7 +232,7 @@ namespace app::detail {
 		if (!serverThread.joinable()) {
 			return;
 		}
-		foundation::Logger::setSink(nullptr, nullptr);
+		cedar::Logger::setSink(nullptr, nullptr);
 		{
 			const std::lock_guard lock(mailbox);
 			stopping = true;
@@ -245,7 +245,7 @@ namespace app::detail {
 		LOG_INFO(Engine, "Dev server stopped");
 	}
 
-	void DevServerHost::sink(void* context, const foundation::LogRecord& record) {
+	void DevServerHost::sink(void* context, const cedar::LogRecord& record) {
 		LogEntry entry{
 			.level = record.level, .category = record.category, .timestamp = unixMilliseconds(), .file = record.file, .line = record.line
 		};
@@ -304,12 +304,12 @@ namespace app::detail {
 		changed.notify_all();
 	}
 
-	std::vector<foundation::InputEvent> DevServerHost::takeInput() {
+	std::vector<sitka::InputEvent> DevServerHost::takeInput() {
 		const std::lock_guard lock(mailbox);
 		return std::exchange(injected, {});
 	}
 
-	void DevServerHost::publish(const Foundation::PerformanceMetrics* latest, std::string topScene) {
+	void DevServerHost::publish(const cedar::PerformanceMetrics* latest, std::string topScene) {
 		const std::lock_guard lock(publishedMutex);
 		if (latest != nullptr) {
 			metrics = *latest;

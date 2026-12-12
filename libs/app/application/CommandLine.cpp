@@ -1,6 +1,6 @@
 #include "application/CommandLine.h"
 
-#include <utils/Log.h>
+#include <cedar/utils/Log.h>
 
 #include <charconv>
 #include <cstddef>

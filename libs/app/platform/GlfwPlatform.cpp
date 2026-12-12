@@ -7,8 +7,8 @@
 #include "platform/GlfwInput.h"
 #include "platform/Platform.h"
 
-#include <backend/gl/GLBackend.h>
-#include <utils/Log.h>
+#include <cedar/backend/gl/GLBackend.h>
+#include <cedar/utils/Log.h>
 
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
@@ -53,8 +53,8 @@ namespace app {
 			LOG_ERROR(Engine, "GLFW Error (%d): %s", error, description);
 		}
 
-		Renderer::Viewport viewportOf(GLFWwindow* window) {
-			Renderer::Viewport viewport;
+		cedar::Viewport viewportOf(GLFWwindow* window) {
+			cedar::Viewport viewport;
 			glfwGetWindowSize(window, &viewport.logicalWidth, &viewport.logicalHeight);
 			glfwGetFramebufferSize(window, &viewport.framebufferWidth, &viewport.framebufferHeight);
 			return viewport;
@@ -140,12 +140,12 @@ namespace app {
 				logWindow();
 				refreshCursor();
 				const bool hovered = glfwGetWindowAttrib(window, GLFW_HOVERED) == GLFW_TRUE;
-				for (const foundation::InputEvent& event : glfw::cursorAtOpen(hovered, cursor.x, cursor.y, glfwClock.now())) {
+				for (const sitka::InputEvent& event : glfw::cursorAtOpen(hovered, cursor.x, cursor.y, glfwClock.now())) {
 					relay.inputEvent(event);
 				}
 
 				// glfwInit found the pads already plugged in, before there was a callback to hear of them.
-				for (int jid = 0; jid < foundation::kMaxRealGamepads; ++jid) {
+				for (int jid = 0; jid < sitka::kMaxRealGamepads; ++jid) {
 					joystickConnected(jid);
 				}
 			}
@@ -169,10 +169,10 @@ namespace app {
 
 			const Clock& clock() const override { return glfwClock; }
 
-			Renderer::Viewport viewport() const override { return viewportOf(window); }
+			cedar::Viewport viewport() const override { return viewportOf(window); }
 
-			std::unique_ptr<Renderer::backend::Backend> createBackend() override {
-				std::unique_ptr<Renderer::backend::gl::GLBackend> backend = Renderer::backend::gl::GLBackend::create();
+			std::unique_ptr<cedar::backend::Backend> createBackend() override {
+				std::unique_ptr<cedar::backend::gl::GLBackend> backend = cedar::backend::gl::GLBackend::create();
 				if (backend == nullptr) {
 					return nullptr;
 				}
@@ -187,7 +187,7 @@ namespace app {
 				relay.attach(events);
 				glfwPollEvents();
 				const double now = glfwClock.now();
-				for (std::uint8_t pad = 0; pad < foundation::kMaxRealGamepads; ++pad) {
+				for (std::uint8_t pad = 0; pad < sitka::kMaxRealGamepads; ++pad) {
 					GLFWgamepadstate state;
 					if (gamepads.connected(pad) && glfwGetGamepadState(pad, &state) == GLFW_TRUE) {
 						gamepads.sample(pad, glfw::gamepadSample(state.buttons, state.axes, triggersSeen[pad]), now, relay);
@@ -262,7 +262,7 @@ namespace app {
 				glfwSetWindowPos(window, windowed.x, windowed.y);
 			}
 
-			std::optional<std::string> keyLabel(foundation::Key key) const override {
+			std::optional<std::string> keyLabel(sitka::Key key) const override {
 				// A key this keyboard lacks has no scancode, and glfwGetKeyName raises an error for it.
 				const int glfwKey = glfw::toGlfwKey(key);
 				if (glfwKey == GLFW_KEY_UNKNOWN || glfwGetKeyScancode(glfwKey) < 0) {
@@ -283,9 +283,9 @@ namespace app {
 			void setClipboardText(const std::string& text) override { glfwSetClipboardString(window, text.c_str()); }
 
 			// Each shape made the first time it's asked for; the default is GLFW's own arrow.
-			void setCursor(ui::Cursor cursor) override {
+			void setCursor(sitka::Cursor cursor) override {
 				const auto index = static_cast<std::size_t>(cursor);
-				if (cursor != ui::Cursor::Default && cursors.at(index) == nullptr) {
+				if (cursor != sitka::Cursor::Default && cursors.at(index) == nullptr) {
 					cursors.at(index) = glfwCreateStandardCursor(shapeOf(cursor));
 				}
 				glfwSetCursor(window, cursors.at(index));
@@ -302,21 +302,21 @@ namespace app {
 
 			static GlfwPlatform& from(GLFWwindow* window) { return *static_cast<GlfwPlatform*>(glfwGetWindowUserPointer(window)); }
 
-			static int shapeOf(ui::Cursor cursor) {
+			static int shapeOf(sitka::Cursor cursor) {
 				switch (cursor) {
-					case ui::Cursor::Pointer:
+					case sitka::Cursor::Pointer:
 						return GLFW_POINTING_HAND_CURSOR;
-					case ui::Cursor::Text:
+					case sitka::Cursor::Text:
 						return GLFW_IBEAM_CURSOR;
-					case ui::Cursor::Crosshair:
+					case sitka::Cursor::Crosshair:
 						return GLFW_CROSSHAIR_CURSOR;
-					case ui::Cursor::ResizeHorizontal:
+					case sitka::Cursor::ResizeHorizontal:
 						return GLFW_RESIZE_EW_CURSOR;
-					case ui::Cursor::ResizeVertical:
+					case sitka::Cursor::ResizeVertical:
 						return GLFW_RESIZE_NS_CURSOR;
-					case ui::Cursor::NotAllowed:
+					case sitka::Cursor::NotAllowed:
 						return GLFW_NOT_ALLOWED_CURSOR;
-					case ui::Cursor::Default:
+					case sitka::Cursor::Default:
 						break;
 				}
 				return GLFW_ARROW_CURSOR;
@@ -341,7 +341,7 @@ namespace app {
 					platform.refreshCursor();
 				}
 				platform.relay.inputEvent({
-					.type = platform.hasFocus ? foundation::InputEvent::Type::FocusGained : foundation::InputEvent::Type::FocusLost,
+					.type = platform.hasFocus ? sitka::InputEvent::Type::FocusGained : sitka::InputEvent::Type::FocusLost,
 					.time = platform.glfwClock.now(),
 				});
 			}
@@ -358,8 +358,8 @@ namespace app {
 
 			// The last position is what button and scroll events carry, in order with the moves.
 			static void cursorPosCallback(GLFWwindow* window, double x, double y) {
-				GlfwPlatform&				 platform = from(window);
-				const foundation::InputEvent event = glfw::cursorPosEvent(x, y, platform.glfwClock.now());
+				GlfwPlatform&			platform = from(window);
+				const sitka::InputEvent event = glfw::cursorPosEvent(x, y, platform.glfwClock.now());
 				platform.cursor = event.position;
 				platform.relay.inputEvent(event);
 			}
@@ -380,7 +380,7 @@ namespace app {
 			}
 
 			static void joystickCallback(int jid, int event) {
-				if (g_glfwPlatform == nullptr || jid < 0 || jid >= foundation::kMaxRealGamepads) {
+				if (g_glfwPlatform == nullptr || jid < 0 || jid >= sitka::kMaxRealGamepads) {
 					return;
 				}
 				if (event == GLFW_CONNECTED) {
@@ -422,7 +422,7 @@ namespace app {
 				if (minimum.width <= 0 && minimum.height <= 0) {
 					return;
 				}
-				const Renderer::Viewport now = viewportOf(window);
+				const cedar::Viewport now = viewportOf(window);
 				if (now.logicalWidth <= 0 || now.logicalHeight <= 0 || now.framebufferWidth <= 0 || now.framebufferHeight <= 0) {
 					return; // minimized
 				}
@@ -455,9 +455,9 @@ namespace app {
 			// which is the monitor's own pixels at any display scale (the process is per-monitor DPI aware
 			// on Windows, by GLFW at init and by the game's manifest, salal_windows_manifest).
 			void logWindow() const {
-				[[maybe_unused]] const Renderer::Viewport now = viewportOf(window);
-				[[maybe_unused]] float					  scaleX = 1.0F;
-				[[maybe_unused]] float					  scaleY = 1.0F;
+				[[maybe_unused]] const cedar::Viewport now = viewportOf(window);
+				[[maybe_unused]] float				   scaleX = 1.0F;
+				[[maybe_unused]] float				   scaleY = 1.0F;
 				glfwGetWindowContentScale(window, &scaleX, &scaleY);
 				LOG_INFO(
 					Engine,
@@ -498,20 +498,20 @@ namespace app {
 				);
 			}
 
-			GLFWwindow*																	  window;
-			std::array<GLFWcursor*, static_cast<std::size_t>(ui::Cursor::NotAllowed) + 1> cursors{}; // made as asked for
-			GlfwClock																	  glfwClock;
-			bool																		  hasFocus;
-			std::optional<int>															  fullscreenIndex;
-			WindowRect																	  windowed;
-			bool																		  swapInterval;
-			Extent																		  minimum;		   // framebuffer pixels; 0 for none
-			Extent																		  minimumOnScreen; // as GLFW's limits have it now
-			bool																		  background;
-			glm::vec2																	  cursor{};
-			EventRelay																	  relay;
-			GamepadTracker																  gamepads;
-			std::array<glfw::TriggersSeen, foundation::kMaxRealGamepads>				  triggersSeen{};
+			GLFWwindow*																		 window;
+			std::array<GLFWcursor*, static_cast<std::size_t>(sitka::Cursor::NotAllowed) + 1> cursors{}; // made as asked for
+			GlfwClock																		 glfwClock;
+			bool																			 hasFocus;
+			std::optional<int>																 fullscreenIndex;
+			WindowRect																		 windowed;
+			bool																			 swapInterval;
+			Extent																			 minimum; // framebuffer pixels; 0 for none
+			Extent													minimumOnScreen;				  // as GLFW's limits have it now
+			bool													background;
+			glm::vec2												cursor{};
+			EventRelay												relay;
+			GamepadTracker											gamepads;
+			std::array<glfw::TriggersSeen, sitka::kMaxRealGamepads> triggersSeen{};
 		};
 
 		// sizePercent of the primary monitor's work area, centred in it. Null, logged, with no monitor or

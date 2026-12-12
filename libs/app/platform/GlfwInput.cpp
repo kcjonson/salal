@@ -10,10 +10,10 @@ namespace app::glfw {
 
 	namespace {
 
-		using foundation::GamepadAxis;
-		using foundation::GamepadButton;
-		using foundation::InputEvent;
-		using foundation::Key;
+		using sitka::GamepadAxis;
+		using sitka::GamepadButton;
+		using sitka::InputEvent;
+		using sitka::Key;
 
 		constexpr std::size_t kKeyCount = static_cast<std::size_t>(Key::Count);
 
@@ -162,17 +162,17 @@ namespace app::glfw {
 		}();
 
 		static_assert(
-			GLFW_MOD_SHIFT == foundation::ModShift && GLFW_MOD_CONTROL == foundation::ModControl && GLFW_MOD_ALT == foundation::ModAlt &&
-			GLFW_MOD_SUPER == foundation::ModSuper
+			GLFW_MOD_SHIFT == sitka::ModShift && GLFW_MOD_CONTROL == sitka::ModControl && GLFW_MOD_ALT == sitka::ModAlt &&
+			GLFW_MOD_SUPER == sitka::ModSuper
 		);
 		constexpr int kModMask = GLFW_MOD_SHIFT | GLFW_MOD_CONTROL | GLFW_MOD_ALT | GLFW_MOD_SUPER;
 
-		static_assert(GLFW_MOUSE_BUTTON_LAST + 1 == static_cast<int>(foundation::MouseButton::Count));
+		static_assert(GLFW_MOUSE_BUTTON_LAST + 1 == static_cast<int>(sitka::MouseButton::Count));
 		static_assert(GLFW_GAMEPAD_BUTTON_LAST + 1 == static_cast<int>(GamepadButton::Count));
 		static_assert(GLFW_GAMEPAD_BUTTON_DPAD_LEFT == static_cast<int>(GamepadButton::DpadLeft));
 		static_assert(GLFW_GAMEPAD_AXIS_LAST + 1 == static_cast<int>(GamepadAxis::Count));
 		static_assert(GLFW_GAMEPAD_AXIS_LEFT_TRIGGER == static_cast<int>(GamepadAxis::LeftTrigger));
-		static_assert(GLFW_JOYSTICK_LAST + 1 == foundation::kMaxRealGamepads);
+		static_assert(GLFW_JOYSTICK_LAST + 1 == sitka::kMaxRealGamepads);
 
 		std::uint8_t modsOf(int mods) {
 			return static_cast<std::uint8_t>(mods & kModMask);
@@ -227,7 +227,7 @@ namespace app::glfw {
 			.device = kMouse,
 			.time = time,
 			.mods = modsOf(mods),
-			.mouseButton = static_cast<foundation::MouseButton>(button),
+			.mouseButton = static_cast<sitka::MouseButton>(button),
 			.position = cursor,
 		};
 	}

@@ -21,6 +21,15 @@
       "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
+      "name": "local",
+      "displayName": "Local (cedar and sitka from sibling checkouts instead of fetched tags)",
+      "inherits": "default",
+      "cacheVariables": {
+        "FETCHCONTENT_SOURCE_DIR_CEDAR": "${sourceDir}/../cedar",
+        "FETCHCONTENT_SOURCE_DIR_SITKA": "${sourceDir}/../sitka"
+      }
+    },
+    {
       "name": "windows",
       "displayName": "Windows (Ninja Multi-Config, MSVC + ccache)",
       "inherits": "base",
@@ -34,6 +43,7 @@
   ],
   "buildPresets": [
     { "name": "default", "configurePreset": "default" },
+    { "name": "local", "configurePreset": "local" },
     { "name": "windows", "configurePreset": "windows", "configuration": "Debug" },
     { "name": "windows-relwithdebinfo", "configurePreset": "windows", "configuration": "RelWithDebInfo" }
   ]

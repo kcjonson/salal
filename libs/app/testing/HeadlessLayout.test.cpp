@@ -6,7 +6,7 @@
 
 #include "tests/AppHarness.h"
 
-#include <ui/shapes/Rectangle.h>
+#include <sitka/shapes/Rectangle.h>
 
 #include <gtest/gtest.h>
 
@@ -28,13 +28,13 @@ namespace app::testing {
 			bool		framed() const override { return true; }
 			void		render(float /*alpha*/) override {}
 			void		onEnter(App& /*app*/) override {
-				   ui::Ref<ui::Component> panel = root().addChild<ui::Rectangle>({.id = "panel", .size = {1900.0F, 1000.0F}});
-				   list = panel.addChild<ui::Component>({.id = "list", .size = {200.0F, 300.0F}, .overflow = ui::Overflow::Scroll});
-				   rows = list.addChild<ui::Rectangle>({.id = "rows", .size = {200.0F, 100.0F}});
+				   sitka::Ref<sitka::Component> panel = root().addChild<sitka::Rectangle>({.id = "panel", .size = {1900.0F, 1000.0F}});
+				   list = panel.addChild<sitka::Component>({.id = "list", .size = {200.0F, 300.0F}, .overflow = sitka::Overflow::Scroll});
+				   rows = list.addChild<sitka::Rectangle>({.id = "rows", .size = {200.0F, 100.0F}});
 			}
 
-			ui::Ref<ui::Component> list;
-			ui::Ref<ui::Rectangle> rows;
+			sitka::Ref<sitka::Component> list;
+			sitka::Ref<sitka::Rectangle> rows;
 		};
 
 		// The panel on a canvas too small for it: past its root, and past the window.

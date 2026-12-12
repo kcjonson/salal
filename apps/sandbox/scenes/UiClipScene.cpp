@@ -6,10 +6,10 @@
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <graphics/Color.h>
-#include <primitives/Primitives.h>
-#include <ui/shapes/Rectangle.h>
-#include <ui/shapes/Text.h>
+#include <cedar/graphics/Color.h>
+#include <cedar/primitives/Primitives.h>
+#include <sitka/shapes/Rectangle.h>
+#include <sitka/shapes/Text.h>
 
 #include <cmath>
 #include <string>
@@ -21,17 +21,17 @@ namespace {
 	constexpr int		  kRows = 12;
 	constexpr float		  kRowHeight = 34.0F;
 
-	const Foundation::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
-	const Foundation::Color kFrame(0.2F, 0.2F, 0.26F, 1.0F);
-	const Foundation::Color kEdge(1.0F, 0.8F, 0.3F, 1.0F);
+	const cedar::Color kBackground(0.1F, 0.1F, 0.12F, 1.0F);
+	const cedar::Color kFrame(0.2F, 0.2F, 0.26F, 1.0F);
+	const cedar::Color kEdge(1.0F, 0.8F, 0.3F, 1.0F);
 
-	using ui::Component;
-	using ui::Overflow;
-	using ui::Rectangle;
-	using ui::Ref;
-	using ui::Text;
+	using sitka::Component;
+	using sitka::Overflow;
+	using sitka::Rectangle;
+	using sitka::Ref;
+	using sitka::Text;
 
-	Foundation::Color rowColour(int index) {
+	cedar::Color rowColour(int index) {
 		const float hue = static_cast<float>(index) / static_cast<float>(kRows);
 		return {0.3F + (0.5F * hue), 0.4F, 0.8F - (0.5F * hue), 1.0F};
 	}
@@ -44,12 +44,12 @@ namespace {
 			root().addChild<Text>(
 				{.id = "title",
 				 .position = {30.0F, 24.0F},
-				 .style = {.color = Foundation::Color::white(), .fontSize = 20.0F},
+				 .style = {.color = cedar::Color::white(), .fontSize = 20.0F},
 				 .text = "Clipping (C toggles)"}
 			);
 
-			Ref<Rectangle>						basic = clipped("basic", {40.0F, 90.0F}, {300.0F, 80.0F});
-			const std::vector<Foundation::Vec2> past{{-40.0F, 4.0F}, {180.0F, 4.0F}, {60.0F, 60.0F}}; // the left, right and bottom edges
+			Ref<Rectangle>				   basic = clipped("basic", {40.0F, 90.0F}, {300.0F, 80.0F});
+			const std::vector<cedar::Vec2> past{{-40.0F, 4.0F}, {180.0F, 4.0F}, {60.0F, 60.0F}}; // the left, right and bottom edges
 			for (int i = 0; i < 3; ++i) {
 				Ref<Rectangle> row = basic.addChild<Rectangle>({
 					.position = past[static_cast<std::size_t>(i)],
@@ -66,7 +66,7 @@ namespace {
 				.id = "inner",
 				.position = {110.0F, 80.0F},
 				.size = {200.0F, 140.0F},
-				.style = {.backgroundColor = Foundation::Color(0.35F, 0.25F, 0.3F)},
+				.style = {.backgroundColor = cedar::Color(0.35F, 0.25F, 0.3F)},
 				.overflow = Overflow::Clip,
 			});
 			clips.push_back(inner);
@@ -78,19 +78,19 @@ namespace {
 			list = viewport.addChild<Component>({
 				.id = "list",
 				.position = {0.0F, 0.0F},
-				.size = {ui::percent(100.0F), ui::kAuto},
-				.layout = {.display = ui::Display::Flex, .flexDirection = ui::FlexDirection::Column, .gap = 2.0F, .padding = 4.0F},
+				.size = {sitka::percent(100.0F), sitka::kAuto},
+				.layout = {.display = sitka::Display::Flex, .flexDirection = sitka::FlexDirection::Column, .gap = 2.0F, .padding = 4.0F},
 			});
 			for (int i = 0; i < kRows; ++i) {
 				Ref<Rectangle> row = list.addChild<Rectangle>(
-					{.size = {ui::kAuto, kRowHeight}, .style = {.backgroundColor = rowColour(i), .borderRadius = 4.0F}}
+					{.size = {sitka::kAuto, kRowHeight}, .style = {.backgroundColor = rowColour(i), .borderRadius = 4.0F}}
 				);
 				row.addChild<Text>({.position = {10.0F, 9.0F}, .style = {.fontSize = 14.0F}, .text = "Row " + std::to_string(i + 1)});
 			}
 		}
 
-		bool handleEvent(const foundation::InputEvent& event) override {
-			if (event.type != foundation::InputEvent::Type::KeyDown || event.key != foundation::Key::C) {
+		bool handleEvent(const sitka::InputEvent& event) override {
+			if (event.type != sitka::InputEvent::Type::KeyDown || event.key != sitka::Key::C) {
 				return false;
 			}
 			clipping = !clipping;
@@ -110,11 +110,11 @@ namespace {
 			}
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(kBackground); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
 
 	  private:
 		// A framed box that clips what's in it, kept for the toggle.
-		Ref<Rectangle> clipped(const char* id, Foundation::Vec2 position, Foundation::Vec2 size) {
+		Ref<Rectangle> clipped(const char* id, cedar::Vec2 position, cedar::Vec2 size) {
 			Ref<Rectangle> box = root().addChild<Rectangle>({
 				.id = id,
 				.position = position,

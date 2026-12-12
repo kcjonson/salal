@@ -3,7 +3,7 @@
 
 #include "platform/Platform.h"
 
-#include <utils/Log.h>
+#include <cedar/utils/Log.h>
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
@@ -16,8 +16,8 @@ namespace app {
 
 	namespace {
 #ifdef DEVELOPMENT_BUILD
-		void countErrors(void* context, const foundation::LogRecord& record) {
-			if (record.level == foundation::LogLevel::Error) {
+		void countErrors(void* context, const cedar::LogRecord& record) {
+			if (record.level == cedar::LogLevel::Error) {
 				++*static_cast<int*>(context);
 			}
 		}
@@ -64,18 +64,18 @@ namespace app {
 		if (platform == nullptr) {
 			GTEST_SKIP() << "No window with a GL 3.3 core context here";
 		}
-		EXPECT_TRUE(platform->keyLabel(foundation::Key::A).has_value());
-		EXPECT_EQ(platform->keyLabel(foundation::Key::Escape), std::nullopt);
-		EXPECT_EQ(platform->keyLabel(foundation::Key::Unknown), std::nullopt);
+		EXPECT_TRUE(platform->keyLabel(sitka::Key::A).has_value());
+		EXPECT_EQ(platform->keyLabel(sitka::Key::Escape), std::nullopt);
+		EXPECT_EQ(platform->keyLabel(sitka::Key::Unknown), std::nullopt);
 
 		[[maybe_unused]] int errors = 0;
 #ifdef DEVELOPMENT_BUILD
-		foundation::Logger::setSink(countErrors, &errors);
+		cedar::Logger::setSink(countErrors, &errors);
 #endif
-		platform->keyLabel(foundation::Key::World1);
-		platform->keyLabel(foundation::Key::World2);
+		platform->keyLabel(sitka::Key::World1);
+		platform->keyLabel(sitka::Key::World2);
 #ifdef DEVELOPMENT_BUILD
-		foundation::Logger::setSink(nullptr, nullptr);
+		cedar::Logger::setSink(nullptr, nullptr);
 		EXPECT_EQ(errors, 0);
 #endif
 	}

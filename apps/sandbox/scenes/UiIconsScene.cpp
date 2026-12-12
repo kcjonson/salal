@@ -1,16 +1,16 @@
-// ui_icons: ui::Icon from the sandbox's own icons (apps/sandbox/icons/, built by salal_icons()):
+// ui_icons: sitka::Icon from the sandbox's own icons (apps/sandbox/icons/, built by sitka_icons()):
 // every icon at the sizes a UI uses, tinted in the theme's tones, an icon beside text in one
 // glyph run, and a name the atlas doesn't have, which draws nothing.
 
 #include "Scenes.h"
 
 #include <application/App.h>
-#include <primitives/Primitives.h>
+#include <cedar/primitives/Primitives.h>
 #include <sandbox_icons/Icons.h>
-#include <ui/shapes/Icon.h>
-#include <ui/shapes/Text.h>
-#include <ui/theme/Tokens.h>
-#include <ui/theme/Variants.h>
+#include <sitka/shapes/Icon.h>
+#include <sitka/shapes/Text.h>
+#include <sitka/theme/Tokens.h>
+#include <sitka/theme/Variants.h>
 
 #include <array>
 #include <string>
@@ -19,11 +19,11 @@ namespace {
 
 	constexpr const char* kSceneName = "ui_icons";
 
-	using ui::Component;
-	using ui::Icon;
-	using ui::Ref;
-	using ui::Text;
-	namespace styles = ui::styles;
+	using sitka::Component;
+	using sitka::Icon;
+	using sitka::Ref;
+	using sitka::Text;
+	namespace styles = sitka::styles;
 
 	constexpr std::array<const char*, 6> kNames{"arrow-up", "caret-down", "check", "close", "frame", "heart"};
 
@@ -40,7 +40,7 @@ namespace {
 			besideText(stage);
 		}
 
-		void render(float /*alpha*/) override { Renderer::Primitives::clear(ui().getTheme().get(ui::tokens::color::surface::base)); }
+		void render(float /*alpha*/) override { cedar::Primitives::clear(ui().getTheme().get(sitka::tokens::color::surface::base)); }
 
 	  private:
 		static void sizes(Ref<Component> stage) {
@@ -69,14 +69,19 @@ namespace {
 		}
 
 		void tones(Ref<Component> stage) {
-			const std::array<ui::Tone, 6> kTones{
-				ui::Tone::Default, ui::Tone::Accent, ui::Tone::Info, ui::Tone::Positive, ui::Tone::Warning, ui::Tone::Danger
+			const std::array<sitka::Tone, 6> kTones{
+				sitka::Tone::Default,
+				sitka::Tone::Accent,
+				sitka::Tone::Info,
+				sitka::Tone::Positive,
+				sitka::Tone::Warning,
+				sitka::Tone::Danger
 			};
 			for (std::size_t i = 0; i < kTones.size(); ++i) {
 				stage.addChild<Icon>({
 					.position = {static_cast<float>(i) * 44.0F, 400.0F},
 					.size = {32.0F, 32.0F},
-					.style = {.color = ui::toneColors(ui().getTheme(), kTones[i]).color},
+					.style = {.color = sitka::toneColors(ui().getTheme(), kTones[i]).color},
 					.name = kNames[i],
 				});
 			}
