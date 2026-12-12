@@ -49,9 +49,9 @@ headless tests, a scene at each window size its players have, calls
 The sandbox scenes are the rendering test pages, for manual testing by people
 and agents and for the scene diffs: one scene per primitive or feature
 (`sdf_minimal`, `polygon`, `arc`, `polyline`, `blend`, `input_test`,
-`fill_hook`, `border`, and ui's `ui_` scenes; the `perf_` scenes are the perf suite's,
-below). A new
-drawing feature adds a scene or extends one.
+`fill_hook`, `border`, `mask`, `mesh_edge`, and ui's `ui_` scenes; the `perf_`
+scenes are the perf suite's, below). A new drawing feature adds a scene or
+extends one.
 
 When drawing or rendering code changes (`libs/renderer`'s primitives, shaders
 and backend, ui's drawing), the scene diff runs before committing: it builds

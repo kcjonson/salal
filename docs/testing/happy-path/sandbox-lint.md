@@ -2,7 +2,7 @@
 
 Each scene started with `--scene=<name>`, `/api/ui/lint` read once it has drawn, and after any step below.
 
-1. `sdf_minimal`, `polygon`, `arc`, `polyline`, `blend`, `input_test`, `fill_hook`, `border` and `mask`: lint count 0, with no ui to check.
+1. `sdf_minimal`, `polygon`, `arc`, `polyline`, `blend`, `input_test`, `fill_hook`, `border`, `mask` and `mesh_edge`: lint count 0, with no ui to check.
 2. `fill_hook`'s screenshot: amber and teal stripes in every rect but "no hook", cut by each rect's rounded corners and inside its border, cropped by the clip, turned with the 15-degree rect, the bar showing through the translucent one, and the last rect's stripes half a stripe over from the one before it.
 3. `ui_order`, `ui_text`, `ui_layout`, `ui_grid`, `ui_clip`, `ui_scroll`, `ui_motion` and `ui_icons`: lint count 0.
 4. `ui_theme`: count 0; press T for light: still 0.
@@ -21,3 +21,4 @@ Each scene started with `--scene=<name>`, `/api/ui/lint` read once it has drawn,
 17. `polygon`'s screenshot: right of the five rocks, a blue shield shaded light to dark, ringed in cream, with a cream star on it, labelled "embedded SVG".
 18. `ui_drag`: count 0, and still 0 after a drag dropped on a target and one cancelled.
 19. `mask`'s screenshot: flat slate outside the seen area (a wide L, a box abutting its lower right and a leg reaching out of its bottom), its edge a soft fade a feather wide on the seen side with no line where the dashed record-cell edge, the abutting box or the leg meets it; inside, the tiles show at half dark but in the sights: two overlapping circles (one notched by a rock, a soft trunk shadow reaching into its neighbour without darkening it), a thin beam never fully bright, a room lit to its walls with a beam out its doorway, two abutting boxes, an L, and fifty drifting circles each with a faint trunk shadow, every sight fading softly at its rim; the labels and the picker tab draw over it all, undimmed.
+20. `mesh_edge`'s screenshot: three rows of one cream bar turned 20 degrees, six sizes each. The top row's edges are smooth along the slope at every size, with square corners; the middle row's step like stairs; the bottom row's fade over a band that widens with the bar until the largest is plainly blurred. On the right two translucent bars cross, blue and orange, with smooth edges and a third colour where they overlap.
