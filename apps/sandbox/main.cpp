@@ -36,8 +36,8 @@ namespace {
 	}};
 
 	// In the picker's order; the first is where the sandbox starts without --scene.
-	const std::array<const sandbox::SceneInfo*, 30> kScenes{
-		// The renderer's, from worldsim, then the fill hook's, border's and mask's.
+	const std::array<const sandbox::SceneInfo*, 31> kScenes{
+		// The renderer's, from worldsim, then the fill hook's, border's, mask's and mesh edge's.
 		&sandbox::kSdfMinimalScene,
 		&sandbox::kPolygonScene,
 		&sandbox::kArcScene,
@@ -47,6 +47,7 @@ namespace {
 		&sandbox::kFillHookScene,
 		&sandbox::kBorderScene,
 		&sandbox::kMaskScene,
+		&sandbox::kMeshEdgeScene,
 		// ui's.
 		&sandbox::kUiOrderScene,
 		&sandbox::kUiTextScene,
