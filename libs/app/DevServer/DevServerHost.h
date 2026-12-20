@@ -125,7 +125,7 @@ namespace app::detail {
 		std::deque<std::shared_ptr<DevJob>> screenshots;
 		std::deque<std::shared_ptr<DevJob>> states;
 		std::vector<sitka::InputEvent>		injected;
-		VirtualPads							virtualPads{};
+		InjectedDevices						injectedDevices{};
 		bool								stopping = false;
 		bool								shutdownComplete = false;
 

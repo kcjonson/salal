@@ -1169,6 +1169,34 @@ namespace app::testing {
 		EXPECT_EQ(typesOf(scene.events), (std::vector{InputEvent::Type::KeyDown, InputEvent::Type::Char, InputEvent::Type::KeyUp}));
 	}
 
+	// An injected modifier is held from its keydown to its keyup, across requests: the snapshot's mods
+	// read it, and a click's press and release carry it, as a real Ctrl-click's do.
+	TEST_F(DevServerTest, AnInjectedModifierIsHeldUntilItsKeyup) {
+		serve();
+		app->scenes().push<MainScene>();
+		frame();
+		EXPECT_EQ(get("/api/input?ev=keydown,ctrl").status, 200);
+		frame();
+		EXPECT_TRUE(keyIn(top<MainScene>().ticks.back(), Key::LeftControl).down);
+		EXPECT_EQ(top<MainScene>().ticks.back().mods, sitka::ModControl);
+
+		EXPECT_EQ(get("/api/input?ev=click,30,40").status, 200);
+		frame();
+		const MainScene& scene = top<MainScene>();
+		const auto		 pressed = std::ranges::find(scene.events, InputEvent::Type::PointerDown, &InputEvent::type);
+		ASSERT_NE(pressed, scene.events.end());
+		EXPECT_EQ(pressed->mods, sitka::ModControl);
+		EXPECT_EQ(scene.events.back().type, InputEvent::Type::PointerUp);
+		EXPECT_EQ(scene.events.back().mods, sitka::ModControl);
+		EXPECT_EQ(scene.ticks.back().mods, sitka::ModControl);
+
+		EXPECT_EQ(get("/api/input?ev=keyup,ctrl&ev=click,30,40").status, 200);
+		frame();
+		EXPECT_EQ(top<MainScene>().events.back().mods, 0);
+		EXPECT_EQ(top<MainScene>().ticks.back().mods, 0);
+		EXPECT_FALSE(keyIn(top<MainScene>().ticks.back(), Key::LeftControl).down);
+	}
+
 	TEST_F(DevServerTest, BadInputIsA400AndQueuesNothing) {
 		serve();
 		app->scenes().push<MainScene>();

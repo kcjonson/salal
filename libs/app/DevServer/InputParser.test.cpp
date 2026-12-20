@@ -29,13 +29,20 @@ namespace app::detail {
 		constexpr DeviceId kVpad0{.kind = DeviceKind::Gamepad, .index = 16};
 		constexpr DeviceId kVpad3{.kind = DeviceKind::Gamepad, .index = 19};
 
+		ParsedInput parse(std::vector<std::string> evs, InjectedDevices& devices) {
+			return parseInputEvents(evs, devices);
+		}
+
 		ParsedInput parse(std::vector<std::string> evs, VirtualPads& pads) {
-			return parseInputEvents(evs, pads);
+			InjectedDevices	  devices{.pads = pads};
+			const ParsedInput parsed = parseInputEvents(evs, devices);
+			pads = devices.pads;
+			return parsed;
 		}
 
 		ParsedInput parse(std::vector<std::string> evs) {
-			VirtualPads pads{};
-			return parseInputEvents(evs, pads);
+			InjectedDevices devices{};
+			return parseInputEvents(evs, devices);
 		}
 
 		std::string errorOf(const std::string& ev) {
@@ -114,6 +121,61 @@ namespace app::detail {
 			EXPECT_EQ(parsed.events[i].key, expected[i].second) << i;
 			EXPECT_EQ(parsed.events[i].device, kKeyboard) << i;
 		}
+	}
+
+	// A held modifier is on every key, down and up event after its press, until its release, as GLFW
+	// sets mods; moves, scrolls and chars carry none, as GLFW's don't.
+	TEST(InputParserTest, AHeldModifierIsOnTheKeyAndButtonEventsUntilItsRelease) {
+		InjectedDevices	  devices{};
+		const ParsedInput held = parse({"keydown,ctrl", "keydown,Shift", "click,1,2", "char,65", "scroll,1,2,1", "keydown,s"}, devices);
+		ASSERT_TRUE(held.error.empty()) << held.error;
+		constexpr std::uint8_t							 kBoth = sitka::ModControl | sitka::ModShift;
+		const std::vector<std::pair<Type, std::uint8_t>> expected{
+			{Type::KeyDown, sitka::ModControl},
+			{Type::KeyDown, kBoth},
+			{Type::PointerEnter, 0},
+			{Type::PointerMove, 0},
+			{Type::PointerDown, kBoth},
+			{Type::PointerUp, kBoth},
+			{Type::Char, 0},
+			{Type::PointerEnter, 0},
+			{Type::Scroll, 0},
+			{Type::KeyDown, kBoth},
+		};
+		ASSERT_EQ(held.events.size(), expected.size());
+		for (std::size_t i = 0; i < expected.size(); ++i) {
+			EXPECT_EQ(held.events[i].type, expected[i].first) << i;
+			EXPECT_EQ(held.events[i].mods, expected[i].second) << i;
+		}
+		EXPECT_EQ(held.events[0].key, Key::LeftControl);
+		EXPECT_EQ(devices.mods, kBoth);
+
+		// Held across requests, through a drag, until each is released.
+		const ParsedInput dragged = parse({"drag,0,0,40,0", "keyup,shift", "click,5,5", "keyup,CTRL", "click,6,6"}, devices);
+		ASSERT_TRUE(dragged.error.empty()) << dragged.error;
+		ASSERT_EQ(dragged.events.size(), 8U + 1U + 4U + 1U + 4U);
+		EXPECT_EQ(dragged.events[2].type, Type::PointerDown);
+		EXPECT_EQ(dragged.events[2].mods, kBoth);
+		EXPECT_EQ(dragged.events[3].mods, 0); // a move along
+		EXPECT_EQ(dragged.events[7].type, Type::PointerUp);
+		EXPECT_EQ(dragged.events[7].mods, kBoth);
+		EXPECT_EQ(dragged.events[8].type, Type::KeyUp);
+		EXPECT_EQ(dragged.events[8].mods, sitka::ModControl); // its own release clears its bit
+		EXPECT_EQ(dragged.events[11].mods, sitka::ModControl);
+		EXPECT_EQ(dragged.events[13].type, Type::KeyUp);
+		EXPECT_EQ(dragged.events[13].mods, 0);
+		EXPECT_EQ(dragged.events[16].mods, 0);
+		EXPECT_EQ(devices.mods, 0);
+
+		const ParsedInput others = parse({"keydown,alt", "keydown,super", "down,1,1,right"}, devices);
+		ASSERT_TRUE(others.error.empty()) << others.error;
+		EXPECT_EQ(others.events.back().mods, sitka::ModAlt | sitka::ModSuper);
+	}
+
+	TEST(InputParserTest, AFailedRequestLeavesTheHeldModifiersAsTheyWere) {
+		InjectedDevices devices{};
+		EXPECT_FALSE(parse({"keydown,ctrl", "bogus"}, devices).error.empty());
+		EXPECT_EQ(devices.mods, 0);
 	}
 
 	TEST(InputParserTest, ACharIsAUnicodeScalarValue) {
@@ -219,7 +281,7 @@ namespace app::detail {
 		EXPECT_EQ(errorOf("keydown"), "key event requires a key name (e.g. keydown,R)");
 		EXPECT_EQ(errorOf("keydown,"), "key event requires a key name (e.g. keydown,R)");
 		EXPECT_EQ(errorOf("keydown,F13"), "unknown key 'F13'");
-		EXPECT_EQ(errorOf("keydown,shift"), "unknown key 'shift'");
+		EXPECT_EQ(errorOf("keydown,hyper"), "unknown key 'hyper'");
 		EXPECT_EQ(errorOf("keydown,a,b"), "expected keydown,<key> or keyup,<key>");
 	}
 
@@ -252,24 +314,14 @@ namespace app::detail {
 			{"righttrigger", GamepadAxis::RightTrigger},
 		}};
 		std::vector<std::pair<std::string, Key>>																keys{
-																		   {"space", Key::Space},
-																		   {"escape", Key::Escape},
-																		   {"esc", Key::Escape},
-																		   {"enter", Key::Enter},
-																		   {"return", Key::Enter},
-																		   {"tab", Key::Tab},
-																		   {"backspace", Key::Backspace},
-																		   {"delete", Key::Delete},
-																		   {"del", Key::Delete},
-																		   {"insert", Key::Insert},
-																		   {"home", Key::Home},
-																		   {"end", Key::End},
-																		   {"pageup", Key::PageUp},
-																		   {"pagedown", Key::PageDown},
-																		   {"up", Key::Up},
-																		   {"down", Key::Down},
-																		   {"left", Key::Left},
-																		   {"right", Key::Right},
+																		   {"space", Key::Space},		  {"escape", Key::Escape},	   {"esc", Key::Escape},
+																		   {"enter", Key::Enter},		  {"return", Key::Enter},	   {"tab", Key::Tab},
+																		   {"backspace", Key::Backspace}, {"delete", Key::Delete},	   {"del", Key::Delete},
+																		   {"insert", Key::Insert},		  {"home", Key::Home},		   {"end", Key::End},
+																		   {"pageup", Key::PageUp},		  {"pagedown", Key::PageDown}, {"up", Key::Up},
+																		   {"down", Key::Down},			  {"left", Key::Left},		   {"right", Key::Right},
+																		   {"shift", Key::LeftShift},	  {"ctrl", Key::LeftControl},  {"control", Key::LeftControl},
+																		   {"alt", Key::LeftAlt},		  {"super", Key::LeftSuper},
 		   };
 		for (int letter = 0; letter < 26; ++letter) {
 			keys.emplace_back(std::string(1, static_cast<char>('a' + letter)), static_cast<Key>(static_cast<int>(Key::A) + letter));
@@ -280,7 +332,7 @@ namespace app::detail {
 		for (int function = 1; function <= 12; ++function) {
 			keys.emplace_back("F" + std::to_string(function), static_cast<Key>(static_cast<int>(Key::F1) + function - 1));
 		}
-		ASSERT_EQ(keys.size(), 18U + 26U + 10U + 12U);
+		ASSERT_EQ(keys.size(), 23U + 26U + 10U + 12U);
 
 		VirtualPads pads{true, false, false, false};
 		for (const auto& [name, button] : buttons) {
