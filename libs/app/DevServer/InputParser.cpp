@@ -68,7 +68,12 @@ namespace app::detail {
 		static_assert(everyNameSet(kButtonNames), "a name for every GamepadButton, in its order");
 		static_assert(everyNameSet(kAxisNames), "a name for every GamepadAxis, in its order");
 
-		constexpr std::array<std::pair<std::string_view, Key>, 18> kNamedKeys{{
+		constexpr std::array<std::pair<std::string_view, Key>, 23> kNamedKeys{{
+			{"shift", Key::LeftShift},
+			{"ctrl", Key::LeftControl},
+			{"control", Key::LeftControl},
+			{"alt", Key::LeftAlt},
+			{"super", Key::LeftSuper},
 			{"space", Key::Space},
 			{"escape", Key::Escape},
 			{"esc", Key::Escape},
@@ -88,6 +93,22 @@ namespace app::detail {
 			{"left", Key::Left},
 			{"right", Key::Right},
 		}};
+
+		// The Mod bit a modifier key holds, 0 for any other key.
+		std::uint8_t modifierBit(Key key) {
+			switch (key) {
+				case Key::LeftShift:
+					return sitka::ModShift;
+				case Key::LeftControl:
+					return sitka::ModControl;
+				case Key::LeftAlt:
+					return sitka::ModAlt;
+				case Key::LeftSuper:
+					return sitka::ModSuper;
+				default:
+					return 0;
+			}
+		}
 
 		std::string lowered(std::string_view text) {
 			std::string out(text);
@@ -173,11 +194,12 @@ namespace app::detail {
 			return found != names.end() ? std::optional(static_cast<std::size_t>(found - names.begin())) : std::nullopt;
 		}
 
-		// One event at a time, against the virtual pads as the events before it left them.
+		// One event at a time, against the virtual pads and held modifiers as the events before it left them.
 		class Parser {
 		  public:
-			explicit Parser(VirtualPads& virtualPads)
-				: pads(virtualPads) {}
+			explicit Parser(InjectedDevices& devices)
+				: pads(devices.pads),
+				  mods(devices.mods) {}
 
 			// False, with `error` set, for an event that doesn't parse or doesn't apply.
 			bool parse(std::string_view ev, std::vector<InputEvent>& out) {
@@ -268,6 +290,7 @@ namespace app::detail {
 					InputEvent event = at;
 					event.type = eventType;
 					event.mouseButton = button;
+					event.mods = eventType == Type::PointerMove ? 0 : mods;
 					return event;
 				};
 				enterWindow(out);
@@ -303,6 +326,7 @@ namespace app::detail {
 					 InputEvent event{.device = kMouse, .position = position};
 					 event.type = eventType;
 					 event.mouseButton = sitka::MouseButton::Left;
+					 event.mods = eventType == Type::PointerMove ? 0 : mods;
 					 out.push_back(event);
 				};
 				enterWindow(out);
@@ -326,7 +350,9 @@ namespace app::detail {
 				if (!found) {
 					return fail("unknown key '" + std::string(fields[1]) + "'");
 				}
-				out.push_back({.type = type, .device = kKeyboard, .key = *found});
+				const std::uint8_t bit = modifierBit(*found);
+				mods = static_cast<std::uint8_t>(type == Type::KeyDown ? mods | bit : mods & ~bit);
+				out.push_back({.type = type, .device = kKeyboard, .mods = mods, .key = *found});
 				return true;
 			}
 
@@ -432,21 +458,22 @@ namespace app::detail {
 			}
 
 			VirtualPads&				  pads;
+			std::uint8_t&				  mods;
 			std::vector<std::string_view> fields;
 		};
 
 	} // namespace
 
-	ParsedInput parseInputEvents(std::span<const std::string> evs, VirtualPads& pads) {
-		ParsedInput parsed;
-		VirtualPads after = pads;
-		Parser		parser(after);
+	ParsedInput parseInputEvents(std::span<const std::string> evs, InjectedDevices& devices) {
+		ParsedInput		parsed;
+		InjectedDevices after = devices;
+		Parser			parser(after);
 		for (const std::string& ev : evs) {
 			if (!parser.parse(ev, parsed.events)) {
 				return {.error = std::move(parser.error), .failed = ev};
 			}
 		}
-		pads = after;
+		devices = after;
 		return parsed;
 	}
 

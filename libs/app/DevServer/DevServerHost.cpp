@@ -428,13 +428,13 @@ namespace app::detail {
 		}
 
 		std::unique_lock  lock(mailbox);
-		VirtualPads		  pads = virtualPads;
-		ParsedInput		  parsed = parseInputEvents(evs, pads);
+		InjectedDevices	  devices = injectedDevices;
+		ParsedInput		  parsed = parseInputEvents(evs, devices);
 		const std::size_t waiting = injected.size();
 		const bool		  full = parsed.error.empty() && waiting + parsed.events.size() > kMaxQueuedInput;
 		if (parsed.error.empty() && !full) {
 			injected.insert(injected.end(), parsed.events.begin(), parsed.events.end());
-			virtualPads = pads;
+			injectedDevices = devices;
 		}
 		lock.unlock();
 
