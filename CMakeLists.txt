@@ -97,7 +97,7 @@ include(cmake/SalalWindows.cmake)
 # cedar_base_shader(), cedar_art(), sitka_tokens() and sitka_icons() with them, which a game
 # calls as it called salal's. Their tests are theirs: neither builds them here.
 include(FetchContent)
-FetchContent_Declare(cedar GIT_REPOSITORY https://github.com/kcjonson/cedar.git GIT_TAG v0.1.0)
+FetchContent_Declare(cedar GIT_REPOSITORY https://github.com/kcjonson/cedar.git GIT_TAG v0.2.0)
 FetchContent_Declare(sitka GIT_REPOSITORY https://github.com/kcjonson/sitka.git GIT_TAG v0.1.0)
 if(SALAL_BUILD_UI OR SALAL_BUILD_APP OR SALAL_BUILD_SANDBOX)
     set(SITKA_BUILD_UI ON CACHE BOOL "Build sitka_ui" FORCE)
