@@ -10,6 +10,7 @@
 
 #include <glm/vec2.hpp>
 
+#include <functional>
 #include <span>
 #include <vector>
 
@@ -27,11 +28,13 @@ namespace app::glfw {
 	sitka::InputEvent charEvent(unsigned int codepoint, double time);
 
 	// The mouse's, in window coordinates. GLFW's button and scroll callbacks carry no position, so the
-	// platform passes the cursor's last known one; scroll carries no mods either.
+	// platform passes the cursor's last known one; scroll carries no mods either, so it passes heldMods.
 	sitka::InputEvent cursorPosEvent(double x, double y, double time);
 	sitka::InputEvent cursorEnterEvent(int entered, double time);
 	sitka::InputEvent mouseButtonEvent(int button, int action, int mods, glm::vec2 cursor, double time);
-	sitka::InputEvent scrollEvent(double x, double y, glm::vec2 cursor, double time);
+	sitka::InputEvent scrollEvent(double x, double y, int mods, glm::vec2 cursor, double time);
+	// The modifiers held, in GLFW's mod bits: Shift, Control, Alt and Super, either side's key.
+	int heldMods(const std::function<bool(int glfwKey)>& isDown);
 	// What a window opening under a still cursor reports, since GLFW sends nothing until it moves: a
 	// PointerEnter and a PointerMove to it while it's over the content area, nothing otherwise.
 	std::vector<sitka::InputEvent> cursorAtOpen(bool hovered, double x, double y, double time);

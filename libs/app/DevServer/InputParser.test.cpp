@@ -123,9 +123,9 @@ namespace app::detail {
 		}
 	}
 
-	// A held modifier is on every key, down and up event after its press, until its release, as GLFW
-	// sets mods; moves, scrolls and chars carry none, as GLFW's don't.
-	TEST(InputParserTest, AHeldModifierIsOnTheKeyAndButtonEventsUntilItsRelease) {
+	// A held modifier is on every key, down, up and scroll event after its press, until its release, as
+	// the platform sets mods; moves and chars carry none.
+	TEST(InputParserTest, AHeldModifierIsOnTheKeyButtonAndScrollEventsUntilItsRelease) {
 		InjectedDevices	  devices{};
 		const ParsedInput held = parse({"keydown,ctrl", "keydown,Shift", "click,1,2", "char,65", "scroll,1,2,1", "keydown,s"}, devices);
 		ASSERT_TRUE(held.error.empty()) << held.error;
@@ -139,7 +139,7 @@ namespace app::detail {
 			{Type::PointerUp, kBoth},
 			{Type::Char, 0},
 			{Type::PointerEnter, 0},
-			{Type::Scroll, 0},
+			{Type::Scroll, kBoth},
 			{Type::KeyDown, kBoth},
 		};
 		ASSERT_EQ(held.events.size(), expected.size());
@@ -151,9 +151,10 @@ namespace app::detail {
 		EXPECT_EQ(devices.mods, kBoth);
 
 		// Held across requests, through a drag, until each is released.
-		const ParsedInput dragged = parse({"drag,0,0,40,0", "keyup,shift", "click,5,5", "keyup,CTRL", "click,6,6"}, devices);
+		const ParsedInput dragged =
+			parse({"drag,0,0,40,0", "keyup,shift", "click,5,5", "keyup,CTRL", "click,6,6", "scroll,6,6,1"}, devices);
 		ASSERT_TRUE(dragged.error.empty()) << dragged.error;
-		ASSERT_EQ(dragged.events.size(), 8U + 1U + 4U + 1U + 4U);
+		ASSERT_EQ(dragged.events.size(), 8U + 1U + 4U + 1U + 4U + 2U);
 		EXPECT_EQ(dragged.events[2].type, Type::PointerDown);
 		EXPECT_EQ(dragged.events[2].mods, kBoth);
 		EXPECT_EQ(dragged.events[3].mods, 0); // a move along
@@ -165,6 +166,8 @@ namespace app::detail {
 		EXPECT_EQ(dragged.events[13].type, Type::KeyUp);
 		EXPECT_EQ(dragged.events[13].mods, 0);
 		EXPECT_EQ(dragged.events[16].mods, 0);
+		EXPECT_EQ(dragged.events[19].type, Type::Scroll);
+		EXPECT_EQ(dragged.events[19].mods, 0);
 		EXPECT_EQ(devices.mods, 0);
 
 		const ParsedInput others = parse({"keydown,alt", "keydown,super", "down,1,1,right"}, devices);

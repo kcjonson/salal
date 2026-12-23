@@ -19,9 +19,9 @@
 // it puts at x,y is in the window (InputSnapshot::pointerInWindow) until the real cursor's next enter
 // or leave. The position holds until the real cursor's next move, button or scroll; a real leave
 // meanwhile takes the pointer out of the window and leaves the position where it was injected.
-// A modifier's keydown holds it, across requests, until its keyup. Key, button-down and button-up
-// events (a click's and a drag's too) carry the held modifiers in mods, as GLFW's do, a modifier's own
-// press with its bit and its release without; moves, scrolls and chars carry none, as GLFW's don't.
+// A modifier's keydown holds it, across requests, until its keyup. Key, button-down, button-up (a
+// click's and a drag's too) and scroll events carry the held modifiers in mods, as the platform's do, a
+// modifier's own press with its bit and its release without; moves and chars carry none.
 // The held key is what sets InputSnapshot::mods, through the accumulator.
 
 #include <sitka/input/InputTypes.h>

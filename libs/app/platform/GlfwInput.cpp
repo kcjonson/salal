@@ -232,8 +232,25 @@ namespace app::glfw {
 		};
 	}
 
-	InputEvent scrollEvent(double x, double y, glm::vec2 cursor, double time) {
-		return {.type = InputEvent::Type::Scroll, .device = kMouse, .time = time, .position = cursor, .scroll = pointOf(x, y)};
+	InputEvent scrollEvent(double x, double y, int mods, glm::vec2 cursor, double time) {
+		return {
+			.type = InputEvent::Type::Scroll,
+			.device = kMouse,
+			.time = time,
+			.mods = modsOf(mods),
+			.position = cursor,
+			.scroll = pointOf(x, y),
+		};
+	}
+
+	int heldMods(const std::function<bool(int glfwKey)>& isDown) {
+		const auto bitWhileHeld = [&isDown](int left, int right, int bit) {
+			return isDown(left) || isDown(right) ? bit : 0;
+		};
+		return bitWhileHeld(GLFW_KEY_LEFT_SHIFT, GLFW_KEY_RIGHT_SHIFT, GLFW_MOD_SHIFT) |
+			   bitWhileHeld(GLFW_KEY_LEFT_CONTROL, GLFW_KEY_RIGHT_CONTROL, GLFW_MOD_CONTROL) |
+			   bitWhileHeld(GLFW_KEY_LEFT_ALT, GLFW_KEY_RIGHT_ALT, GLFW_MOD_ALT) |
+			   bitWhileHeld(GLFW_KEY_LEFT_SUPER, GLFW_KEY_RIGHT_SUPER, GLFW_MOD_SUPER);
 	}
 
 	std::vector<InputEvent> cursorAtOpen(bool hovered, double x, double y, double time) {

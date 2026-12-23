@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <set>
@@ -124,12 +125,25 @@ namespace app {
 		EXPECT_EQ(up.mouseButton, MouseButton::Left);
 		EXPECT_EQ(up.position, glm::vec2(8.0F, 9.0F));
 
-		const InputEvent scroll = glfw::scrollEvent(-1.0, 2.5, {3.0F, 4.0F}, 5.0);
+		const InputEvent scroll = glfw::scrollEvent(-1.0, 2.5, 0x11, {3.0F, 4.0F}, 5.0); // Shift and caps lock
 		EXPECT_EQ(scroll.type, InputEvent::Type::Scroll);
 		EXPECT_EQ(scroll.device, kMouse);
 		EXPECT_EQ(scroll.scroll, glm::vec2(-1.0F, 2.5F));
 		EXPECT_EQ(scroll.position, glm::vec2(3.0F, 4.0F));
-		EXPECT_EQ(scroll.mods, 0);
+		EXPECT_EQ(scroll.mods, sitka::ModShift);
+	}
+
+	// GLFW's scroll callback carries no mods, so the platform reads them from the keys held.
+	TEST(GlfwInputTest, HeldModsTakeEitherSidesKey) {
+		const auto modsWith = [](std::vector<Key> down) {
+			return glfw::heldMods([&down](int glfwKey) { return std::ranges::find(down, glfw::toKey(glfwKey)) != down.end(); });
+		};
+		EXPECT_EQ(modsWith({}), 0);
+		EXPECT_EQ(modsWith({Key::A, Key::CapsLock}), 0);
+		EXPECT_EQ(modsWith({Key::LeftShift}), sitka::ModShift);
+		EXPECT_EQ(modsWith({Key::RightShift}), sitka::ModShift);
+		EXPECT_EQ(modsWith({Key::LeftControl, Key::RightControl}), sitka::ModControl);
+		EXPECT_EQ(modsWith({Key::RightAlt, Key::LeftSuper}), sitka::ModAlt | sitka::ModSuper);
 	}
 
 	// GLFW reports a cursor only once it moves, so a window opening under a still one says where it is.

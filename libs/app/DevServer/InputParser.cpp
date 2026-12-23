@@ -271,6 +271,7 @@ namespace app::detail {
 					}
 					InputEvent wheel = at;
 					wheel.type = Type::Scroll;
+					wheel.mods = mods;
 					wheel.scroll = {0.0F, *delta};
 					enterWindow(out);
 					out.push_back(wheel);

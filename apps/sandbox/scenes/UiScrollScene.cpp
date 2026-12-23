@@ -1,7 +1,8 @@
 // ui_scroll: Overflow::Scroll, after worldsim's ui-sandbox scroll scene. A list of forty rows that
 // light up under the pointer, so hover follows rows scrolled under a still pointer; a scroller inside
 // another, so the wheel stays with the inner one to its end and only a new sequence moves the outer;
-// and a long wrapped text. Each has a thumb to drag and a track that pages.
+// a long wrapped text; and a row wider than its scroller, which Shift and the wheel move sideways.
+// The first three have a thumb to drag and a track that pages.
 
 #include "Scenes.h"
 
@@ -90,6 +91,14 @@ namespace {
 						   "shrink to fit, so the text keeps the height its wrapping gives it.\n";
 			}
 			reading.addChild<Text>({.id = "passage", .style = {.fontSize = 13.0F}, .text = passage, .wrap = true});
+
+			Ref<Component> wide = captioned("Shift and the wheel go sideways", {200.0F, 60.0F});
+			Ref<Component> cells =
+				wide.addChild<Component>({.size = {764.0F, 32.0F}, .layout = {.display = sitka::Display::Flex, .gap = 4.0F}});
+			for (int i = 0; i < 12; ++i) {
+				cells.addChild<Rectangle>({.size = {60.0F, 32.0F}, .style = {.backgroundColor = kRow, .borderRadius = 4.0F}})
+					.addChild<Text>({.position = {10.0F, 8.0F}, .style = {.fontSize = 13.0F}, .text = std::to_string(i + 1)});
+			}
 		}
 
 		void render(float /*alpha*/) override { cedar::Primitives::clear(kBackground); }
