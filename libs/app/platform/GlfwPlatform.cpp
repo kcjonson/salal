@@ -376,7 +376,8 @@ namespace app {
 
 			static void scrollCallback(GLFWwindow* window, double x, double y) {
 				GlfwPlatform& platform = from(window);
-				platform.relay.inputEvent(glfw::scrollEvent(x, y, platform.cursor, platform.glfwClock.now()));
+				const int	  mods = glfw::heldMods([window](int glfwKey) { return glfwGetKey(window, glfwKey) == GLFW_PRESS; });
+				platform.relay.inputEvent(glfw::scrollEvent(x, y, mods, platform.cursor, platform.glfwClock.now()));
 			}
 
 			static void joystickCallback(int jid, int event) {

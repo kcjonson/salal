@@ -1203,11 +1203,14 @@ What the first version of this design left open, as landed:
   unknown key (a 200 and a warning today). The modifiers are keys too, `shift`,
   `ctrl` (or `control`), `alt` and `super`, each its left-hand key: `keydown,ctrl`
   holds Ctrl, across requests, until `keyup,ctrl`, so the snapshot's `mods` read
-  it from the held key as they do a real one, and key, button-down and button-up
-  events (a click's and a drag's too) carry the held modifiers in `mods` as GLFW's
-  do, a modifier's own press with its bit and its release without. Moves,
-  scrolls and chars carry none, as GLFW's don't. A Ctrl-drag is
-  `ev=keydown,ctrl&ev=drag,x0,y0,x1,y1&ev=keyup,ctrl`.
+  it from the held key as they do a real one, and key, button-down, button-up (a
+  click's and a drag's too) and scroll events carry the held modifiers in `mods`
+  as the platform's do, a modifier's own press with its bit and its release
+  without. GLFW gives a scroll no mods, so the platform reads the keys held when
+  the wheel turns. Moves and chars carry none. A Ctrl-drag is
+  `ev=keydown,ctrl&ev=drag,x0,y0,x1,y1&ev=keyup,ctrl`, and Shift and the wheel,
+  which ui scrolls sideways under the last move,
+  `ev=move,x,y&ev=keydown,shift&ev=scroll,x,y,-1&ev=keyup,shift`.
   At most 1024 events wait for the frame; past that, which only a paused or
   stalled app reaches, a request is a 429 and queues nothing. Every `ev` is
   read from the raw query, in order, so identical ones all count: a double
