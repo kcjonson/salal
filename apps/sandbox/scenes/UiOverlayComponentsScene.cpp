@@ -1,9 +1,9 @@
 // ui_overlay_components: ui's overlays, after worldsim's ui-sandbox context menu, dialog, dropdown,
 // toast and tooltip scenes (apps/ui-sandbox/scenes/, a4226e17): a select, one of sixty options, whose
 // menu scrolls, two dropdown buttons (one opening upward), a modal dialog with a select of its own, whose menu lands above it, and a
-// non-modal one; toasts of each severity at the top right; buttons with tooltips; and an area that
-// opens a context menu where it's right-clicked. What each last did shows in a status line, and
-// /api/state?what=scene has it too.
+// non-modal one; toasts of each severity at the top right; buttons with tooltips; an area that opens
+// a context menu where it's right-clicked; and a scrolling list whose rows open a menu and the
+// dialog. What each last did shows in a status line, and /api/state?what=scene has it too.
 
 #include "Scenes.h"
 
@@ -49,7 +49,9 @@ namespace {
 			dialogs(root());
 			toastButtons(root());
 			tooltips(root());
-			contextArea(root());
+			Ref<Component> bottom = root().addChild<Component>({.layout = flex(FlexDirection::Row, 12.0F)});
+			contextArea(bottom);
+			crewList(bottom);
 		}
 
 		void render(float /*alpha*/) override { cedar::Primitives::clear(ui().getTheme().get(tokens::color::surface::base)); }
@@ -188,8 +190,8 @@ namespace {
 			));
 		}
 
-		void contextArea(Ref<Component> column) {
-			Ref<Rectangle> area = column.addChild<Rectangle>({
+		void contextArea(Ref<Component> row) {
+			Ref<Rectangle> area = row.addChild<Rectangle>({
 				.id = "context_area",
 				.size = {480.0F, 120.0F},
 				.layout = {.display = Display::Flex, .alignItems = AlignItems::Center, .justifyContent = JustifyContent::Center},
@@ -212,6 +214,24 @@ namespace {
 				);
 				event.consume();
 			});
+		}
+
+		void crewList(Ref<Component> row) {
+			Ref<Component> list = row.addChild<Component>({
+				.id = "crew_list",
+				.size = {180.0F, 120.0F},
+				.layout = flex(FlexDirection::Column, 6.0F),
+				.overflow = Overflow::Scroll,
+				.pointerEvents = PointerEvents::Auto, // for the wheel beside the names
+			});
+			for (const std::string& name : std::vector<std::string>{"Ada", "Brook", "Cass", "Dov", "Esme", "Finn", "Greta", "Hugo"}) {
+				Ref<DropdownButton> member = list.addChild<DropdownButton>({.id = "crew_" + name, .label = name});
+				member.get()->setItems({
+					{.label = "Inspect", .onSelect = [this, name] { did("inspect " + name); }},
+					{.label = "Rest", .onSelect = [this, name] { did("rest " + name); }},
+					{.label = "Abandon...", .onSelect = [this, member] { abandonDialog(*member.get()); }},
+				});
+			}
 		}
 
 		Ref<Text>		status;
