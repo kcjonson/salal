@@ -1,7 +1,7 @@
 // ui_controls: ui's controls, after worldsim's ui-sandbox button, tab bar, text input and tree view
 // scenes (apps/ui-sandbox/scenes/, a4226e17): buttons in each variant and size, with an icon and
 // disabled, and one that lifts on hover and settles on a press from its interaction state; a
-// checkbox, a toggle and a radio group; a segmented control and a tab bar; sliders; text inputs; a
+// checkbox, one showing a dash, a toggle and a radio group; a segmented control and a tab bar; sliders; text inputs; a
 // list of rows; and a tree. What each last did shows in a status line, and /api/state?what=scene
 // has it too.
 
@@ -108,6 +108,9 @@ namespace {
 			Ref<Component> checks = row.addChild<Component>({.layout = flex(FlexDirection::Column, 8.0F)});
 			checks.addChild<Checkbox>({.id = "sound", .label = "Sound", .checked = true, .onChange = [this](bool on) {
 										   did(std::string("sound ") + (on ? "on" : "off"));
+									   }});
+			checks.addChild<Checkbox>({.id = "alerts", .label = "Alerts", .indeterminate = true, .onChange = [this](bool on) {
+										   did(std::string("alerts ") + (on ? "on" : "off"));
 									   }});
 			checks.addChild<Toggle>({.id = "music", .label = "Music", .onChange = [this](bool on) {
 										 did(std::string("music ") + (on ? "on" : "off"));

@@ -1,6 +1,6 @@
 // ui_overlay_components: ui's overlays, after worldsim's ui-sandbox context menu, dialog, dropdown,
-// toast and tooltip scenes (apps/ui-sandbox/scenes/, a4226e17): a select, two dropdown buttons (one
-// opening upward), a modal dialog with a select of its own, whose menu lands above it, and a
+// toast and tooltip scenes (apps/ui-sandbox/scenes/, a4226e17): a select, one of sixty options, whose
+// menu scrolls, two dropdown buttons (one opening upward), a modal dialog with a select of its own, whose menu lands above it, and a
 // non-modal one; toasts of each severity at the top right; buttons with tooltips; and an area that
 // opens a context menu where it's right-clicked. What each last did shows in a status line, and
 // /api/state?what=scene has it too.
@@ -21,6 +21,8 @@
 #include <nlohmann/json.hpp>
 
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 
@@ -74,6 +76,16 @@ namespace {
 				.id = "ship",
 				.options = {{.label = "Kestrel", .value = "kestrel"}, {.label = "Osprey", .value = "osprey"}},
 				.placeholder = "Pick a ship",
+			});
+			std::vector<SelectOption> sectors;
+			for (int sector = 1; sector <= 60; ++sector) {
+				sectors.push_back({.label = "Sector " + std::to_string(sector), .value = std::to_string(sector)});
+			}
+			row.addChild<Select>({
+				.id = "sector",
+				.options = std::move(sectors),
+				.value = "30",
+				.onChange = [this](const std::string& value) { did("sector " + value); },
 			});
 			row.addChild<DropdownButton>({
 				.id = "actions",
